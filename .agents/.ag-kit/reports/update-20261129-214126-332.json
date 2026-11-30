@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261129-214126-332",
+  "strategy": "merge",
+  "toolkitVersion": "2026.8.31",
+  "createdAt": "2026-11-29T21:41:27.177Z",
+  "backupDir": "C:\\Users\\William\\Documents\\antigravity.offlineGames\\.ag-kit-backups\\20261129-214126-332",
+  "summary": {
+    "actions": 0,
+    "conflicts": 0,
+    "preserved": 0,
+    "unchanged": 221
+  },
+  "actions": [],
+  "conflicts": [],
+  "preserved": []
+}

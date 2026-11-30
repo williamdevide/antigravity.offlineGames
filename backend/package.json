@@ -1,0 +1,22 @@
+{
+  "name": "offline-arcade-backend",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Camada extensível de API e contrato de sincronização futura (Firebase Auth/Firestore) para a suíte Offline Arcade.",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.2"
+  }
+}
