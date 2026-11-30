@@ -2,28 +2,57 @@ import { describe, expect, it } from 'vitest';
 import {
   applyButtonShot,
   createInitialSoccerWorld,
+  FIELD_LEFT,
   FIELD_TOP,
   FIXED_DT,
+  getFormationsForPlayerCount,
+  getPlayersPerTeam,
   MAX_SHOT_SPEED,
+  simulateAimPreview,
   stepSoccerPhysics,
   WORLD_W,
 } from '../soccer/physics';
 import { computeAiShot } from '../soccer/ai';
+import { getTeamById, NATIONAL_TEAMS } from '../soccer/teams';
 
-describe('Futebol de Botão 3x3 — Física 2D & IA', () => {
-  it('simula colisão elástica botão-bola e detecta gol ao cruzar linha superior', () => {
-    const world = createInitialSoccerWorld('classic', 'bottom');
-    // Move o goleiro adversário para fora da linha de chute para testar gol limpo
+describe('Futebol de Botão v2 — Seleções, Atributos, Gol Completo & Assistente', () => {
+  it('escala jogadores em campo por dificuldade (3 / 3 / 4 / 5) e valida 10 seleções com 5 lendas', () => {
+    expect(NATIONAL_TEAMS.length).toBe(10);
+    for (const t of NATIONAL_TEAMS) {
+      expect(t.players.length).toBe(5);
+    }
+
+    const bra = getTeamById('bra');
+    const ger = getTeamById('ger');
+
+    const expectedCounts = { easy: 3, normal: 3, hard: 4, extraHard: 5 } as const;
+    for (const diff of ['easy', 'normal', 'hard', 'extraHard'] as const) {
+      const count = getPlayersPerTeam(diff);
+      expect(count).toBe(expectedCounts[diff]);
+      const world = createInitialSoccerWorld(bra, ger, diff, 'bottom');
+      expect(world.buttons.filter((b) => b.side === 'bottom').length).toBe(count);
+      expect(world.buttons.filter((b) => b.side === 'top').length).toBe(count);
+    }
+  });
+
+  it('gol só conta quando toda a bola ultrapassa a linha do gol (ball.y + radius <= FIELD_TOP)', () => {
+    const world = createInitialSoccerWorld(getTeamById('bra'), getTeamById('arg'), 'easy', 'bottom');
     const topGk = world.buttons.find((b) => b.id === 't-gk')!;
     topGk.x = 60;
 
-    // Posiciona botão logo abaixo da bola mirando diretamente para o gol superior
-    const striker = world.buttons.find((b) => b.id === 'b-1')!;
+    // Bola parcialmente sobre a linha: ainda NÃO é gol
     world.ball.x = WORLD_W / 2;
+    world.ball.y = FIELD_TOP - 2;
+    world.ball.vx = 0;
+    world.ball.vy = 0;
+    const midEv = stepSoccerPhysics(world, FIXED_DT);
+    expect(midEv.scoredBy).toBeNull();
+
+    // Chute direto faz a bola cruzar 100% da linha e caber dentro da rede
+    const striker = world.buttons[2];
     world.ball.y = FIELD_TOP + 60;
     striker.x = WORLD_W / 2;
     striker.y = FIELD_TOP + 100;
-
     applyButtonShot(world, striker.id, 0, -MAX_SHOT_SPEED);
 
     let scored: string | null = null;
@@ -34,14 +63,102 @@ describe('Futebol de Botão 3x3 — Física 2D & IA', () => {
         break;
       }
     }
-
     expect(scored).toBe('bottom');
+    expect(world.ball.y + world.ball.radius).toBeLessThanOrEqual(FIELD_TOP);
   });
 
-  it('IA calcula vetor finito dentro do limite de força em todas as dificuldades', () => {
-    const world = createInitialSoccerWorld('diamond', 'top');
-    for (const diff of ['easy', 'normal', 'hard'] as const) {
-      const shot = computeAiShot(world, diff, 12);
+  it('aplica Energia (cansaço e recuperação descansando) e Destreza (spin automático em raspão)', () => {
+    const world = createInitialSoccerWorld(getTeamById('bra'), getTeamById('jpn'), 'normal', 'bottom');
+    const pele = world.buttons[2];
+    const zico = world.buttons[1];
+    const startStam = pele.stamina!;
+
+    applyButtonShot(world, pele.id, 0, -300, true);
+    expect(pele.stamina).toBe(startStam - 1);
+
+    // Quando Zico atua, Pelé descansa e recupera +1
+    applyButtonShot(world, zico.id, 0, -250, true);
+    expect(pele.stamina).toBe(startStam);
+
+    // Chute de raspão lateral gera spin na bola proporcional à Destreza
+    const kickWorld = createInitialSoccerWorld(getTeamById('bra'), getTeamById('ger'), 'normal', 'bottom');
+    const striker = kickWorld.buttons[2];
+    kickWorld.ball.x = WORLD_W / 2;
+    kickWorld.ball.y = 280;
+    striker.x = WORLD_W / 2 + 12; // deslocado lateralmente para raspão
+    striker.y = 325;
+    applyButtonShot(kickWorld, striker.id, 0, -680, false);
+
+    let maxAbsSpin = 0;
+    for (let s = 0; s < 120; s += 1) {
+      stepSoccerPhysics(kickWorld, FIXED_DT, true);
+      maxAbsSpin = Math.max(maxAbsSpin, Math.abs(kickWorld.ball.spin ?? 0));
+    }
+    expect(maxAbsSpin).toBeGreaterThan(0.2);
+
+    // Com Bola Curva desativada, raspão não aplica spin/efeito Magnus
+    const flatWorld = createInitialSoccerWorld(getTeamById('bra'), getTeamById('ger'), 'normal', 'bottom');
+    const flatStriker = flatWorld.buttons[2];
+    flatWorld.ball.x = WORLD_W / 2;
+    flatWorld.ball.y = 280;
+    flatStriker.x = WORLD_W / 2 + 12;
+    flatStriker.y = 325;
+    applyButtonShot(flatWorld, flatStriker.id, 0, -680, false);
+
+    let maxFlatSpin = 0;
+    for (let s = 0; s < 120; s += 1) {
+      stepSoccerPhysics(flatWorld, FIXED_DT, false);
+      maxFlatSpin = Math.max(maxFlatSpin, Math.abs(flatWorld.ball.spin ?? 0));
+    }
+    expect(maxFlatSpin).toBe(0);
+  });
+
+  it('Modo Assistente simula ricochete na parede e trajetória da bola após contato', () => {
+    const world = createInitialSoccerWorld(getTeamById('fra'), getTeamById('ita'), 'easy', 'bottom');
+    const btn = world.buttons[1];
+    btn.x = FIELD_LEFT + 32;
+    btn.y = 320;
+    // Chute na diagonal esquerda para ricochetear na parede lateral
+    const previewWall = simulateAimPreview(world, btn.id, -520, -240);
+    expect(previewWall.buttonPath.length).toBeGreaterThan(2);
+    const hitLeftWall = previewWall.buttonPath.some((p) => p.x <= FIELD_LEFT + btn.radius + 1.5);
+    expect(hitLeftWall).toBe(true);
+
+    // Chute mirando na bola gera trajetória da bola
+    world.ball.x = 180;
+    world.ball.y = 280;
+    btn.x = 180;
+    btn.y = 330;
+    const previewBall = simulateAimPreview(world, btn.id, 0, -620);
+    expect(previewBall.hitBallPoint).not.toBeNull();
+    expect(previewBall.ballPath.length).toBeGreaterThan(1);
+  });
+
+  it('fornece 4 formações táticas para 3, 4 e 5 jogadores e posiciona conforme escolha', () => {
+    for (const count of [3, 4, 5]) {
+      const options = getFormationsForPlayerCount(count);
+      expect(options.length).toBe(4);
+      for (const opt of options) {
+        expect(opt.coords.length).toBe(count);
+      }
+    }
+
+    const chosen5 = getFormationsForPlayerCount(5)[2]; // f5-wall
+    const world5 = createInitialSoccerWorld(
+      getTeamById('bra'),
+      getTeamById('ger'),
+      'extraHard',
+      'bottom',
+      chosen5.id,
+    );
+    const bottomBtns = world5.buttons.filter((b) => b.side === 'bottom');
+    expect(bottomBtns.map((b) => ({ x: b.x, y: b.y }))).toEqual(chosen5.coords);
+  });
+
+  it('IA calcula vetor finito dentro do limite nas 4 dificuldades (3 a 5 jogadores)', () => {
+    for (const diff of ['easy', 'normal', 'hard', 'extraHard'] as const) {
+      const world = createInitialSoccerWorld(getTeamById('bra'), getTeamById('esp'), diff, 'top');
+      const shot = computeAiShot(world, diff, 8);
       expect(shot.buttonId.startsWith('t-')).toBe(true);
       expect(Number.isFinite(shot.vx)).toBe(true);
       expect(Number.isFinite(shot.vy)).toBe(true);

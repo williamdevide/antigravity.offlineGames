@@ -26,3 +26,8 @@
 .dark .arcade-card-shadow {
   box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
+
+/* Proteção contra barras inferiores móveis (iOS/Android gesture bar) */
+.pb-safe {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}

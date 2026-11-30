@@ -1,4 +1,5 @@
 import type { Difficulty } from '../../types/game';
+import type { GridFormatMode } from '../../store/useGameStore';
 import { hashSeed, mulberry32, randomInt, shuffleSeeded } from '../../utils/prng';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
@@ -44,11 +45,23 @@ export function getDirectionVector(dir: Direction): Point {
   return DIR_VECTORS[dir];
 }
 
+export function getGridDimensionsForDifficulty(
+  difficulty: Difficulty,
+  format: GridFormatMode = 'square',
+): { cols: number; rows: number } {
+  if (format === 'portrait') {
+    if (difficulty === 'easy') return { cols: 10, rows: 15 };
+    if (difficulty === 'normal') return { cols: 12, rows: 18 };
+    if (difficulty === 'hard') return { cols: 15, rows: 22 };
+    return { cols: 18, rows: 26 };
+  }
+  const side =
+    difficulty === 'easy' ? 10 : difficulty === 'normal' ? 15 : difficulty === 'hard' ? 20 : 25;
+  return { cols: side, rows: side };
+}
+
 export function getGridSizeForDifficulty(difficulty: Difficulty): number {
-  if (difficulty === 'easy') return 10;
-  if (difficulty === 'normal') return 15;
-  if (difficulty === 'hard') return 20;
-  return 25;
+  return getGridDimensionsForDifficulty(difficulty, 'square').cols;
 }
 
 /**
@@ -219,7 +232,8 @@ export function getHintArrow(
 }
 
 interface LevelGenConfig {
-  size: number;
+  cols: number;
+  rows: number;
   minLen: number;
   maxLen: number;
   turnBias: number;
@@ -227,12 +241,17 @@ interface LevelGenConfig {
   targetInitialFreeMax: number;
 }
 
-function getLevelConfig(difficulty: Difficulty, level: number): LevelGenConfig {
-  const size = getGridSizeForDifficulty(difficulty);
+function getLevelConfig(
+  difficulty: Difficulty,
+  level: number,
+  format: GridFormatMode = 'square',
+): LevelGenConfig {
+  const { cols, rows } = getGridDimensionsForDifficulty(difficulty, format);
   if (difficulty === 'easy') {
     const maxFree = Math.max(7, 13 - Math.floor((level - 1) * 0.25));
     return {
-      size,
+      cols,
+      rows,
       minLen: 3,
       maxLen: 6,
       turnBias: 0.48,
@@ -243,7 +262,8 @@ function getLevelConfig(difficulty: Difficulty, level: number): LevelGenConfig {
   if (difficulty === 'normal') {
     const maxFree = Math.max(4, 7 - Math.floor((level - 1) * 0.15));
     return {
-      size,
+      cols,
+      rows,
       minLen: 4,
       maxLen: 8,
       turnBias: 0.64,
@@ -253,7 +273,8 @@ function getLevelConfig(difficulty: Difficulty, level: number): LevelGenConfig {
   }
   if (difficulty === 'hard') {
     return {
-      size,
+      cols,
+      rows,
       minLen: 5,
       maxLen: 11,
       turnBias: 0.78,
@@ -261,9 +282,10 @@ function getLevelConfig(difficulty: Difficulty, level: number): LevelGenConfig {
       targetInitialFreeMax: Math.max(2, 4 - Math.floor((level - 1) * 0.1)),
     };
   }
-  // extraHard: 25x25 com funil extremo (1 a 2 saídas iniciais livres)
+  // extraHard: grade máxima com funil extremo (1 a 2 saídas iniciais livres)
   return {
-    size,
+    cols,
+    rows,
     minLen: 6,
     maxLen: 14,
     turnBias: 0.86,
@@ -273,13 +295,17 @@ function getLevelConfig(difficulty: Difficulty, level: number): LevelGenConfig {
 }
 
 /**
- * Gera um nível 100% preenchido (todos os N*N pontos ocupados) e 100% solúvel
+ * Gera um nível 100% preenchido (todos os cols*rows pontos ocupados) e 100% solúvel
  * usando Forward-Peeling com heurística de Warnsdorff e controle do funil de saídas livres.
  */
-export function generateArrowsLevel(difficulty: Difficulty, level: number): ArrowsLevel {
-  const config = getLevelConfig(difficulty, level);
-  const cols = config.size;
-  const rows = config.size;
+export function generateArrowsLevel(
+  difficulty: Difficulty,
+  level: number,
+  format: GridFormatMode = 'square',
+): ArrowsLevel {
+  const config = getLevelConfig(difficulty, level, format);
+  const cols = config.cols;
+  const rows = config.rows;
   const totalCells = cols * rows;
 
   const freeNeighborCount = (owner: Int32Array, x: number, y: number): number => {
@@ -292,7 +318,11 @@ export function generateArrowsLevel(difficulty: Difficulty, level: number): Arro
   };
 
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const rng = mulberry32(hashSeed(`arrows-v2:${difficulty}:${level}:${attempt}`));
+    const seedStr =
+      format === 'square'
+        ? `arrows-v2:${difficulty}:${level}:${attempt}`
+        : `arrows-v2:${format}:${difficulty}:${level}:${attempt}`;
+    const rng = mulberry32(hashSeed(seedStr));
     // owner[idx] = -1 significa célula ainda não atribuída; >= 0 significa índice da seta dona
     const owner = new Int32Array(totalCells).fill(-1);
     const arrows: ArrowEntity[] = [];

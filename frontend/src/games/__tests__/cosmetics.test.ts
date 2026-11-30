@@ -1,0 +1,129 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  ALL_COSMETICS,
+  AVATAR_ITEMS,
+  DEFAULT_UNLOCKED_IDS,
+  OUTFIT_ITEMS,
+  PET_ITEMS,
+} from '../../data/cosmetics';
+import {
+  DEFAULT_AVATAR_POS,
+  DEFAULT_PET_POS,
+  getAvailableStars,
+  getTotalEarnedStars,
+  useGameStore,
+} from '../../store/useGameStore';
+import { audioEngine, type MusicTrackId } from '../../utils/audio';
+
+describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
+  beforeEach(() => {
+    useGameStore.getState().resetProgress();
+  });
+
+  it('catálogo contém 6 avatares, 8 roupas e 6 pets com IDs únicos', () => {
+    expect(AVATAR_ITEMS).toHaveLength(6);
+    expect(OUTFIT_ITEMS).toHaveLength(8);
+    expect(PET_ITEMS).toHaveLength(6);
+    expect(ALL_COSMETICS).toHaveLength(20);
+
+    const uniqueIds = new Set(ALL_COSMETICS.map((item) => item.id));
+    expect(uniqueIds.size).toBe(20);
+  });
+
+  it('desconta saldo gastável ao comprar brinde sem zerar estrelas ganhas nos jogos', () => {
+    const store = useGameStore.getState();
+    expect(store.unlockedItems).toEqual([...DEFAULT_UNLOCKED_IDS]);
+    expect(store.equippedAvatarId).toBe('av-astro');
+    expect(store.equippedOutfitId).toBe('out-casual');
+    expect(store.equippedPetId).toBeNull();
+
+    // Tenta comprar sem estrelas suficientes
+    const denied = store.buyCosmetic('pet-cat');
+    expect(denied).toEqual({ ok: false, reason: 'insufficient_stars' });
+
+    // Acumula 9 estrelas vencendo fases
+    store.completeLevel('arrows', 'easy', 3, 300);
+    store.completeLevel('spider', 'normal', 3, 500);
+    store.completeLevel('soccer', 'hard', 3, 600);
+
+    let nextState = useGameStore.getState();
+    expect(getTotalEarnedStars(nextState.progress)).toBe(9);
+    expect(getAvailableStars(nextState.progress, nextState.spentStars)).toBe(9);
+
+    // Compra Pet Miau Pixel (5 estrelas) e Camisa 10 Seleção (3 estrelas)
+    const buyPet = nextState.buyCosmetic('pet-cat');
+    expect(buyPet).toEqual({ ok: true });
+
+    const buyOutfit = useGameStore.getState().buyCosmetic('out-jersey');
+    expect(buyOutfit).toEqual({ ok: true });
+
+    nextState = useGameStore.getState();
+    expect(nextState.spentStars).toBe(8);
+    expect(getAvailableStars(nextState.progress, nextState.spentStars)).toBe(1);
+    // Estrelas históricas dos jogos permanecem intactas
+    expect(getTotalEarnedStars(nextState.progress)).toBe(9);
+    // Compra equipa automaticamente
+    expect(nextState.equippedPetId).toBe('pet-cat');
+    expect(nextState.equippedOutfitId).toBe('out-jersey');
+
+    // Impede recompra de item já desbloqueado
+    expect(nextState.buyCosmetic('pet-cat')).toEqual({
+      ok: false,
+      reason: 'already_owned',
+    });
+
+    // Equipar e desequipar pet na Minha Casa
+    nextState.equipCosmetic('pet', null);
+    expect(useGameStore.getState().equippedPetId).toBeNull();
+    useGameStore.getState().equipCosmetic('pet', 'pet-cat');
+    expect(useGameStore.getState().equippedPetId).toBe('pet-cat');
+
+    // Derrota desconta 1 estrela do saldo disponível sem apagar estrelas históricas nem brindes
+    const lost = useGameStore.getState().recordDefeat(1);
+    expect(lost).toBe(1);
+    const afterDefeat = useGameStore.getState();
+    expect(getAvailableStars(afterDefeat.progress, afterDefeat.spentStars, afterDefeat.lostStars)).toBe(0);
+    expect(getTotalEarnedStars(afterDefeat.progress)).toBe(9);
+    expect(afterDefeat.unlockedItems).toContain('pet-cat');
+
+    // Nova derrota com saldo 0 não gera dívida negativa
+    const lostAtZero = useGameStore.getState().recordDefeat(1);
+    expect(lostAtZero).toBe(0);
+    useGameStore.getState().completeLevel('battleship', 'easy', 2, 500);
+    const recovered = useGameStore.getState();
+    expect(getAvailableStars(recovered.progress, recovered.spentStars, recovered.lostStars)).toBe(2);
+  });
+
+  it('alterna todas as 6 trilhas chiptune retrô sem erros em ambiente headless', () => {
+    const tracks: MusicTrackId[] = [
+      'hub',
+      'house',
+      'arrows',
+      'battleship',
+      'spider',
+      'soccer',
+    ];
+    for (const track of tracks) {
+      audioEngine.setTrack(track);
+      expect(audioEngine.getTrack()).toBe(track);
+    }
+  });
+
+  it('reposiciona e gira Avatar e Pet na Minha Casa respeitando limites da sala', () => {
+    const store = useGameStore.getState();
+    expect(store.houseAvatarPos).toEqual(DEFAULT_AVATAR_POS);
+    expect(store.housePetPos).toEqual(DEFAULT_PET_POS);
+
+    // Move e valida clamp automático
+    store.setHouseAvatarPos({ x: 99, y: 12, flipX: true });
+    store.setHousePetPos({ x: 2, y: 98, flipX: true });
+    const updated = useGameStore.getState();
+    expect(updated.houseAvatarPos).toEqual({ x: 88, y: 54, flipX: true });
+    expect(updated.housePetPos).toEqual({ x: 12, y: 92, flipX: true });
+
+    // Restaura posições centrais
+    updated.resetHousePositions();
+    expect(useGameStore.getState().houseAvatarPos).toEqual(DEFAULT_AVATAR_POS);
+    expect(useGameStore.getState().housePetPos).toEqual(DEFAULT_PET_POS);
+  });
+});

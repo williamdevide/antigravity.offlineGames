@@ -1,18 +1,296 @@
 /**
- * Sintetizador procedural via Web Audio API.
- * Inicializa sob demanda dentro de gestos do usuário e nunca depende de arquivos de áudio externos.
+ * Sintetizador procedural retrô via Web Audio API.
+ * Gera 5 trilhas chiptune 8-bit/16-bit chiclete exclusivas (Hub/Casa e 4 jogos),
+ * além de todos os efeitos sonoros (SFX), totalmente offline.
  */
+
+export type MusicTrackId = 'hub' | 'house' | 'arrows' | 'battleship' | 'spider' | 'soccer';
+
+interface ChiptuneTrack {
+  stepMs: number;
+  leadWave: OscillatorType;
+  bassWave: OscillatorType;
+  lead: readonly (number | null)[];
+  bass: readonly (number | null)[];
+  accentEvery?: number;
+}
+
+// Conversão de nota MIDI para frequência em Hz (ex.: 60 = C4)
+const m = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
+
+const R = null;
+
+// Notas MIDI de referência para composições limpas e harmônicas
+const C3 = m(48),
+  D3 = m(50),
+  E3 = m(52),
+  F3 = m(53),
+  Fs3 = m(54),
+  G3 = m(55),
+  A3 = m(57),
+  Bb3 = m(58),
+  B3 = m(59);
+const C4 = m(60),
+  D4 = m(62),
+  E4 = m(64),
+  F4 = m(65),
+  G4 = m(67),
+  A4 = m(69),
+  Bb4 = m(70),
+  B4 = m(71);
+const C5 = m(72),
+  D5 = m(74),
+  Eb5 = m(75),
+  E5 = m(76),
+  F5 = m(77),
+  Fs5 = m(78),
+  G5 = m(79),
+  A5 = m(81),
+  C6 = m(84);
+
+const TRACKS: Record<MusicTrackId, ChiptuneTrack> = {
+  // Tema alegre estilo Fliperama / SNES (C maior clássico chiclete)
+  hub: {
+    stepMs: 145,
+    leadWave: 'square',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      E5, R, G5, C6, R, G5, E5, R,
+      D5, R, F5, A5, G5, F5, E5, R,
+      C5, E5, G5, E5, A5, R, G5, R,
+      F5, E5, D5, E5, D5, R, G4, R,
+      E5, R, G5, C6, R, G5, A5, R,
+      G5, F5, E5, D5, C5, R, E5, R,
+      F5, A5, G5, E5, D5, F5, E5, D5,
+      C5, R, G5, R, C5, R, R, R,
+    ],
+    bass: [
+      C3, R, G3, R, C3, R, G3, R,
+      F3, R, C3, R, G3, R, G3, R,
+      A3, R, E3, R, F3, R, C3, R,
+      D3, R, G3, R, G3, R, G3, R,
+      C3, R, G3, R, C3, R, E3, R,
+      F3, R, D3, R, G3, R, E3, R,
+      F3, R, C3, R, G3, R, G3, R,
+      C3, R, G3, R, C3, R, R, R,
+    ],
+  },
+
+  // Minha Casa: variação aconchegante em triangle suave
+  house: {
+    stepMs: 165,
+    leadWave: 'triangle',
+    bassWave: 'sine',
+    lead: [
+      G4, C5, E5, G5, E5, R, C5, R,
+      A4, C5, F5, E5, D5, R, G4, R,
+      E4, G4, C5, E5, G5, R, E5, R,
+      D5, F5, E5, D5, C5, R, R, R,
+    ],
+    bass: [
+      C3, R, G3, R, E3, R, G3, R,
+      F3, R, C3, R, G3, R, D3, R,
+      A3, R, E3, R, C3, R, G3, R,
+      F3, R, G3, R, C3, R, G3, R,
+    ],
+  },
+
+  // Remova as Setas: groove puzzle saltitante (estilo Tetris / Dr. Mario)
+  arrows: {
+    stepMs: 135,
+    leadWave: 'square',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      A4, R, E5, C5, D5, R, B4, C5,
+      A4, E4, A4, C5, E5, R, D5, C5,
+      B4, R, C5, D5, E5, R, C5, R,
+      A4, R, A4, R, G4, R, E4, R,
+      D5, R, F5, A5, R, G5, F5, E5,
+      C5, R, E5, G5, R, F5, E5, D5,
+      B4, C5, D5, E5, C5, R, A4, R,
+      A4, R, E5, R, A4, R, R, R,
+    ],
+    bass: [
+      A3, R, E3, R, G3, R, D3, R,
+      A3, R, E3, R, C3, R, G3, R,
+      E3, R, G3, R, C3, R, E3, R,
+      A3, R, E3, R, G3, R, E3, R,
+      D3, R, A3, R, F3, R, C3, R,
+      C3, R, G3, R, G3, R, D3, R,
+      E3, R, G3, R, A3, R, E3, R,
+      A3, R, E3, R, A3, R, R, R,
+    ],
+  },
+
+  // Batalha Naval: marcha heroica 8-bit em mar aberto (D menor épico)
+  battleship: {
+    stepMs: 150,
+    leadWave: 'sawtooth',
+    bassWave: 'triangle',
+    accentEvery: 4,
+    lead: [
+      D4, R, D4, F4, A4, R, G4, F4,
+      E4, R, C4, E4, G4, R, R, R,
+      D4, F4, A4, R, C5, Bb4, A4, G4,
+      A4, R, E4, R, A4, R, R, R,
+      Bb4, R, Bb4, A4, G4, F4, E4, D4,
+      C4, E4, G4, Bb4, A4, R, G4, R,
+      F4, G4, A4, D5, A4, R, E4, R,
+      D4, R, A4, R, D4, R, R, R,
+    ],
+    bass: [
+      D3, D3, A3, R, D3, D3, A3, R,
+      C3, C3, G3, R, C3, C3, G3, R,
+      Bb3, Bb3, F3, R, G3, R, A3, R,
+      D3, R, A3, R, A3, R, R, R,
+      G3, G3, D3, R, Bb3, R, G3, R,
+      C3, C3, G3, R, A3, R, E3, R,
+      D3, R, F3, R, A3, R, A3, R,
+      D3, R, A3, R, D3, R, R, R,
+    ],
+  },
+
+  // Paciência Spider: Ragtime / Cassino retrô animado
+  spider: {
+    stepMs: 140,
+    leadWave: 'triangle',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      C5, Eb5, E5, G5, E5, G5, E5, C5,
+      D5, Fs5, G5, R, G4, R, R, R,
+      A4, C5, Eb5, E5, G5, E5, D5, C5,
+      D5, R, G5, R, D5, R, R, R,
+      E5, G5, A5, G5, E5, C5, D5, E5,
+      F5, A5, G5, F5, E5, R, C5, R,
+      D5, E5, F5, Fs5, G5, E5, D5, B4,
+      C5, R, G5, R, C5, R, R, R,
+    ],
+    bass: [
+      C3, R, G3, R, C3, R, G3, R,
+      G3, R, D3, R, G3, R, D3, R,
+      F3, R, Fs3, R, C3, R, G3, R,
+      G3, R, D3, R, G3, R, B3, R,
+      C3, R, G3, R, C3, R, Bb3, R,
+      A3, R, F3, R, G3, R, C3, R,
+      F3, R, G3, R, G3, R, G3, R,
+      C3, R, G3, R, C3, R, R, R,
+    ],
+  },
+
+  // Futebol de Botão: hino arcade de estádio 16-bit energético
+  soccer: {
+    stepMs: 125,
+    leadWave: 'square',
+    bassWave: 'sawtooth',
+    accentEvery: 2,
+    lead: [
+      G4, C5, E5, G5, R, E5, G5, A5,
+      G5, R, E5, C5, D5, R, R, R,
+      G4, B4, D5, F5, R, D5, F5, G5,
+      E5, R, D5, C5, G4, R, R, R,
+      C5, E5, G5, C6, R, A5, G5, F5,
+      E5, G5, C5, E5, D5, R, R, R,
+      F5, A5, G5, E5, D5, F5, E5, D5,
+      C5, G5, C5, R, C5, R, R, R,
+    ],
+    bass: [
+      C3, C3, G3, R, C3, C3, G3, R,
+      C3, R, E3, R, G3, G3, D3, R,
+      G3, G3, D3, R, G3, G3, B3, R,
+      C3, R, G3, R, C3, R, G3, R,
+      A3, A3, E3, R, F3, F3, C3, R,
+      C3, C3, G3, R, G3, R, D3, R,
+      F3, R, G3, R, G3, R, G3, R,
+      C3, G3, C3, R, C3, R, R, R,
+    ],
+  },
+};
 
 class ProceduralAudioEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
+  private sfxVolume = 0.8;
+  private musicVolume = 0.35;
+  private musicTimer: number | null = null;
+  private currentTrack: MusicTrackId = 'hub';
+  private stepIndex = 0;
+  private paused = false;
+  private visibilityHooked = false;
+
+  private hookVisibilityListener(): void {
+    if (this.visibilityHooked || typeof document === 'undefined') return;
+    this.visibilityHooked = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.stopMusic();
+      } else {
+        this.startMusicIfAllowed();
+      }
+    });
+  }
+
+  public getTrack(): MusicTrackId {
+    return this.currentTrack;
+  }
+
+  public setTrack(track: MusicTrackId): void {
+    if (this.currentTrack === track) return;
+    this.currentTrack = track;
+    this.stepIndex = 0;
+    if (this.musicTimer !== null) {
+      this.stopMusic();
+      this.startMusicIfAllowed();
+    }
+  }
+
+  public setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (paused) {
+      this.stopMusic();
+    } else {
+      this.startMusicIfAllowed();
+    }
+  }
 
   public setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled || this.musicVolume <= 0) {
+      this.stopMusic();
+    } else {
+      this.startMusicIfAllowed();
+    }
   }
 
-  private ensureContext(): AudioContext | null {
-    if (!this.enabled || typeof window === 'undefined') return null;
+  public setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, volume));
+  }
+
+  public setMusicVolume(volume: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+    if (!this.enabled || this.musicVolume <= 0) {
+      this.stopMusic();
+    } else {
+      this.startMusicIfAllowed();
+    }
+  }
+
+  public syncSettings(enabled: boolean, sfxVolume: number, musicVolume: number): void {
+    this.enabled = enabled;
+    this.sfxVolume = Math.max(0, Math.min(1, sfxVolume));
+    this.musicVolume = Math.max(0, Math.min(1, musicVolume));
+    if (!this.enabled || this.musicVolume <= 0) {
+      this.stopMusic();
+    } else if (this.ctx && this.ctx.state === 'running') {
+      this.startMusicIfAllowed();
+    }
+  }
+
+  private ensureContext(allowWhenMuted = false): AudioContext | null {
+    if ((!this.enabled && !allowWhenMuted) || typeof window === 'undefined') return null;
     try {
       const AudioCtx =
         window.AudioContext ||
@@ -30,6 +308,105 @@ class ProceduralAudioEngine {
     }
   }
 
+  public unlockAndStartMusic(): void {
+    this.hookVisibilityListener();
+    this.ensureContext();
+    this.startMusicIfAllowed();
+  }
+
+  public startMusicIfAllowed(): void {
+    if (this.paused || !this.enabled || this.musicVolume <= 0 || typeof window === 'undefined') {
+      this.stopMusic();
+      return;
+    }
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (this.musicTimer !== null) return;
+
+    this.hookVisibilityListener();
+    const track = TRACKS[this.currentTrack];
+
+    const playStep = () => {
+      if (!this.enabled || this.musicVolume <= 0) {
+        this.stopMusic();
+        return;
+      }
+      const ctx = this.ctx;
+      if (!ctx || ctx.state !== 'running') return;
+
+      const activeTrack = TRACKS[this.currentTrack];
+      const idx = this.stepIndex % activeTrack.lead.length;
+      this.stepIndex += 1;
+
+      const leadFreq = activeTrack.lead[idx];
+      const bassFreq = activeTrack.bass[idx % activeTrack.bass.length];
+      const stepSec = activeTrack.stepMs / 1000;
+      const now = ctx.currentTime;
+
+      if (leadFreq) {
+        this.scheduleMusicNote(
+          ctx,
+          leadFreq,
+          activeTrack.leadWave,
+          now,
+          stepSec * 0.85,
+          0.026 * this.musicVolume,
+        );
+      }
+      if (bassFreq) {
+        this.scheduleMusicNote(
+          ctx,
+          bassFreq,
+          activeTrack.bassWave,
+          now,
+          stepSec * 0.92,
+          0.022 * this.musicVolume,
+        );
+      }
+      if (activeTrack.accentEvery && idx % activeTrack.accentEvery === 1) {
+        // Pulso rítmico chiptune suave
+        this.scheduleMusicNote(ctx, 1320, 'triangle', now, 0.028, 0.007 * this.musicVolume);
+      }
+    };
+
+    playStep();
+    this.musicTimer = window.setInterval(playStep, track.stepMs);
+  }
+
+  private scheduleMusicNote(
+    ctx: AudioContext,
+    freq: number,
+    wave: OscillatorType,
+    startAt: number,
+    duration: number,
+    peak: number,
+  ): void {
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, startAt);
+
+      const safePeak = Math.max(0.0002, peak);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(safePeak, startAt + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + duration + 0.015);
+    } catch {
+      // Ignora falhas de áudio em ambientes restritos
+    }
+  }
+
+  public stopMusic(): void {
+    if (this.musicTimer !== null && typeof window !== 'undefined') {
+      window.clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
   private tone(
     freqStart: number,
     freqEnd: number,
@@ -38,10 +415,12 @@ class ProceduralAudioEngine {
     gainPeak = 0.14,
     delay = 0,
   ): void {
+    if (!this.enabled || this.sfxVolume <= 0.005) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     try {
+      const scaledPeak = Math.max(0.0002, gainPeak * this.sfxVolume);
       const now = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -50,7 +429,7 @@ class ProceduralAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.linearRampToValueAtTime(scaledPeak, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
@@ -121,6 +500,16 @@ class ProceduralAudioEngine {
     this.tone(659, 659, 0.12, 'triangle', 0.14, 0.1);
     this.tone(784, 784, 0.12, 'triangle', 0.14, 0.2);
     this.tone(1046, 1046, 0.35, 'sine', 0.16, 0.3);
+  }
+
+  public playPurchase(): void {
+    this.tone(587, 587, 0.07, 'square', 0.09, 0);
+    this.tone(784, 784, 0.07, 'square', 0.09, 0.06);
+    this.tone(987, 1318, 0.18, 'triangle', 0.12, 0.12);
+  }
+
+  public playEquip(): void {
+    this.tone(523, 784, 0.1, 'triangle', 0.1);
   }
 
   public playVictory(): void {

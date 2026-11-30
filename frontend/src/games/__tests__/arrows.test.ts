@@ -4,6 +4,7 @@ import {
   canArrowEscape,
   countFreeArrows,
   generateArrowsLevel,
+  getGridDimensionsForDifficulty,
   getGridSizeForDifficulty,
   getHintArrow,
   pointKey,
@@ -139,5 +140,37 @@ describe('Remova as Setas — Engine v2 (10x10 a 25x25, 100% preenchido, linhas 
 
     const downRay = getArrowRaySegment({ cells: [{ x: 8, y: 2 }], dir: 'down' }, 20, 20);
     expect(downRay).toEqual({ x1: 8.5, y1: 2.5, x2: 8.5, y2: 20 });
+  });
+
+  it('gera grades Retrato Mobile (10x15, 12x18, 15x22, 18x26) com 100% de ocupação e solvabilidade', () => {
+    const portraitDims = {
+      easy: { cols: 10, rows: 15 },
+      normal: { cols: 12, rows: 18 },
+      hard: { cols: 15, rows: 22 },
+      extraHard: { cols: 18, rows: 26 },
+    } as const;
+
+    for (const diff of ['easy', 'normal', 'hard', 'extraHard'] as const) {
+      const dims = getGridDimensionsForDifficulty(diff, 'portrait');
+      expect(dims).toEqual(portraitDims[diff]);
+
+      const data = generateArrowsLevel(diff, 1, 'portrait');
+      expect(data.cols).toBe(dims.cols);
+      expect(data.rows).toBe(dims.rows);
+      expect(data.totalCells).toBe(dims.cols * dims.rows);
+
+      const seen = new Set<string>();
+      for (const arrow of data.arrows) {
+        for (const c of arrow.cells) {
+          expect(c.x).toBeGreaterThanOrEqual(0);
+          expect(c.x).toBeLessThan(dims.cols);
+          expect(c.y).toBeGreaterThanOrEqual(0);
+          expect(c.y).toBeLessThan(dims.rows);
+          seen.add(pointKey(c));
+        }
+      }
+      expect(seen.size).toBe(dims.cols * dims.rows);
+      expect(solveArrows(data.arrows, data.cols, data.rows).solvable).toBe(true);
+    }
   });
 });

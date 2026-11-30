@@ -19,6 +19,7 @@ import { getDifficultyLabelForGame, type Difficulty } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 import { GameBackdrop } from '../../components/GameBackdrop';
 import { GameHud } from '../../components/GameHud';
+import { GamePauseModal, type PauseOverlayMode } from '../../components/GamePauseModal';
 import { GameResultModal } from '../../components/GameResultModal';
 import { audioEngine } from '../../utils/audio';
 import { triggerHaptic } from '../../utils/haptics';
@@ -80,9 +81,16 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 3.2;
 
 export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
-  const { progress, completeLevel, battleshipAiTurnSeconds, setBattleshipAiTurnSeconds } =
-    useGameStore();
+  const {
+    progress,
+    completeLevel,
+    recordDefeat,
+    battleshipAiTurnSeconds,
+    setBattleshipAiTurnSeconds,
+    gridFormatMode,
+  } = useGameStore();
   const [aiTimeMenuOpen, setAiTimeMenuOpen] = useState(false);
+  const [pauseOverlay, setPauseOverlay] = useState<PauseOverlayMode>('none');
   const initialLevel = progress.battleship[difficulty].level;
   const totalWins =
     progress.battleship.easy.wins +
@@ -90,8 +98,11 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
     progress.battleship.hard.wins +
     (progress.battleship.extraHard?.wins ?? 0);
 
-  const config = useMemo(() => getBattleshipConfig(difficulty), [difficulty]);
-  const sessionKey = buildSessionKey('battleship', difficulty);
+  const config = useMemo(
+    () => getBattleshipConfig(difficulty, gridFormatMode),
+    [difficulty, gridFormatMode],
+  );
+  const sessionKey = buildSessionKey('battleship', `${difficulty}-${gridFormatMode}`);
 
   const [initialBoot] = useState<BattleshipSavedSession>(() => {
     const saved = loadGameSession<BattleshipSavedSession>(sessionKey);
@@ -103,13 +114,20 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       saved!.playerBoard.ships.every((s) => fleetIds.has(s.id)) &&
       fleetIds.has(saved!.selectedShipId);
 
+    const savedPlayerCols = saved?.playerBoard.cols ?? saved?.playerBoard.size;
+    const savedPlayerRows = saved?.playerBoard.rows ?? saved?.playerBoard.size;
+    const savedEnemyCols = saved?.enemyBoard.cols ?? saved?.enemyBoard.size;
+    const savedEnemyRows = saved?.enemyBoard.rows ?? saved?.enemyBoard.size;
+
     if (
       saved &&
       saved.playerBoard &&
       saved.enemyBoard &&
       hasCompatibleFleet &&
-      saved.playerBoard.size === config.size &&
-      saved.enemyBoard.size === config.size &&
+      savedPlayerCols === config.cols &&
+      savedPlayerRows === config.rows &&
+      savedEnemyCols === config.cols &&
+      savedEnemyRows === config.rows &&
       !isFleetSunk(saved.playerBoard) &&
       !isFleetSunk(saved.enemyBoard)
     ) {
@@ -121,8 +139,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       phase: 'setup',
       orientation: 'H',
       selectedShipId: config.fleet[0].id,
-      playerBoard: createEmptyBoard(config.size),
-      enemyBoard: generateRandomFleet(config.size, config.fleet, `enemy:${difficulty}:${initialLevel}`),
+      playerBoard: createEmptyBoard(config.cols, config.rows),
+      enemyBoard: generateRandomFleet(
+        config.cols,
+        config.fleet,
+        `enemy:${difficulty}:${gridFormatMode}:${initialLevel}`,
+        config.rows,
+      ),
       turn: 'player',
       statusMsg: `Posicione seus ${config.fleet.length} navios azuis ou clique em Aleatório`,
       shotsFired: 0,
@@ -148,7 +171,14 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
   const [lastAiShot, setLastAiShot] = useState<{ x: number; y: number } | null>(null);
   const [statusMsg, setStatusMsg] = useState(initialBoot.statusMsg);
   const [shotsFired, setShotsFired] = useState(initialBoot.shotsFired);
-  const [result, setResult] = useState<{ won: boolean; stars: number } | null>(null);
+  const [result, setResult] = useState<{ won: boolean; stars: number; lostStars?: number } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    audioEngine.setPaused(pauseOverlay !== 'none');
+    return () => audioEngine.setPaused(false);
+  }, [pauseOverlay]);
 
   // Preview translúcido no mouse e na grade durante o posicionamento
   const [placingShipId, setPlacingShipId] = useState<string | null>(() => {
@@ -184,7 +214,12 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDraggingShip, setIsDraggingShip] = useState(false);
+  const [boardCssSize, setBoardCssSize] = useState<{ width: number; height: number }>({
+    width: 320,
+    height: Math.round((320 * config.rows) / config.cols),
+  });
 
+  const boardSlotRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const setupGridRef = useRef<HTMLDivElement | null>(null);
   const lastPointerTypeRef = useRef<string>('mouse');
@@ -209,6 +244,24 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
   const previewCellRef = useRef<{ x: number; y: number } | null>(previewCell);
   previewCellRef.current = previewCell;
   const suppressClickUntilRef = useRef(0);
+
+  useEffect(() => {
+    const el = boardSlotRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateBoardDims = () => {
+      const availW = Math.max(200, el.clientWidth - 4);
+      const availH = Math.max(200, el.clientHeight - 4);
+      const cellPx = Math.min(availW / config.cols, availH / config.rows);
+      setBoardCssSize({
+        width: Math.floor(config.cols * cellPx),
+        height: Math.floor(config.rows * cellPx),
+      });
+    };
+    updateBoardDims();
+    const ro = new ResizeObserver(updateBoardDims);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [config.cols, config.rows, phase]);
 
   const clampPan = useCallback((nx: number, ny: number, scale: number) => {
     const box = viewportRef.current?.getBoundingClientRect();
@@ -298,12 +351,12 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
         clientX <= rect.right &&
         clientY >= rect.top &&
         clientY <= rect.bottom;
-      const rawX = Math.floor(((clientX - rect.left) / rect.width) * config.size);
-      const rawY = Math.floor(((clientY - rect.top) / rect.height) * config.size);
-      const centered = centerToShipOrigin(rawX, rawY, length, ori, config.size);
+      const rawX = Math.floor(((clientX - rect.left) / rect.width) * config.cols);
+      const rawY = Math.floor(((clientY - rect.top) / rect.height) * config.rows);
+      const centered = centerToShipOrigin(rawX, rawY, length, ori, config.cols, config.rows);
       return { ...centered, inside };
     },
-    [config.size],
+    [config.cols, config.rows],
   );
 
   const rotateOrientation = useCallback(() => {
@@ -319,11 +372,12 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           activePlacingSpec.length,
           orientation,
           nextOri,
-          config.size,
+          config.cols,
+          config.rows,
         ),
       );
     }
-  }, [activePlacingSpec, config.size, orientation, previewCell]);
+  }, [activePlacingSpec, config.cols, config.rows, orientation, previewCell]);
 
   // Atalho de teclado R para girar o navio translúcido durante o posicionamento
   useEffect(() => {
@@ -367,15 +421,22 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
         setPreviewCell({ x: hit.x, y: hit.y });
       }
     };
+    const onMouseLeaveWindow = () => {
+      setCursorGhost((prev) => (prev ? { ...prev, insideGrid: false } : { x: 0, y: 0, insideGrid: false }));
+    };
     window.addEventListener('pointermove', onWindowPointerMove);
-    return () => window.removeEventListener('pointermove', onWindowPointerMove);
+    document.addEventListener('mouseleave', onMouseLeaveWindow);
+    return () => {
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      document.removeEventListener('mouseleave', onMouseLeaveWindow);
+    };
   }, [activePlacingSpec, clientToClampedCell, orientation, phase]);
 
   const resetMatch = useCallback(
     (targetLevel: number) => {
       clearGameSession(sessionKey);
       const salt = Date.now().toString(36);
-      const emptyBoard = createEmptyBoard(config.size);
+      const emptyBoard = createEmptyBoard(config.cols, config.rows);
       const firstSpec = config.fleet[0];
       setActiveLevel(targetLevel);
       setPhase('setup');
@@ -385,7 +446,14 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       setPreviewCell(findBestPreviewOrigin(emptyBoard, firstSpec.length, 'H', firstSpec.id));
       setCursorGhost(null);
       setPlayerBoard(emptyBoard);
-      setEnemyBoard(generateRandomFleet(config.size, config.fleet, `enemy:${difficulty}:${targetLevel}:${salt}`));
+      setEnemyBoard(
+        generateRandomFleet(
+          config.cols,
+          config.fleet,
+          `enemy:${difficulty}:${gridFormatMode}:${targetLevel}:${salt}`,
+          config.rows,
+        ),
+      );
       setTurn('player');
       setCombatStep('player_ready');
       setViewedBoard('enemy');
@@ -393,10 +461,11 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       setLastAiShot(null);
       setStatusMsg(`Posicione seus ${config.fleet.length} navios azuis ou clique em Aleatório`);
       setShotsFired(0);
+      setPauseOverlay('none');
       setResult(null);
       resetCamera();
     },
-    [config, difficulty, resetCamera, sessionKey],
+    [config, difficulty, gridFormatMode, resetCamera, sessionKey],
   );
 
   const handleViewportPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -434,8 +503,8 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           e.clientY >= rect.top &&
           e.clientY <= rect.bottom;
         if (inside && rect.width > 0 && rect.height > 0) {
-          const rawX = Math.floor(((e.clientX - rect.left) / rect.width) * config.size);
-          const rawY = Math.floor(((e.clientY - rect.top) / rect.height) * config.size);
+          const rawX = Math.floor(((e.clientX - rect.left) / rect.width) * config.cols);
+          const rawY = Math.floor(((e.clientY - rect.top) / rect.height) * config.rows);
           const hitShip = playerBoard.ships.find((s) =>
             s.cells.some((c) => c.x === rawX && c.y === rawY),
           );
@@ -494,8 +563,8 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           }
           const rect = setupGridRef.current.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
-            const rawX = Math.floor(((e.clientX - rect.left) / rect.width) * config.size);
-            const rawY = Math.floor(((e.clientY - rect.top) / rect.height) * config.size);
+            const rawX = Math.floor(((e.clientX - rect.left) / rect.width) * config.cols);
+            const rawY = Math.floor(((e.clientY - rect.top) / rect.height) * config.rows);
             const ori = dragPlaced.ship.orientation;
             const targetX = ori === 'H' ? rawX - dragPlaced.offsetCells : rawX;
             const targetY = ori === 'V' ? rawY - dragPlaced.offsetCells : rawY;
@@ -504,7 +573,8 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
               targetY,
               dragPlaced.ship.length,
               ori,
-              config.size,
+              config.cols,
+              config.rows,
             );
             setPreviewCell(clamped);
             previewCellRef.current = clamped;
@@ -621,8 +691,8 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
   const handleRandomizePlayer = () => {
     audioEngine.playTap();
     triggerHaptic(12);
-    const seed = `player:${difficulty}:${activeLevel}:${Math.random().toString(36).slice(2)}`;
-    setPlayerBoard(generateRandomFleet(config.size, config.fleet, seed));
+    const seed = `player:${difficulty}:${gridFormatMode}:${activeLevel}:${Math.random().toString(36).slice(2)}`;
+    setPlayerBoard(generateRandomFleet(config.cols, config.fleet, seed, config.rows));
     setPlacingShipId(null);
     setPreviewCell(null);
     setCursorGhost(null);
@@ -631,7 +701,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
 
   const handleClearPlayer = () => {
     audioEngine.playTap();
-    const empty = createEmptyBoard(config.size);
+    const empty = createEmptyBoard(config.cols, config.rows);
     const firstSpec = config.fleet[0];
     setPlayerBoard(empty);
     setSelectedShipId(firstSpec.id);
@@ -643,7 +713,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
   const confirmPlacementAt = (x: number, y: number) => {
     if (phase !== 'setup') return;
     const spec = activePlacingSpec ?? config.fleet.find((s) => s.id === selectedShipId) ?? config.fleet[0];
-    const clamped = clampShipOrigin(x, y, spec.length, orientation, config.size);
+    const clamped = clampShipOrigin(x, y, spec.length, orientation, config.cols, config.rows);
     const next = placeShipOnBoard(playerBoard, spec, clamped.x, clamped.y, orientation);
     if (!next) {
       audioEngine.playError();
@@ -673,7 +743,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
   const handleSetupCellClick = (x: number, y: number) => {
     if (phase !== 'setup' || performance.now() < suppressClickUntilRef.current) return;
     const spec = activePlacingSpec ?? config.fleet.find((s) => s.id === selectedShipId) ?? config.fleet[0];
-    const centered = centerToShipOrigin(x, y, spec.length, orientation, config.size);
+    const centered = centerToShipOrigin(x, y, spec.length, orientation, config.cols, config.rows);
 
     if (
       lastPointerTypeRef.current !== 'touch' ||
@@ -713,6 +783,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       combatStep !== 'player_ready' ||
       viewedBoard !== 'enemy' ||
       result ||
+      pauseOverlay !== 'none' ||
       performance.now() < suppressClickUntilRef.current
     ) {
       return;
@@ -760,7 +831,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
 
   // Máquina de estados para alternar as duas telas grandes conforme a vez de quem joga
   useEffect(() => {
-    if (phase !== 'combat' || result) return;
+    if (phase !== 'combat' || result || pauseOverlay !== 'none') return;
 
     const executeAiShot = () => {
       const target = chooseAiShot(playerBoard, difficulty, activeLevel);
@@ -786,9 +857,11 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       }
 
       if (isFleetSunk(nextPlayer)) {
+        clearGameSession(sessionKey);
+        const lost = recordDefeat(1);
         audioEngine.playDefeat();
         setPhase('finished');
-        setResult({ won: false, stars: 0 });
+        setResult({ won: false, stars: 0, lostStars: lost });
         return;
       }
 
@@ -828,7 +901,28 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
     }
 
     return undefined;
-  }, [phase, combatStep, result, playerBoard, difficulty, activeLevel, battleshipAiTurnSeconds]);
+  }, [
+    phase,
+    combatStep,
+    result,
+    pauseOverlay,
+    playerBoard,
+    difficulty,
+    activeLevel,
+    battleshipAiTurnSeconds,
+    recordDefeat,
+    sessionKey,
+  ]);
+
+  const handleConfirmSurrender = useCallback(() => {
+    setPauseOverlay('none');
+    clearGameSession(sessionKey);
+    const lost = recordDefeat(1);
+    audioEngine.playDefeat();
+    triggerHaptic([45, 30, 60]);
+    setPhase('finished');
+    setResult({ won: false, stars: 0, lostStars: lost });
+  }, [recordDefeat, sessionKey]);
 
   // Pré-computa lookup O(1) para grids de até 25x25 (625 células)
   const playerShipCellSet = useMemo(() => {
@@ -869,10 +963,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       <div className="relative z-40 shrink-0">
         <GameHud
           title="Batalha Naval"
-          levelLabel={`Nível ${activeLevel} • ${config.size}×${config.size} • ${getPlayerRank(totalWins)}`}
+          levelLabel={`Nível ${activeLevel} • ${config.cols}×${config.rows} • ${getPlayerRank(totalWins)}`}
           difficulty={difficulty}
           difficultyLabelOverride={getDifficultyLabelForGame('battleship', difficulty)}
+          paused={pauseOverlay !== 'none'}
           onBack={onBack}
+          onPause={!result && phase !== 'finished' ? () => setPauseOverlay((m) => (m === 'paused' ? 'none' : 'paused')) : undefined}
+          onSurrender={!result && phase !== 'finished' ? () => setPauseOverlay('confirm_surrender') : undefined}
           onRestart={() => resetMatch(activeLevel)}
           extraRight={
             <button
@@ -883,7 +980,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 audioEngine.playTap();
                 setAiTimeMenuOpen((prev) => !prev);
               }}
-              className={`flex h-9 items-center gap-1 rounded-xl border px-2 text-xs font-extrabold active:scale-95 ${
+              className={`flex h-8 items-center gap-0.5 rounded-xl border px-1.5 text-[11px] font-extrabold active:scale-95 sm:h-9 sm:gap-1 sm:px-2 sm:text-xs ${
                 aiTimeMenuOpen
                   ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950/70 dark:text-blue-200'
                   : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -935,32 +1032,32 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       </div>
 
       {/* Faixa de status tático + Zoom rápido */}
-      <div className="mx-auto flex w-full max-w-md items-center justify-between gap-2 px-3 pt-2">
+      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-2 pt-1.5 sm:px-3">
         <span
-          className={`truncate rounded-full px-3 py-1 text-[11px] font-bold shadow-xs backdrop-blur-xs ${
+          className={`truncate rounded-full px-3 py-1 text-xs font-bold shadow-xs backdrop-blur-xs ${
             turn === 'player'
-              ? 'bg-white/90 text-sky-900 dark:bg-slate-900/90 dark:text-sky-300'
+              ? 'bg-white/95 text-sky-900 dark:bg-slate-900/95 dark:text-sky-300'
               : 'bg-amber-100/95 text-amber-900 dark:bg-amber-950/90 dark:text-amber-300'
           }`}
         >
           {statusMsg}
         </span>
 
-        <div className="flex shrink-0 items-center gap-1 rounded-full border border-slate-200/80 bg-white/90 px-1.5 py-0.5 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/90">
+        <div className="flex shrink-0 items-center gap-1 rounded-full border border-slate-200/80 bg-white/95 px-2 py-0.5 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/95">
           <button
             type="button"
             aria-label="Diminuir zoom"
             onClick={() => applyZoom(zoom - 0.45)}
             disabled={zoom <= MIN_ZOOM}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
           >
-            <ZoomOut className="h-3.5 w-3.5" />
+            <ZoomOut className="h-4 w-4" />
           </button>
           <button
             type="button"
             aria-label="Resetar zoom"
             onClick={resetCamera}
-            className="px-1 text-[11px] font-extrabold text-slate-700 dark:text-slate-200"
+            className="px-1 text-xs font-extrabold text-slate-700 dark:text-slate-200"
           >
             {zoom.toFixed(1)}×
           </button>
@@ -969,17 +1066,17 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
             aria-label="Aumentar zoom"
             onClick={() => applyZoom(zoom + 0.45)}
             disabled={zoom >= MAX_ZOOM}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
           >
-            <ZoomIn className="h-3.5 w-3.5" />
+            <ZoomIn className="h-4 w-4" />
           </button>
         </div>
       </div>
 
       {phase === 'setup' ? (
-        <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-between p-2.5">
+        <main className="pb-safe mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-between px-2 pt-1.5 sm:px-2.5 sm:pt-2">
           {/* Bandeja das 5 classes de navios azuis com contador dinâmico por dificuldade */}
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid shrink-0 grid-cols-5 gap-1">
             {SHIP_CLASS_ORDER.map((shipClass) => {
               const meta = SHIP_CLASS_META[shipClass];
               const instances = config.fleet.filter((s) => s.shipClass === shipClass);
@@ -1029,7 +1126,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       ? 'border-blue-500 bg-blue-50/95 ring-2 ring-blue-400/50 dark:bg-blue-950/90'
                       : allPlaced
                         ? 'border-emerald-400/70 bg-emerald-50/90 dark:bg-emerald-950/75'
-                        : 'border-slate-200/80 bg-white/90 dark:border-slate-700 dark:bg-slate-900/90'
+                        : 'border-slate-200/80 bg-white/95 dark:border-slate-700 dark:bg-slate-900/95'
                   }`}
                 >
                   <div className="flex h-5 w-full items-center justify-center">
@@ -1041,18 +1138,18 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       variant="player"
                     />
                   </div>
-                  <span className="mt-1 w-full truncate text-[9px] font-extrabold text-slate-800 dark:text-slate-100">
+                  <span className="mt-0.5 w-full truncate text-[10px] font-extrabold text-slate-800 dark:text-slate-100">
                     {meta.shortLabel}
                   </span>
-                  <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     {meta.length}u • {placedCount}/{instances.length}
                   </span>
                   {allPlaced ? (
-                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
+                    <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
                       <Check className="h-2.5 w-2.5" strokeWidth={3} />
                     </span>
                   ) : (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[9px] font-extrabold text-white shadow-xs">
+                    <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-extrabold text-white shadow-xs">
                       x{remainingCount}
                     </span>
                   )}
@@ -1061,10 +1158,14 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
             })}
           </div>
 
-          {/* Grid de posicionamento com objetos navios azuis + Zoom & Pan */}
-          <div className="my-2 flex min-h-0 flex-1 items-center justify-center">
+          {/* Grid de posicionamento com células 100% quadradas proporcionais ao mobile + Zoom & Pan */}
+          <div ref={boardSlotRef} className="my-1.5 flex min-h-0 flex-1 items-center justify-center">
             <div
               ref={viewportRef}
+              style={{
+                width: `${boardCssSize.width}px`,
+                height: `${boardCssSize.height}px`,
+              }}
               onPointerDown={handleViewportPointerDown}
               onPointerMove={handleViewportPointerMove}
               onPointerUp={handleViewportPointerUp}
@@ -1079,10 +1180,12 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 e.preventDefault();
                 applyZoom(zoom + (e.deltaY < 0 ? 0.25 : -0.25));
               }}
-              className="arcade-card-shadow relative aspect-square max-h-full w-full max-w-[348px] touch-none overflow-hidden rounded-3xl border border-sky-200/70 bg-white/92 p-2 backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/92"
+              className="arcade-card-shadow relative touch-none overflow-hidden rounded-3xl border border-sky-200/70 bg-white/95 p-1.5 backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/95"
             >
               <div
                 ref={setupGridRef}
+                data-board-cols={config.cols}
+                data-board-rows={config.rows}
                 style={{
                   transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                   transformOrigin: 'center center',
@@ -1092,13 +1195,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 <div
                   className="grid h-full w-full"
                   style={{
-                    gridTemplateColumns: `repeat(${config.size}, minmax(0, 1fr))`,
-                    gridTemplateRows: `repeat(${config.size}, minmax(0, 1fr))`,
+                    gridTemplateColumns: `repeat(${config.cols}, minmax(0, 1fr))`,
+                    gridTemplateRows: `repeat(${config.rows}, minmax(0, 1fr))`,
                   }}
                 >
-                  {Array.from({ length: config.size * config.size }).map((_, idx) => {
-                    const x = idx % config.size;
-                    const y = Math.floor(idx / config.size);
+                  {Array.from({ length: config.cols * config.rows }).map((_, idx) => {
+                    const x = idx % config.cols;
+                    const y = Math.floor(idx / config.cols);
                     const hasShipHere = playerShipCellSet.has(cellKey(x, y));
                     return (
                       <button
@@ -1121,10 +1224,10 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 <div className="pointer-events-none absolute inset-0">
                   {playerBoard.ships.map((ship) => {
                     const isBeingRepositioned = placingShipId === ship.id;
-                    const leftPct = (ship.x / config.size) * 100;
-                    const topPct = (ship.y / config.size) * 100;
-                    const widthPct = ((ship.orientation === 'H' ? ship.length : 1) / config.size) * 100;
-                    const heightPct = ((ship.orientation === 'V' ? ship.length : 1) / config.size) * 100;
+                    const leftPct = (ship.x / config.cols) * 100;
+                    const topPct = (ship.y / config.rows) * 100;
+                    const widthPct = ((ship.orientation === 'H' ? ship.length : 1) / config.cols) * 100;
+                    const heightPct = ((ship.orientation === 'V' ? ship.length : 1) / config.rows) * 100;
                     return (
                       <div
                         key={ship.id}
@@ -1155,10 +1258,10 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       data-ship-preview="true"
                       data-preview-valid={isPreviewValid ? 'true' : 'false'}
                       style={{
-                        left: `${(previewCell.x / config.size) * 100}%`,
-                        top: `${(previewCell.y / config.size) * 100}%`,
-                        width: `${((orientation === 'H' ? activePlacingSpec.length : 1) / config.size) * 100}%`,
-                        height: `${((orientation === 'V' ? activePlacingSpec.length : 1) / config.size) * 100}%`,
+                        left: `${(previewCell.x / config.cols) * 100}%`,
+                        top: `${(previewCell.y / config.rows) * 100}%`,
+                        width: `${((orientation === 'H' ? activePlacingSpec.length : 1) / config.cols) * 100}%`,
+                        height: `${((orientation === 'V' ? activePlacingSpec.length : 1) / config.rows) * 100}%`,
                       }}
                       className={`absolute rounded-lg border-2 border-dashed p-[1px] transition-all duration-75 ${
                         isPreviewValid
@@ -1181,9 +1284,9 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 <button
                   type="button"
                   onClick={resetCamera}
-                  className="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur-xs"
+                  className="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-xs"
                 >
-                  <Maximize2 className="h-3 w-3" />
+                  <Maximize2 className="h-3.5 w-3.5" />
                   <span>Ajustar</span>
                 </button>
               )}
@@ -1191,15 +1294,15 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           </div>
 
           {/* Controles de posicionamento */}
-          <div className="flex flex-col gap-2 pb-1">
+          <div className="flex shrink-0 flex-col gap-1.5">
             <div className="grid grid-cols-4 gap-1.5">
               <button
                 type="button"
                 aria-label="Girar navio"
                 onClick={rotateOrientation}
-                className="flex items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 py-2.5 text-[11px] font-bold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 py-2 text-xs font-extrabold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
               >
-                <RotateCw className="h-3.5 w-3.5" />
+                <RotateCw className="h-4 w-4" />
                 <span>{orientation === 'H' ? 'Horiz.' : 'Vert.'}</span>
               </button>
 
@@ -1209,25 +1312,25 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 onClick={() => {
                   if (previewCell) confirmPlacementAt(previewCell.x, previewCell.y);
                 }}
-                className="flex items-center justify-center gap-1 rounded-2xl bg-blue-600 py-2.5 text-[11px] font-extrabold text-white shadow-xs active:scale-95 disabled:opacity-40"
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-2xl bg-blue-600 py-2 text-xs font-extrabold text-white shadow-xs active:scale-95 disabled:opacity-40"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-4 w-4" />
                 <span>Fixar</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleRandomizePlayer}
-                className="flex items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 py-2.5 text-[11px] font-bold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 py-2 text-xs font-extrabold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
               >
-                <Shuffle className="h-3.5 w-3.5" />
+                <Shuffle className="h-4 w-4" />
                 <span>Aleatório</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleClearPlayer}
-                className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white/95 py-2.5 text-[11px] font-bold text-slate-500 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-400"
+                className="flex min-h-[40px] items-center justify-center rounded-2xl border border-slate-200 bg-white/95 py-2 text-xs font-bold text-slate-500 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-400"
               >
                 Limpar
               </button>
@@ -1237,17 +1340,17 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
               type="button"
               disabled={playerBoard.ships.length < config.fleet.length}
               onClick={handleStartBattle}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 py-3.5 text-sm font-extrabold text-white shadow-md active:scale-[0.98] disabled:opacity-45"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-sm font-extrabold text-white shadow-md active:scale-[0.98] disabled:opacity-45"
             >
-              <Swords className="h-4 w-4" />
+              <Swords className="h-4.5 w-4.5" />
               <span>Iniciar Batalha</span>
             </button>
           </div>
         </main>
       ) : (
-        <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-between gap-2 p-2.5">
+        <main className="pb-safe mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-between gap-1.5 px-2 pt-1.5 sm:px-2.5 sm:pt-2">
           {/* Abas de alternância automática por turno (Ataque Inimigo ↔ Sua Frota Azul) */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid shrink-0 grid-cols-2 gap-2">
             <button
               type="button"
               data-board-tab="enemy"
@@ -1256,18 +1359,18 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 audioEngine.playTap();
                 setViewedBoard('enemy');
               }}
-              className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-extrabold transition-all backdrop-blur-xs ${
+              className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-extrabold transition-all backdrop-blur-xs sm:text-sm ${
                 viewedBoard === 'enemy'
                   ? 'border-rose-400 bg-rose-600 text-white shadow-md'
-                  : 'border-slate-200/80 bg-white/85 text-slate-700 disabled:opacity-65 dark:border-slate-700 dark:bg-slate-900/85 dark:text-slate-200'
+                  : 'border-slate-200/80 bg-white/90 text-slate-700 disabled:opacity-65 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200'
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <Crosshair className="h-3.5 w-3.5" />
+                <Crosshair className="h-4 w-4" />
                 <span>Ataque (Inimigo)</span>
               </span>
               <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                className={`rounded-md px-1.5 py-0.5 text-[11px] ${
                   viewedBoard === 'enemy'
                     ? 'bg-white/20 text-white'
                     : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
@@ -1285,18 +1388,18 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 audioEngine.playTap();
                 setViewedBoard('player');
               }}
-              className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-extrabold transition-all backdrop-blur-xs ${
+              className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-extrabold transition-all backdrop-blur-xs sm:text-sm ${
                 viewedBoard === 'player'
                   ? 'border-blue-400 bg-blue-600 text-white shadow-md'
-                  : 'border-slate-200/80 bg-white/85 text-slate-700 disabled:opacity-65 dark:border-slate-700 dark:bg-slate-900/85 dark:text-slate-200'
+                  : 'border-slate-200/80 bg-white/90 text-slate-700 disabled:opacity-65 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200'
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5" />
+                <Shield className="h-4 w-4" />
                 <span>Sua Frota (Azul)</span>
               </span>
               <span
-                className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                className={`rounded-md px-1.5 py-0.5 text-[11px] ${
                   viewedBoard === 'player'
                     ? 'bg-white/20 text-white'
                     : 'bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
@@ -1308,9 +1411,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           </div>
 
           {/* Tabuleiro Principal Alternado em Tamanho Grande + Zoom & Pan */}
-          <div className="flex min-h-0 flex-1 items-center justify-center">
+          <div ref={boardSlotRef} className="flex min-h-0 flex-1 items-center justify-center">
             <div
               ref={viewportRef}
+              style={{
+                width: `${boardCssSize.width}px`,
+                height: `${boardCssSize.height}px`,
+              }}
               onPointerDown={handleViewportPointerDown}
               onPointerMove={handleViewportPointerMove}
               onPointerUp={handleViewportPointerUp}
@@ -1319,7 +1426,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 e.preventDefault();
                 applyZoom(zoom + (e.deltaY < 0 ? 0.25 : -0.25));
               }}
-              className={`arcade-card-shadow relative aspect-square max-h-full w-full max-w-[356px] touch-none overflow-hidden rounded-3xl border-2 bg-white/94 p-2 backdrop-blur-xs dark:bg-slate-900/94 ${
+              className={`arcade-card-shadow relative touch-none overflow-hidden rounded-3xl border-2 bg-white/95 p-1.5 backdrop-blur-xs dark:bg-slate-900/95 ${
                 viewedBoard === 'enemy'
                   ? 'border-rose-300/80 dark:border-rose-800/70'
                   : 'border-blue-400/90 dark:border-blue-700/80'
@@ -1337,6 +1444,8 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                     className="h-full w-full"
                   >
                     <div
+                      data-board-cols={config.cols}
+                      data-board-rows={config.rows}
                       style={{
                         transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                         transformOrigin: 'center center',
@@ -1347,10 +1456,10 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       {/* Navios vermelhos do adversário revelados quando afundados */}
                       <div className="pointer-events-none absolute inset-0 z-10">
                         {visibleEnemyShips.map((ship) => {
-                          const leftPct = (ship.x / config.size) * 100;
-                          const topPct = (ship.y / config.size) * 100;
-                          const widthPct = ((ship.orientation === 'H' ? ship.length : 1) / config.size) * 100;
-                          const heightPct = ((ship.orientation === 'V' ? ship.length : 1) / config.size) * 100;
+                          const leftPct = (ship.x / config.cols) * 100;
+                          const topPct = (ship.y / config.rows) * 100;
+                          const widthPct = ((ship.orientation === 'H' ? ship.length : 1) / config.cols) * 100;
+                          const heightPct = ((ship.orientation === 'V' ? ship.length : 1) / config.rows) * 100;
                           return (
                             <div
                               key={ship.id}
@@ -1378,13 +1487,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       <div
                         className="relative z-20 grid h-full w-full"
                         style={{
-                          gridTemplateColumns: `repeat(${config.size}, minmax(0, 1fr))`,
-                          gridTemplateRows: `repeat(${config.size}, minmax(0, 1fr))`,
+                          gridTemplateColumns: `repeat(${config.cols}, minmax(0, 1fr))`,
+                          gridTemplateRows: `repeat(${config.rows}, minmax(0, 1fr))`,
                         }}
                       >
-                        {Array.from({ length: config.size * config.size }).map((_, idx) => {
-                          const x = idx % config.size;
-                          const y = Math.floor(idx / config.size);
+                        {Array.from({ length: config.cols * config.rows }).map((_, idx) => {
+                          const x = idx % config.cols;
+                          const y = Math.floor(idx / config.cols);
                           const k = cellKey(x, y);
                           const shot = enemyBoard.shots[k];
                           const isSunkCell = enemySunkCellSet.has(k);
@@ -1407,11 +1516,11 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                               } ${isLastShot ? 'ring-2 ring-inset ring-amber-400' : ''}`}
                             >
                               {isSunkCell ? (
-                                <Skull className="h-2.5 w-2.5 text-white drop-shadow-xs" />
+                                <Skull className="h-3 w-3 text-white drop-shadow-xs" />
                               ) : shot === 'hit' ? (
-                                <Flame className="h-2.5 w-2.5" />
+                                <Flame className="h-3 w-3" />
                               ) : shot === 'miss' ? (
-                                <Waves className="h-2.5 w-2.5 opacity-75" />
+                                <Waves className="h-3 w-3 opacity-75" />
                               ) : null}
                             </button>
                           );
@@ -1430,6 +1539,8 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                     className="h-full w-full"
                   >
                     <div
+                      data-board-cols={config.cols}
+                      data-board-rows={config.rows}
                       style={{
                         transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
                         transformOrigin: 'center center',
@@ -1437,13 +1548,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       aria-label="Tabuleiro da sua frota azul"
                       className="relative h-full w-full overflow-hidden rounded-2xl border border-blue-200 bg-sky-50/85 will-change-transform dark:border-slate-700 dark:bg-slate-800/90"
                     >
-                      {/* Todos os 5 navios azuis do jogador em tamanho grande */}
+                      {/* Todos os navios azuis do jogador em tamanho grande */}
                       <div className="pointer-events-none absolute inset-0 z-10">
                         {playerBoard.ships.map((ship) => {
-                          const leftPct = (ship.x / config.size) * 100;
-                          const topPct = (ship.y / config.size) * 100;
-                          const widthPct = ((ship.orientation === 'H' ? ship.length : 1) / config.size) * 100;
-                          const heightPct = ((ship.orientation === 'V' ? ship.length : 1) / config.size) * 100;
+                          const leftPct = (ship.x / config.cols) * 100;
+                          const topPct = (ship.y / config.rows) * 100;
+                          const widthPct = ((ship.orientation === 'H' ? ship.length : 1) / config.cols) * 100;
+                          const heightPct = ((ship.orientation === 'V' ? ship.length : 1) / config.rows) * 100;
                           return (
                             <div
                               key={ship.id}
@@ -1471,13 +1582,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       <div
                         className="relative z-20 grid h-full w-full"
                         style={{
-                          gridTemplateColumns: `repeat(${config.size}, minmax(0, 1fr))`,
-                          gridTemplateRows: `repeat(${config.size}, minmax(0, 1fr))`,
+                          gridTemplateColumns: `repeat(${config.cols}, minmax(0, 1fr))`,
+                          gridTemplateRows: `repeat(${config.rows}, minmax(0, 1fr))`,
                         }}
                       >
-                        {Array.from({ length: config.size * config.size }).map((_, idx) => {
-                          const x = idx % config.size;
-                          const y = Math.floor(idx / config.size);
+                        {Array.from({ length: config.cols * config.rows }).map((_, idx) => {
+                          const x = idx % config.cols;
+                          const y = Math.floor(idx / config.cols);
                           const k = cellKey(x, y);
                           const shot = playerBoard.shots[k];
                           const hasShip = playerShipCellSet.has(k);
@@ -1497,9 +1608,9 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                               } ${isLastAi ? 'ring-2 ring-inset ring-rose-500 animate-pulse' : ''}`}
                             >
                               {shot === 'hit' ? (
-                                <Flame className="h-2.5 w-2.5 drop-shadow-xs" />
+                                <Flame className="h-3 w-3 drop-shadow-xs" />
                               ) : shot === 'miss' ? (
-                                <Waves className="h-2.5 w-2.5 opacity-80" />
+                                <Waves className="h-3 w-3 opacity-80" />
                               ) : null}
                             </div>
                           );
@@ -1550,27 +1661,14 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
         </main>
       )}
 
-      {/* Navio translúcido único acompanhando o cursor fora da grade */}
-      {phase === 'setup' && activePlacingSpec && cursorGhost && !cursorGhost.insideGrid && (
-        <div
-          data-cursor-ship="true"
-          style={{
-            left: cursorGhost.x,
-            top: cursorGhost.y,
-            width: `${(orientation === 'H' ? activePlacingSpec.length : 1) * 24}px`,
-            height: `${(orientation === 'V' ? activePlacingSpec.length : 1) * 24}px`,
-            transform: 'translate(-50%, -50%)',
-          }}
-          className="pointer-events-none fixed z-50 opacity-75 transition-opacity duration-75"
-        >
-          <ShipSvg
-            shipId={activePlacingSpec.id}
-            length={activePlacingSpec.length}
-            orientation={orientation}
-            variant="player"
-          />
-        </div>
-      )}
+      <GamePauseModal
+        mode={pauseOverlay}
+        gameTitle="Batalha Naval"
+        onResume={() => setPauseOverlay('none')}
+        onRestart={() => resetMatch(activeLevel)}
+        onRequestSurrender={() => setPauseOverlay('confirm_surrender')}
+        onConfirmSurrender={handleConfirmSurrender}
+      />
 
       <GameResultModal
         open={Boolean(result)}
@@ -1578,10 +1676,11 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
         title={result?.won ? 'Vitória Naval!' : 'Frota Derrotada!'}
         subtitle={
           result?.won
-            ? `Você afundou toda a esquadra vermelha (${config.size}×${config.size}) no nível ${activeLevel}!`
-            : 'A esquadra adversária destruiu seus navios azuis primeiro.'
+            ? `Você afundou toda a esquadra vermelha (${config.cols}×${config.rows}) no nível ${activeLevel}!`
+            : 'A esquadra adversária destruiu seus navios azuis primeiro ou houve desistência.'
         }
         stars={result?.stars ?? 0}
+        lostStars={result?.lostStars ?? 0}
         stats={[
           { label: 'Disparos', value: shotsFired },
           { label: 'Navios Intactos', value: `${playerShipsLeft}/${config.fleet.length}` },

@@ -394,6 +394,36 @@ export function isSpiderWon(state: SpiderState): boolean {
   return state.completedSuits.length === 4;
 }
 
+/**
+ * Verifica se ainda existe ao menos um movimento válido ou distribuição possível do monte.
+ */
+export function hasAnySpiderMove(state: SpiderState): boolean {
+  if (isSpiderWon(state)) return false;
+
+  const colCount = state.columns.length;
+  const totalTableauCards = state.columns.reduce((acc, col) => acc + col.length, 0);
+  const hasEmptyColumn = state.columns.some((col) => col.length === 0);
+
+  if (state.stock.length > 0 && (!hasEmptyColumn || totalTableauCards < colCount)) {
+    return true;
+  }
+
+  for (let fromCol = 0; fromCol < colCount; fromCol += 1) {
+    const col = state.columns[fromCol];
+    for (let idx = 0; idx < col.length; idx += 1) {
+      if (!isValidRun(col, idx)) continue;
+      for (let toCol = 0; toCol < colCount; toCol += 1) {
+        if (toCol === fromCol) continue;
+        const dest = state.columns[toCol];
+        if (dest.length === 0 && idx === 0) continue;
+        if (canDropOnColumn(col[idx], dest)) return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 export function getSpiderHint(
   state: SpiderState,
 ): { type: 'move'; fromCol: number; startIndex: number; toCol: number } | { type: 'deal' } | null {

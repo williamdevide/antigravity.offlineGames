@@ -5,6 +5,7 @@ import { getDifficultyLabelForGame, type Difficulty } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 import { GameBackdrop } from '../../components/GameBackdrop';
 import { GameHud } from '../../components/GameHud';
+import { GamePauseModal, type PauseOverlayMode } from '../../components/GamePauseModal';
 import { GameResultModal } from '../../components/GameResultModal';
 import { audioEngine } from '../../utils/audio';
 import { triggerHaptic } from '../../utils/haptics';
@@ -19,6 +20,7 @@ import {
   canArrowEscape,
   generateArrowsLevel,
   getDirectionVector,
+  getGridDimensionsForDifficulty,
   getHintArrow,
   type ArrowEntity,
   type ArrowsLevel,
@@ -60,18 +62,20 @@ const RAY_GRID_DURATION_SEC = 5;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3.2;
 
-function buildHeadFromVector(hx: number, hy: number, dx: number, dy: number, size = 0.27): string {
+function buildHeadFromVector(hx: number, hy: number, dx: number, dy: number, size = 0.46): string {
   const px = -dy;
   const py = dx;
-  const tipX = hx + dx * size * 0.9;
-  const tipY = hy + dy * size * 0.9;
-  const baseX = hx - dx * size * 0.55;
-  const baseY = hy - dy * size * 0.55;
-  const leftX = baseX + px * size * 0.78;
-  const leftY = baseY + py * size * 0.78;
-  const rightX = baseX - px * size * 0.78;
-  const rightY = baseY - py * size * 0.78;
-  return `${tipX},${tipY} ${leftX},${leftY} ${rightX},${rightY}`;
+  const tipX = hx + dx * size * 0.88;
+  const tipY = hy + dy * size * 0.88;
+  const wingBackX = hx - dx * size * 0.56;
+  const wingBackY = hy - dy * size * 0.56;
+  const notchX = hx - dx * size * 0.22;
+  const notchY = hy - dy * size * 0.22;
+  const leftX = wingBackX + px * size * 0.82;
+  const leftY = wingBackY + py * size * 0.82;
+  const rightX = wingBackX - px * size * 0.82;
+  const rightY = wingBackY - py * size * 0.82;
+  return `${tipX},${tipY} ${leftX},${leftY} ${notchX},${notchY} ${rightX},${rightY}`;
 }
 
 function computeNaturalTravel(elapsedMs: number, speed: number, accelMs: number): number {
@@ -170,7 +174,7 @@ const ActiveArrowsLayer = memo(function ActiveArrowsLayer({
         const pointsStr = arrow.cells
           .map((p, idx) => {
             if (idx === arrow.cells.length - 1) {
-              return `${p.x + 0.5 - vec.x * 0.14},${p.y + 0.5 - vec.y * 0.14}`;
+              return `${p.x + 0.5 - vec.x * 0.22},${p.y + 0.5 - vec.y * 0.22}`;
             }
             return `${p.x + 0.5},${p.y + 0.5}`;
           })
@@ -225,8 +229,8 @@ const ActiveArrowsLayer = memo(function ActiveArrowsLayer({
 
             <polygon
               points={buildHeadFromVector(
-                head.x + 0.5 + vec.x * 0.04,
-                head.y + 0.5 + vec.y * 0.04,
+                head.x + 0.5 + vec.x * 0.02,
+                head.y + 0.5 + vec.y * 0.02,
                 vec.x,
                 vec.y,
                 headSize,
@@ -241,22 +245,28 @@ const ActiveArrowsLayer = memo(function ActiveArrowsLayer({
 });
 
 export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
-  const { progress, completeLevel } = useGameStore();
+  const { progress, completeLevel, recordDefeat, gridFormatMode } = useGameStore();
   const initialLevel = progress.arrows[difficulty].level;
-  const sessionKey = buildSessionKey('arrows', difficulty);
+  const expectedDims = useMemo(
+    () => getGridDimensionsForDifficulty(difficulty, gridFormatMode),
+    [difficulty, gridFormatMode],
+  );
+  const sessionKey = buildSessionKey('arrows', `${difficulty}-${gridFormatMode}`);
 
   const [initialBoot] = useState<ArrowsSavedSession>(() => {
     const saved = loadGameSession<ArrowsSavedSession>(sessionKey);
     if (
       saved &&
       saved.levelData &&
+      saved.levelData.cols === expectedDims.cols &&
+      saved.levelData.rows === expectedDims.rows &&
       saved.lives > 0 &&
       Object.keys(saved.removedIds ?? {}).length < saved.levelData.arrows.length
     ) {
       return saved;
     }
     return {
-      levelData: generateArrowsLevel(difficulty, initialLevel),
+      levelData: generateArrowsLevel(difficulty, initialLevel, gridFormatMode),
       removedIds: {},
       lives: MAX_LIVES,
       hintsLeft: MAX_HINTS,
@@ -273,11 +283,17 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
   const [hintsLeft, setHintsLeft] = useState(initialBoot.hintsLeft);
   const [showGuides, setShowGuides] = useState(initialBoot.showGuides);
   const [rayGridSecondsLeft, setRayGridSecondsLeft] = useState(0);
-  const [result, setResult] = useState<{ won: boolean; stars: number } | null>(null);
+  const [pauseOverlay, setPauseOverlay] = useState<PauseOverlayMode>('none');
+  const [result, setResult] = useState<{ won: boolean; stars: number; lostStars?: number } | null>(null);
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [boardCssSize, setBoardCssSize] = useState<{ width: number; height: number }>({
+    width: 340,
+    height: Math.round((340 * expectedDims.rows) / expectedDims.cols),
+  });
 
+  const arenaRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const exitingAnimsRef = useRef<Map<string, ExitingAnim>>(new Map());
   const exitingDomRefs = useRef<
@@ -324,14 +340,19 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
     });
   }, [hintsLeft, levelData, lives, removedIds, result, sessionKey, showGuides]);
 
+  useEffect(() => {
+    audioEngine.setPaused(pauseOverlay !== 'none');
+    return () => audioEngine.setPaused(false);
+  }, [pauseOverlay]);
+
   // Cronômetro regressivo de 5 segundos para o botão Grade (#)
   useEffect(() => {
-    if (rayGridSecondsLeft <= 0) return;
+    if (rayGridSecondsLeft <= 0 || pauseOverlay !== 'none') return;
     const timer = window.setInterval(() => {
       setRayGridSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [rayGridSecondsLeft > 0]);
+  }, [rayGridSecondsLeft > 0, pauseOverlay !== 'none']);
 
   const clampPan = useCallback((nx: number, ny: number, scale: number) => {
     const box = viewportRef.current?.getBoundingClientRect();
@@ -368,7 +389,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
       exitingDomRefs.current.clear();
       clearGameSession(sessionKey);
 
-      const next = generateArrowsLevel(difficulty, targetLevel);
+      const next = generateArrowsLevel(difficulty, targetLevel, gridFormatMode);
       setLevelData(next);
       setRemovedIds({});
       setExitingIds([]);
@@ -377,11 +398,30 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
       setLives(MAX_LIVES);
       setHintsLeft(MAX_HINTS);
       setRayGridSecondsLeft(0);
+      setPauseOverlay('none');
       setResult(null);
       resetCamera();
     },
-    [difficulty, resetCamera, sessionKey],
+    [difficulty, gridFormatMode, resetCamera, sessionKey],
   );
+
+  useEffect(() => {
+    const el = arenaRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const availW = Math.max(200, el.clientWidth - 12);
+      const availH = Math.max(220, el.clientHeight - 8);
+      const cellPx = Math.min(availW / levelData.cols, availH / levelData.rows);
+      setBoardCssSize({
+        width: Math.floor(levelData.cols * cellPx),
+        height: Math.floor(levelData.rows * cellPx),
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [levelData.cols, levelData.rows]);
 
   useEffect(() => {
     return () => {
@@ -396,8 +436,8 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
     [levelData.arrows, removedIds],
   );
 
-  const headSize = levelData.cols >= 25 ? 0.26 : 0.28;
-  const strokeW = levelData.cols >= 25 ? 0.27 : levelData.cols >= 20 ? 0.28 : 0.3;
+  const headSize = levelData.cols >= 22 ? 0.44 : levelData.cols >= 15 ? 0.46 : 0.48;
+  const strokeW = levelData.cols >= 22 ? 0.2 : levelData.cols >= 15 ? 0.22 : 0.24;
 
   const startPathAnimationLoop = useCallback(() => {
     if (rafRef.current !== null) return;
@@ -426,8 +466,8 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
           const dir = slice.headDir;
           const ptsCopy = [...slice.points];
           ptsCopy[ptsCopy.length - 1] = {
-            x: head.x - dir.x * 0.14,
-            y: head.y - dir.y * 0.14,
+            x: head.x - dir.x * 0.22,
+            y: head.y - dir.y * 0.22,
           };
           dom.line.setAttribute(
             'points',
@@ -436,8 +476,8 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
           dom.head.setAttribute(
             'points',
             buildHeadFromVector(
-              head.x + dir.x * 0.04,
-              head.y + dir.y * 0.04,
+              head.x + dir.x * 0.02,
+              head.y + dir.y * 0.02,
               dir.x,
               dir.y,
               headSize,
@@ -486,7 +526,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
   const handleTapArrow = useCallback(
     (arrow: ArrowEntity) => {
       if (performance.now() < suppressClickUntilRef.current) return;
-      if (result || removedIdsRef.current[arrow.id]) return;
+      if (result || pauseOverlay !== 'none' || removedIdsRef.current[arrow.id]) return;
 
       const currentActive = levelDataRef.current.arrows.filter((a) => !removedIdsRef.current[a.id]);
       const check = canArrowEscape(arrow, currentActive, levelDataRef.current.cols, levelDataRef.current.rows);
@@ -540,12 +580,26 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
       setLives(nextLives);
       if (nextLives <= 0) {
         clearGameSession(sessionKey);
+        const lost = recordDefeat(1);
         audioEngine.playDefeat();
-        setResult({ won: false, stars: 0 });
+        setResult({ won: false, stars: 0, lostStars: lost });
       }
     },
-    [result, sessionKey, startPathAnimationLoop],
+    [pauseOverlay, recordDefeat, result, sessionKey, startPathAnimationLoop],
   );
+
+  const handleConfirmSurrender = useCallback(() => {
+    setPauseOverlay('none');
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    clearGameSession(sessionKey);
+    const lost = recordDefeat(1);
+    audioEngine.playDefeat();
+    triggerHaptic([45, 30, 60]);
+    setResult({ won: false, stars: 0, lostStars: lost });
+  }, [recordDefeat, sessionKey]);
 
   const handleHint = () => {
     if (hintsLeft <= 0 || result) return;
@@ -639,12 +693,15 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
         levelLabel={`Nível ${levelData.level} • ${levelData.cols}×${levelData.rows}`}
         difficulty={difficulty}
         difficultyLabelOverride={getDifficultyLabelForGame('arrows', difficulty)}
+        paused={pauseOverlay !== 'none'}
         onBack={onBack}
+        onPause={!result ? () => setPauseOverlay((m) => (m === 'paused' ? 'none' : 'paused')) : undefined}
+        onSurrender={!result ? () => setPauseOverlay('confirm_surrender') : undefined}
         onRestart={() => resetLevel(levelData.level)}
       />
 
       {/* Barra de status superior */}
-      <div className="mx-auto flex w-full max-w-md items-center justify-between gap-2 px-3 pt-2">
+      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-2.5 pt-1.5 sm:px-3">
         <div className="flex items-center gap-1" aria-label={`Vidas restantes: ${lives}`}>
           {Array.from({ length: MAX_LIVES }).map((_, idx) => {
             const alive = idx < lives;
@@ -655,7 +712,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
                 transition={{ duration: 0.2 }}
               >
                 <Heart
-                  className={`h-4.5 w-4.5 ${
+                  className={`h-5 w-5 ${
                     alive ? 'fill-rose-500 text-rose-500' : 'text-slate-300 dark:text-slate-700'
                   }`}
                 />
@@ -664,21 +721,21 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-0.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             aria-label="Diminuir zoom"
             onClick={() => applyZoom(zoom - 0.45)}
             disabled={zoom <= MIN_ZOOM}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
           >
-            <ZoomOut className="h-3.5 w-3.5" />
+            <ZoomOut className="h-4 w-4" />
           </button>
           <button
             type="button"
             aria-label="Resetar zoom"
             onClick={resetCamera}
-            className="px-1 text-[11px] font-extrabold text-slate-700 dark:text-slate-200"
+            className="px-1 text-xs font-extrabold text-slate-700 dark:text-slate-200"
           >
             {zoom.toFixed(1)}×
           </button>
@@ -687,21 +744,29 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
             aria-label="Aumentar zoom"
             onClick={() => applyZoom(zoom + 0.45)}
             disabled={zoom >= MAX_ZOOM}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
           >
-            <ZoomIn className="h-3.5 w-3.5" />
+            <ZoomIn className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-slate-700 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800">
+        <div className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-slate-700 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800">
           {activeArrows.length} {activeArrows.length === 1 ? 'seta' : 'setas'}
         </div>
       </div>
 
-      {/* Tabuleiro SVG sempre claro para alto contraste das linhas pretas */}
-      <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 items-center justify-center p-2.5">
+      {/* Tabuleiro SVG sempre claro para alto contraste das setas e pontas reforçadas */}
+      <main
+        ref={arenaRef}
+        className="mx-auto flex min-h-0 w-full max-w-md flex-1 items-center justify-center px-1.5 py-1.5 sm:p-2.5"
+      >
         <div
           ref={viewportRef}
+          data-arrows-grid={`${levelData.cols}x${levelData.rows}`}
+          style={{
+            width: `${boardCssSize.width}px`,
+            height: `${boardCssSize.height}px`,
+          }}
           onPointerDown={handleViewportPointerDown}
           onPointerMove={handleViewportPointerMove}
           onPointerUp={handleViewportPointerUp}
@@ -710,7 +775,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
             e.preventDefault();
             applyZoom(zoom + (e.deltaY < 0 ? 0.25 : -0.25));
           }}
-          className="arcade-card-shadow relative flex aspect-square max-h-full w-full touch-none items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-white p-1.5 select-none"
+          className="arcade-card-shadow relative flex touch-none items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-white p-1.5 select-none"
         >
           <div
             style={{
@@ -756,8 +821,8 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
                 const ptsCopy = [...initialSlice.points];
                 if (ptsCopy.length >= 2) {
                   ptsCopy[ptsCopy.length - 1] = {
-                    x: head.x - dir.x * 0.14,
-                    y: head.y - dir.y * 0.14,
+                    x: head.x - dir.x * 0.22,
+                    y: head.y - dir.y * 0.22,
                   };
                 }
 
@@ -803,8 +868,8 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
                         exitingDomRefs.current.set(id, entry);
                       }}
                       points={buildHeadFromVector(
-                        head.x + dir.x * 0.04,
-                        head.y + dir.y * 0.04,
+                        head.x + dir.x * 0.02,
+                        head.y + dir.y * 0.02,
                         dir.x,
                         dir.y,
                         headSize,
@@ -831,14 +896,14 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
       </main>
 
       {/* HUD inferior one-handed: Dica + Grade (#) 5s + Guias */}
-      <footer className="mx-auto flex w-full max-w-md shrink-0 items-center justify-center gap-2 px-3 pb-3.5">
+      <footer className="pb-safe mx-auto flex w-full max-w-md shrink-0 items-center justify-center gap-2 px-2.5 sm:px-3">
         <button
           type="button"
           onClick={handleHint}
           disabled={hintsLeft <= 0 || Boolean(result)}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-indigo-600 py-3 text-xs font-extrabold text-white shadow-md active:scale-[0.98] disabled:opacity-45"
+          className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl bg-indigo-600 py-2.5 text-sm font-extrabold text-white shadow-md active:scale-[0.98] disabled:opacity-45"
         >
-          <Lightbulb className="h-4 w-4 shrink-0" />
+          <Lightbulb className="h-4.5 w-4.5 shrink-0" />
           <span>Dica ({hintsLeft}/{MAX_HINTS})</span>
         </button>
 
@@ -847,13 +912,13 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
           aria-label="Grade de trajetos"
           onClick={handleToggleRayGrid}
           disabled={Boolean(result)}
-          className={`flex items-center justify-center gap-1.5 rounded-2xl border px-3.5 py-3 text-xs font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-45 ${
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-sm font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-45 ${
             rayGridSecondsLeft > 0
               ? 'border-blue-500 bg-blue-600 text-white shadow-md'
               : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
           }`}
         >
-          <Hash className="h-4 w-4 shrink-0" />
+          <Hash className="h-4.5 w-4.5 shrink-0" />
           <span>{rayGridSecondsLeft > 0 ? `${rayGridSecondsLeft}s` : 'Grade'}</span>
         </button>
 
@@ -863,27 +928,39 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
             audioEngine.playTap();
             setShowGuides((prev) => !prev);
           }}
-          className={`flex items-center justify-center gap-1.5 rounded-2xl border px-3.5 py-3 text-xs font-bold shadow-xs active:scale-[0.98] ${
+          className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-sm font-bold shadow-xs active:scale-[0.98] ${
             showGuides
               ? 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300'
               : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
           }`}
         >
-          <Grid3X3 className="h-4 w-4 shrink-0" />
+          <Grid3X3 className="h-4.5 w-4.5 shrink-0" />
           <span>Guias</span>
         </button>
       </footer>
 
+      <GamePauseModal
+        mode={pauseOverlay}
+        gameTitle="Remova as Setas"
+        onResume={() => setPauseOverlay('none')}
+        onRestart={() => resetLevel(levelData.level)}
+        onRequestSurrender={() => setPauseOverlay('confirm_surrender')}
+        onConfirmSurrender={handleConfirmSurrender}
+      />
+
       <GameResultModal
         open={Boolean(result)}
         won={Boolean(result?.won)}
-        title={result?.won ? 'Grade 100% Limpa!' : 'Sem Vidas!'}
+        title={result?.won ? 'Grade 100% Limpa!' : lives <= 0 ? 'Sem Vidas!' : 'Partida Encerrada'}
         subtitle={
           result?.won
             ? `Você desbloqueou todas as setas da grade ${levelData.cols}×${levelData.rows} no nível ${levelData.level}.`
-            : 'Algumas setas ainda bloqueavam o caminho. Tente novamente!'
+            : lives <= 0
+              ? 'Algumas setas ainda bloqueavam o caminho. Tente novamente!'
+              : 'Você abandonou esta fase — contou como derrota.'
         }
         stars={result?.stars ?? 0}
+        lostStars={result?.lostStars ?? 0}
         stats={[
           { label: 'Nível', value: levelData.level },
           { label: 'Vidas Restantes', value: `${lives}/${MAX_LIVES}` },

@@ -162,4 +162,47 @@ describe('Batalha Naval — Engine v2 (10x10 a 25x25) & Frota Escalonada', () =>
     // Encouraçado (4u): metade = 2 -> origem (4,5) H tem centro (6,5) => em V fica (6,3)
     expect(rotateOriginAroundCenter(4, 5, 4, 'H', 'V', 10)).toEqual({ x: 6, y: 3 });
   });
+
+  it('suporta grades Retrato Mobile (10x15 a 18x26) com clamp retangular e IA sem repetir células', () => {
+    const dimsByDiff = {
+      easy: { cols: 10, rows: 15 },
+      normal: { cols: 12, rows: 18 },
+      hard: { cols: 15, rows: 22 },
+      extraHard: { cols: 18, rows: 26 },
+    } as const;
+
+    for (const diff of ['easy', 'normal', 'hard', 'extraHard'] as const) {
+      const cfg = getBattleshipConfig(diff, 'portrait');
+      expect(cfg.cols).toBe(dimsByDiff[diff].cols);
+      expect(cfg.rows).toBe(dimsByDiff[diff].rows);
+      const board = generateRandomFleet(cfg.cols, cfg.fleet, `portrait:${diff}`, cfg.rows);
+      expect(board.ships.length).toBe(cfg.fleet.length);
+      for (const s of board.ships) {
+        for (const c of s.cells) {
+          expect(c.x).toBeGreaterThanOrEqual(0);
+          expect(c.x).toBeLessThan(cfg.cols);
+          expect(c.y).toBeGreaterThanOrEqual(0);
+          expect(c.y).toBeLessThan(cfg.rows);
+        }
+      }
+    }
+
+    // Clamp e rotação respeitam altura maior (rows=15) na borda inferior
+    expect(clampShipOrigin(9, 14, 5, 'V', 10, 15)).toEqual({ x: 9, y: 10 });
+    expect(centerToShipOrigin(5, 13, 5, 'V', 10, 15)).toEqual({ x: 5, y: 10 });
+
+    // IA vence uma partida 10x15 completa sem repetir disparos
+    const easyCfg = getBattleshipConfig('easy', 'portrait');
+    let match = generateRandomFleet(easyCfg.cols, easyCfg.fleet, 'portrait-ai', easyCfg.rows);
+    const rng = mulberry32(hashSeed('portrait-rng'));
+    let shots = 0;
+    while (!isFleetSunk(match) && shots < easyCfg.cols * easyCfg.rows) {
+      const pt = chooseAiShot(match, 'easy', 3, rng);
+      const res = fireShot(match, pt.x, pt.y);
+      expect(res.outcome).not.toBe('invalid');
+      match = res.board;
+      shots += 1;
+    }
+    expect(isFleetSunk(match)).toBe(true);
+  });
 });

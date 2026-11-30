@@ -9,11 +9,18 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg', 'icons/icon-maskable.svg', 'covers/*.webp', 'backgrounds/*.webp'],
+      includeAssets: [
+        'icons/icon.svg',
+        'icons/icon-maskable.svg',
+        'covers/*.webp',
+        'backgrounds/*.webp',
+        'brand/*.webp',
+        'cards/*.webp',
+      ],
       manifest: {
-        name: 'Offline Arcade — Suíte de Mini-Jogos',
+        name: 'Offline Arcade Games',
         short_name: 'Offline Arcade',
-        description: '4 mini-jogos casuais offline-first a 60fps: Remova as Setas, Batalha Naval, Paciência Spider e Futebol de Botão 3x3.',
+        description: 'Suíte PWA 60fps da Milkfed Devs: Remova as Setas, Batalha Naval, Paciência Spider e Futebol de Botão.',
         theme_color: '#F8FAFC',
         background_color: '#F8FAFC',
         display: 'standalone',

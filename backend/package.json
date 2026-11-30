@@ -1,6 +1,6 @@
 {
   "name": "offline-arcade-backend",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Camada extensível de API e contrato de sincronização futura (Firebase Auth/Firestore) para a suíte Offline Arcade.",

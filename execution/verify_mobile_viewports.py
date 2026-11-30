@@ -59,17 +59,103 @@ def test_viewport(browser, width: int, height: int) -> None:
     page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
     page.on("pageerror", lambda err: page_errors.append(str(err)))
 
-    page.goto(BASE_URL, wait_until="networkidle")
-    page.wait_for_timeout(350)
+    page.goto(BASE_URL, wait_until="domcontentloaded")
+    splash = page.locator('[data-splash-screen="true"]')
+    try:
+        splash.wait_for(state="visible", timeout=2500)
+        page.wait_for_timeout(300)
+        if tag == "360x800":
+            page.screenshot(path=str(SCREENSHOT_DIR / "360x800-splash.png"))
+        splash.click(force=True, timeout=2000)
+    except Exception:
+        pass
+    page.locator('[data-hub-house-card="true"]').wait_for(state="visible", timeout=5000)
+    page.wait_for_timeout(300)
     assert_no_overflow(page, f"{tag} Hub")
 
-    # 1. Batalha Naval — Preview translúcido no mouse e grade + Rotação ao vivo + Fixação
+    # Valida botões Milkfed Devs, Termos de Uso e Configurações no Hub
+    page.locator('[data-hub-dev-btn="true"]').click()
+    page.locator('[data-developer-modal="true"]').wait_for(state="visible", timeout=2500)
+    page.get_by_role("button", name="Fechar dados do desenvolvedor").click()
+    page.wait_for_timeout(200)
+
+    page.locator('[data-hub-terms-btn="true"]').click()
+    page.locator('[data-terms-modal="true"]').wait_for(state="visible", timeout=2500)
+    page.get_by_role("button", name="Fechar termos de uso").click()
+    page.wait_for_timeout(200)
+
+    page.locator('[data-hub-settings-btn="true"]').click()
+    page.locator('[data-settings-modal="true"]').wait_for(state="visible", timeout=2500)
+    page.wait_for_timeout(200)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-settings.png"))
+    page.get_by_role("button", name="Fechar configurações").click()
+    page.wait_for_timeout(200)
+
+    # Valida card panorâmico "Minha Casa" (dobro da largura e ~metade da altura) + Loja de Brindes
+    house_card = page.locator('[data-hub-house-card="true"]')
+    house_card.wait_for(state="visible", timeout=2500)
+    game_card = page.locator('[data-hub-game-card="arrows"]')
+    house_box = house_card.bounding_box()
+    game_box = game_card.bounding_box()
+    if not house_box or not game_box:
+        raise AssertionError(f"Cards do Hub não encontrados em {tag}")
+    width_ratio = house_box["width"] / game_box["width"]
+    height_ratio = house_box["height"] / game_box["height"]
+    if width_ratio < 1.85:
+        raise AssertionError(f"Card Minha Casa não tem largura dupla em {tag}: ratio={width_ratio:.2f}")
+    if not (0.38 <= height_ratio <= 0.72):
+        raise AssertionError(f"Card Minha Casa não tem ~metade da altura em {tag}: ratio={height_ratio:.2f}")
+    if tag == "360x680":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x680-hub.png"))
+    elif tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-hub-house.png"))
+
+    house_card.click()
+    page.locator('[data-house-shop-modal="true"]').wait_for(state="visible", timeout=2500)
+    stage = page.locator('[data-house-stage="true"]')
+    stage.wait_for(state="visible", timeout=2500)
+    avatar_actor = page.locator('[data-house-actor="avatar"]')
+    avatar_actor.wait_for(state="visible", timeout=2500)
+    before_avatar_box = avatar_actor.bounding_box()
+    stage_box = stage.bounding_box()
+    if not before_avatar_box or not stage_box:
+        raise AssertionError(f"Palco ou Avatar da Minha Casa não encontrado em {tag}")
+    # Toca no lado direito da sala para reposicionar o Avatar
+    page.mouse.click(stage_box["x"] + stage_box["width"] * 0.78, stage_box["y"] + stage_box["height"] * 0.80)
+    page.wait_for_timeout(320)
+    after_avatar_box = avatar_actor.bounding_box()
+    if not after_avatar_box or abs(after_avatar_box["x"] - before_avatar_box["x"]) < 20:
+        raise AssertionError(f"Avatar não foi reposicionado ao clicar na sala em {tag}")
+    page.locator('[data-house-flip-btn="true"]').click()
+    page.wait_for_timeout(150)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-house-room.png"))
+
+    page.locator('[data-tab-shop="true"]').click()
+    page.wait_for_timeout(220)
+    page.locator('[data-shop-cat="avatar"]').wait_for(state="visible", timeout=2000)
+    page.locator('[data-shop-cat="outfit"]').wait_for(state="visible", timeout=2000)
+    page.locator('[data-shop-cat="pet"]').wait_for(state="visible", timeout=2000)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-shop.png"))
+    page.get_by_role("button", name="Fechar minha casa e loja").click()
+    page.wait_for_timeout(220)
+
+    # 1. Batalha Naval — Seletor Retrato Mobile (10x15) / Quadrada + Preview translúcido + Rotação ao vivo
     page.get_by_role("button", name="Batalha Naval").click()
     page.wait_for_timeout(200)
+    page.locator('[data-grid-format="portrait"]').wait_for(state="visible", timeout=2000)
+    page.locator('[data-grid-format="square"]').wait_for(state="visible", timeout=2000)
     page.get_by_role("button", name=re.compile(r"^Fácil\b")).click()
     page.wait_for_timeout(350)
     assert_no_overflow(page, f"{tag} Batalha Naval Setup")
     assert_backdrop_loaded(page, f"{tag} Batalha Naval")
+
+    setup_grid = page.locator('[data-board-cols="10"][data-board-rows="15"]')
+    setup_grid.wait_for(state="visible", timeout=2500)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-battleship-portrait.png"))
 
     # Preview na grade já visível em H (único no modo toque inicial)
     preview_svg = page.locator('[data-ship-preview="true"] svg')
@@ -99,34 +185,36 @@ def test_viewport(browser, width: int, height: int) -> None:
     if tag == "360x800":
         page.screenshot(path=str(SCREENSHOT_DIR / "360x800-battleship-ghost.png"))
 
-    # Move o mouse para fora da grade (sobre o botão Girar) -> exibe SOMENTE o fantasma do cursor
+    # Move o mouse para fora da grade (sobre o botão Voltar) -> peça translúcida deve SUMIR completamente
+    back_btn = page.get_by_role("button", name="Voltar ao menu")
+    bbox = back_btn.bounding_box()
+    if not bbox:
+        raise AssertionError(f"Botão Voltar não encontrado em {tag}")
+    page.mouse.move(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
+    page.wait_for_timeout(120)
+    if page.locator('[data-ship-preview="true"]').count() != 0 or page.locator('[data-cursor-ship="true"]').count() != 0:
+        raise AssertionError(f"Peça translúcida continuou visível fora do tabuleiro em {tag}")
+
+    # Gira via botão Girar (fora da grade) e retorna ao tabuleiro -> preview reaparece girado para H
     rotate_btn = page.get_by_role("button", name="Girar navio")
     rbox = rotate_btn.bounding_box()
     if not rbox:
         raise AssertionError(f"Botão Girar não encontrado em {tag}")
     page.mouse.move(rbox["x"] + rbox["width"] / 2, rbox["y"] + rbox["height"] / 2)
-    page.wait_for_timeout(120)
-
-    cursor_svg = page.locator('[data-cursor-ship="true"] svg')
-    cursor_svg.wait_for(state="visible", timeout=3000)
+    page.wait_for_timeout(100)
     if page.locator('[data-ship-preview="true"]').count() != 0:
-        raise AssertionError(f"Preview na grade não ocultou quando mouse saiu da grade em {tag}")
-
-    # Gira fora da grade -> fantasma do cursor volta para H ao vivo
+        raise AssertionError(f"Peça translúcida apareceu fora do tabuleiro no botão Girar em {tag}")
     rotate_btn.click()
-    page.wait_for_timeout(120)
-    if cursor_svg.get_attribute("data-ship-orientation") != "H":
-        raise AssertionError(f"Fantasma do cursor não girou para H em {tag}")
+    page.wait_for_timeout(100)
 
-    # Fixa o 1º navio (Porta-Aviões 1) e valida que o próximo (Encouraçado 1) assumiu o preview único
+    # Fixa o 1º navio (Porta-Aviões 1) e volta para a grade -> próximo (Encouraçado 1) assume o preview em H
     page.get_by_role("button", name="Fixar").click()
-    page.wait_for_timeout(180)
-    if cursor_svg.get_attribute("data-ship-id") != "battleship-1":
-        raise AssertionError(
-            f"Próximo navio esperado no cursor era 'battleship-1', veio {cursor_svg.get_attribute('data-ship-id')}"
-        )
+    page.wait_for_timeout(150)
     page.mouse.move(grid_box["x"] + grid_box["width"] * 0.42, grid_box["y"] + grid_box["height"] * 0.42)
-    page.wait_for_timeout(120)
+    page.wait_for_timeout(140)
+    preview_svg.wait_for(state="visible", timeout=3000)
+    if preview_svg.get_attribute("data-ship-orientation") != "H":
+        raise AssertionError(f"Preview na grade não voltou girado para H em {tag}")
     if preview_svg.get_attribute("data-ship-id") != "battleship-1":
         raise AssertionError(
             f"Próximo navio esperado na grade era 'battleship-1', veio {preview_svg.get_attribute('data-ship-id')}"
@@ -229,13 +317,26 @@ def test_viewport(browser, width: int, height: int) -> None:
     page.get_by_role("button", name="Voltar ao menu").click()
     page.wait_for_timeout(250)
 
-    # Paciência Spider: valida Fácil (8 colunas) e Extra-Difícil (5 colunas) + cartas Cassino Luxo
+    # Paciência Spider: valida Fácil (8 colunas), baralhos completados maiores, 52 cartas reais e animação do Monte
     page.get_by_role("button", name="Paciência Spider").click()
     page.get_by_role("button", name=re.compile(r"^Fácil\b")).click()
     page.wait_for_timeout(350)
     assert_no_overflow(page, f"{tag} Paciência Spider Fácil")
     assert_backdrop_loaded(page, f"{tag} Paciência Spider Fácil")
     page.locator('[data-spider-cols="8"]').wait_for(state="visible", timeout=3000)
+
+    # Valida que as imagens reais das cartas carregaram e os 4 slots completados estão maiores (>= 58px)
+    page.wait_for_function(
+        """() => {
+            const imgs = Array.from(document.querySelectorAll('[data-spider-card="true"] img'));
+            return imgs.length >= 8 && imgs.every(img => img.complete && img.naturalWidth > 0);
+        }""",
+        timeout=4000,
+    )
+    found_box = page.locator('[data-spider-foundations="true"] [data-foundation-slot="0"]').bounding_box()
+    if not found_box or found_box["height"] < 58:
+        raise AssertionError(f"Área de baralhos completados menor que 58px em {tag}: {found_box}")
+
     if tag == "360x800":
         page.screenshot(path=str(SCREENSHOT_DIR / "360x800-spider-easy.png"))
     page.get_by_role("button", name="Voltar ao menu").click()
@@ -249,20 +350,93 @@ def test_viewport(browser, width: int, height: int) -> None:
     if tag == "360x800":
         page.screenshot(path=str(SCREENSHOT_DIR / "360x800-spider-extrahard.png"))
     page.get_by_role("button", name="Monte (5)").click()
-    page.wait_for_timeout(200)
+    page.wait_for_timeout(850)
     page.get_by_role("button", name="Monte (4)").wait_for(state="visible", timeout=3000)
     page.get_by_role("button", name="Voltar ao menu").click()
     page.wait_for_timeout(200)
 
-    # Checagem rápida dos outros 2 jogos (fundos + 0 overflow)
-    for game_name in ["Remova as Setas", "Futebol de Botão"]:
-        page.get_by_role("button", name=game_name).click()
-        page.get_by_role("button", name=re.compile(r"^Fácil\b")).click()
-        page.wait_for_timeout(300)
-        assert_no_overflow(page, f"{tag} {game_name}")
-        assert_backdrop_loaded(page, f"{tag} {game_name}")
-        page.get_by_role("button", name="Voltar ao menu").click()
-        page.wait_for_timeout(200)
+    # Remova as Setas (Retrato 10x15 + pontas largas + Pause/Sair Derrota/Animação Derrota + 0 overflow)
+    page.get_by_role("button", name="Remova as Setas").click()
+    page.locator('[data-grid-format="portrait"]').wait_for(state="visible", timeout=2000)
+    page.locator('[data-grid-format="square"]').wait_for(state="visible", timeout=2000)
+    page.get_by_role("button", name=re.compile(r"^Fácil\b")).click()
+    page.wait_for_timeout(300)
+    assert_no_overflow(page, f"{tag} Remova as Setas")
+    assert_backdrop_loaded(page, f"{tag} Remova as Setas")
+    page.locator('[data-arrows-grid="10x15"]').wait_for(state="visible", timeout=2500)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-arrows-portrait.png"))
+
+    page.locator('[data-hud-pause-btn="true"]').click()
+    page.locator('[data-pause-modal="true"]').wait_for(state="visible", timeout=2500)
+    page.wait_for_timeout(180)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-pause-modal.png"))
+    page.locator('[data-pause-resume="true"]').click()
+    page.wait_for_timeout(180)
+
+    page.locator('[data-hud-surrender-btn="true"]').click()
+    page.locator('[data-surrender-modal="true"]').wait_for(state="visible", timeout=2500)
+    page.locator('[data-surrender-confirm="true"]').click()
+    page.locator('[data-defeat-animation="true"]').wait_for(state="visible", timeout=2500)
+    page.locator('[data-lost-stars-badge="true"]').wait_for(state="visible", timeout=2000)
+    page.wait_for_timeout(250)
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-defeat-modal.png"))
+    page.get_by_role("button", name="Menu", exact=True).click()
+    page.wait_for_timeout(220)
+
+    # Futebol de Botão v2: Pré-Jogo (10 seleções, formações 3/4/5, Bola Curva/Setas, formato 3min) + Campo 1:1 100% Redondo + Extra-Difícil 5x5
+    page.get_by_role("button", name="Futebol de Botão").click()
+    page.get_by_role("button", name=re.compile(r"^Fácil\b")).click()
+    page.wait_for_timeout(300)
+    page.locator('[data-soccer-lobby="true"]').wait_for(state="visible", timeout=3000)
+    assert_no_overflow(page, f"{tag} Futebol Pré-Jogo")
+    page.locator('[data-soccer-team-btn="arg"]').click()
+    page.locator('[data-soccer-formation-picker="true"] button').nth(1).click()
+    page.locator('[data-soccer-format="3min"]').click()
+    curve_toggle = page.locator('[data-soccer-curve-toggle="true"]')
+    arrows_toggle = page.locator('[data-soccer-arrows-toggle="true"]')
+    curve_toggle.wait_for(state="visible", timeout=2000)
+    arrows_toggle.wait_for(state="visible", timeout=2000)
+    curve_toggle.click()
+    arrows_toggle.click()
+    curve_toggle.click()
+    arrows_toggle.click()
+    page.wait_for_timeout(150)
+    assert_no_overflow(page, f"{tag} Futebol Pré-Jogo Pós-Seleção")
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-soccer-lobby.png"))
+
+    page.locator('[data-soccer-start="true"]').click()
+    page.wait_for_timeout(350)
+    assert_no_overflow(page, f"{tag} Futebol Campo Fácil")
+    assert_backdrop_loaded(page, f"{tag} Futebol")
+
+    canvas_box = page.locator("main canvas").bounding_box()
+    if not canvas_box:
+        raise AssertionError(f"Canvas do Futebol não encontrado em {tag}")
+    actual_ratio = canvas_box["width"] / canvas_box["height"]
+    expected_ratio = 360.0 / 560.0
+    if abs(actual_ratio - expected_ratio) > 0.02:
+        raise AssertionError(
+            f"Proporção do campo distorcida (oval) em {tag}: {actual_ratio:.3f} != {expected_ratio:.3f}"
+        )
+    if tag == "360x800":
+        page.screenshot(path=str(SCREENSHOT_DIR / "360x800-soccer-field.png"))
+
+    page.get_by_role("button", name="Voltar ao menu").click()
+    page.wait_for_timeout(200)
+
+    # Valida Extra-Difícil 5x5 no Futebol de Botão
+    page.get_by_role("button", name="Futebol de Botão").click()
+    page.get_by_role("button", name=re.compile(r"^Extra-Difícil\b")).click()
+    page.wait_for_timeout(250)
+    page.locator('[data-soccer-start="true"]').click()
+    page.wait_for_timeout(300)
+    assert_no_overflow(page, f"{tag} Futebol Campo Extra-Difícil 5x5")
+    page.get_by_role("button", name="Voltar ao menu").click()
+    page.wait_for_timeout(200)
 
     context.close()
 
@@ -282,12 +456,13 @@ def main() -> int:
             browser = p.chromium.launch(headless=True)
 
         try:
+            test_viewport(browser, 360, 680)
             test_viewport(browser, 360, 800)
             test_viewport(browser, 390, 844)
         finally:
             browser.close()
 
-    print("\n🎉 QA Mobile v5 (360x800 e 390x844) 100% APROVADO!")
+    print("\n🎉 QA Mobile v6 (360x680, 360x800 e 390x844) 100% APROVADO!")
     return 0
 
 

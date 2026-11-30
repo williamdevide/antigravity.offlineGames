@@ -1,5 +1,5 @@
 import type { Difficulty } from '../../types/game';
-import { cellKey, type BattleshipBoard } from './engine';
+import { cellKey, getBoardDims, type BattleshipBoard } from './engine';
 
 export interface AiPoint {
   x: number;
@@ -34,9 +34,10 @@ function getActiveHitCells(board: BattleshipBoard): AiPoint[] {
 }
 
 function getUnfiredCells(board: BattleshipBoard): AiPoint[] {
+  const { cols, rows } = getBoardDims(board);
   const list: AiPoint[] = [];
-  for (let y = 0; y < board.size; y += 1) {
-    for (let x = 0; x < board.size; x += 1) {
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
       if (!board.shots[cellKey(x, y)]) {
         list.push({ x, y });
       }
@@ -51,6 +52,7 @@ function chooseAdjacentHuntShot(
   rng: () => number,
 ): AiPoint | null {
   if (activeHits.length === 0) return null;
+  const { cols, rows } = getBoardDims(board);
 
   if (activeHits.length >= 2) {
     const prioritized: AiPoint[] = [];
@@ -61,7 +63,7 @@ function chooseAdjacentHuntShot(
       if (hasHorizontalNeighbor) {
         for (const dx of [-1, 1]) {
           const nx = h.x + dx;
-          if (nx >= 0 && nx < board.size && !board.shots[cellKey(nx, h.y)]) {
+          if (nx >= 0 && nx < cols && !board.shots[cellKey(nx, h.y)]) {
             prioritized.push({ x: nx, y: h.y });
           }
         }
@@ -69,7 +71,7 @@ function chooseAdjacentHuntShot(
       if (hasVerticalNeighbor) {
         for (const dy of [-1, 1]) {
           const ny = h.y + dy;
-          if (ny >= 0 && ny < board.size && !board.shots[cellKey(h.x, ny)]) {
+          if (ny >= 0 && ny < rows && !board.shots[cellKey(h.x, ny)]) {
             prioritized.push({ x: h.x, y: ny });
           }
         }
@@ -85,7 +87,7 @@ function chooseAdjacentHuntShot(
     for (const d of CARDINAL_DELTAS) {
       const nx = h.x + d.x;
       const ny = h.y + d.y;
-      if (nx >= 0 && nx < board.size && ny >= 0 && ny < board.size && !board.shots[cellKey(nx, ny)]) {
+      if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !board.shots[cellKey(nx, ny)]) {
         candidates.push({ x: nx, y: ny });
       }
     }
@@ -96,7 +98,7 @@ function chooseAdjacentHuntShot(
 }
 
 /**
- * Mapa de calor probabilístico rápido (array plano) para modos Difícil (20x20) e Extra-Difícil (25x25).
+ * Mapa de calor probabilístico rápido (array plano) para grades quadradas ou retangulares até 18x26 / 25x25.
  */
 function chooseHeatmapShot(
   board: BattleshipBoard,
@@ -104,8 +106,8 @@ function chooseHeatmapShot(
   rng: () => number,
   admiralMode: boolean,
 ): AiPoint {
-  const size = board.size;
-  const total = size * size;
+  const { cols, rows } = getBoardDims(board);
+  const total = cols * rows;
   const scores = new Float64Array(total);
   const blocked = new Uint8Array(total);
   const fired = new Uint8Array(total);
@@ -113,19 +115,19 @@ function chooseHeatmapShot(
 
   for (const [k, v] of Object.entries(board.shots)) {
     const [xs, ys] = k.split(',');
-    const idx = Number(ys) * size + Number(xs);
+    const idx = Number(ys) * cols + Number(xs);
     fired[idx] = 1;
     if (v === 'miss') blocked[idx] = 1;
   }
   for (const ship of board.ships) {
     if (ship.sunk) {
       for (const c of ship.cells) {
-        blocked[c.y * size + c.x] = 1;
+        blocked[c.y * cols + c.x] = 1;
       }
     }
   }
   for (const h of activeHits) {
-    isActiveHit[h.y * size + h.x] = 1;
+    isActiveHit[h.y * cols + h.x] = 1;
   }
 
   const remainingLengths = board.ships.filter((s) => !s.sunk).map((s) => s.length);
@@ -138,12 +140,12 @@ function chooseHeatmapShot(
   // Agrupa por comprimento distinto para escalar frotas grandes (até 16 navios) sem perda de velocidade
   for (const [len, count] of lengthCounts.entries()) {
     // Horizontal
-    for (let y = 0; y < size; y += 1) {
-      for (let x = 0; x <= size - len; x += 1) {
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x <= cols - len; x += 1) {
         let valid = true;
         let matchedHits = 0;
         for (let i = 0; i < len; i += 1) {
-          const idx = y * size + (x + i);
+          const idx = y * cols + (x + i);
           if (blocked[idx]) {
             valid = false;
             break;
@@ -161,19 +163,19 @@ function chooseHeatmapShot(
         const weight = baseWeight * count;
 
         for (let i = 0; i < len; i += 1) {
-          const idx = y * size + (x + i);
+          const idx = y * cols + (x + i);
           if (!fired[idx]) scores[idx] += weight;
         }
       }
     }
 
     // Vertical
-    for (let y = 0; y <= size - len; y += 1) {
-      for (let x = 0; x < size; x += 1) {
+    for (let y = 0; y <= rows - len; y += 1) {
+      for (let x = 0; x < cols; x += 1) {
         let valid = true;
         let matchedHits = 0;
         for (let i = 0; i < len; i += 1) {
-          const idx = (y + i) * size + x;
+          const idx = (y + i) * cols + x;
           if (blocked[idx]) {
             valid = false;
             break;
@@ -191,7 +193,7 @@ function chooseHeatmapShot(
         const weight = baseWeight * count;
 
         for (let i = 0; i < len; i += 1) {
-          const idx = (y + i) * size + x;
+          const idx = (y + i) * cols + x;
           if (!fired[idx]) scores[idx] += weight;
         }
       }
@@ -206,9 +208,9 @@ function chooseHeatmapShot(
   let bestScore = -1;
   let bestCells: AiPoint[] = [];
 
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const idx = y * size + x;
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
+      const idx = y * cols + x;
       if (fired[idx]) continue;
 
       let cellScore = scores[idx];
@@ -231,15 +233,15 @@ function chooseHeatmapShot(
           const ny2 = y + d.y * 2;
           if (
             nx >= 0 &&
-            nx < size &&
+            nx < cols &&
             ny >= 0 &&
-            ny < size &&
-            isActiveHit[ny * size + nx] &&
+            ny < rows &&
+            isActiveHit[ny * cols + nx] &&
             nx2 >= 0 &&
-            nx2 < size &&
+            nx2 < cols &&
             ny2 >= 0 &&
-            ny2 < size &&
-            isActiveHit[ny2 * size + nx2]
+            ny2 < rows &&
+            isActiveHit[ny2 * cols + nx2]
           ) {
             cellScore *= 2.8;
             break;

@@ -72,12 +72,12 @@ export const GAMES_CATALOG: GameMetadata[] = [
   {
     id: 'soccer',
     title: 'Futebol de Botão',
-    subtitle: 'Física 3x3',
+    subtitle: 'Seleções & Física',
     category: 'Mesa & Estilingue',
     coverUrl: '/covers/soccer.webp',
     accentGradient: 'from-emerald-500 to-teal-600',
     badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-    description: 'Mire com o efeito estilingue, faça tabelas e marque gols.',
-    availableDifficulties: ['easy', 'normal', 'hard'],
+    description: 'Escolha sua seleção, use lendas históricas, aplique efeito e marque gols.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
   },
 ];

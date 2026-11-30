@@ -1,4 +1,5 @@
 import type { Difficulty } from '../../types/game';
+import type { GridFormatMode } from '../../store/useGameStore';
 import { hashSeed, mulberry32 } from '../../utils/prng';
 
 export type Orientation = 'H' | 'V';
@@ -24,12 +25,16 @@ export interface PlacedShip extends ShipSpec {
 
 export interface BattleshipBoard {
   size: number;
+  cols?: number;
+  rows?: number;
   ships: PlacedShip[];
   shots: Record<string, 'miss' | 'hit'>; // Chave "x,y"
 }
 
 export interface BattleshipConfig {
   size: number;
+  cols: number;
+  rows: number;
   fleet: ShipSpec[];
 }
 
@@ -82,16 +87,34 @@ const FLEET_COUNTS_BY_DIFFICULTY: Record<Difficulty, Record<ShipClass, number>> 
   extraHard: { carrier: 2, battleship: 3, cruiser: 3, submarine: 4, destroyer: 4 }, // 16 navios
 };
 
-export function getBattleshipGridSize(difficulty: Difficulty): number {
-  if (difficulty === 'easy') return 10;
-  if (difficulty === 'normal') return 15;
-  if (difficulty === 'hard') return 20;
-  return 25;
+export function getBattleshipGridDimensions(
+  difficulty: Difficulty,
+  format: GridFormatMode = 'square',
+): { cols: number; rows: number } {
+  if (format === 'portrait') {
+    if (difficulty === 'easy') return { cols: 10, rows: 15 };
+    if (difficulty === 'normal') return { cols: 12, rows: 18 };
+    if (difficulty === 'hard') return { cols: 15, rows: 22 };
+    return { cols: 18, rows: 26 };
+  }
+  const side =
+    difficulty === 'easy' ? 10 : difficulty === 'normal' ? 15 : difficulty === 'hard' ? 20 : 25;
+  return { cols: side, rows: side };
 }
 
-export function getBattleshipConfig(difficulty: Difficulty): BattleshipConfig {
+export function getBattleshipGridSize(difficulty: Difficulty): number {
+  return getBattleshipGridDimensions(difficulty, 'square').cols;
+}
+
+export function getBattleshipConfig(
+  difficulty: Difficulty,
+  format: GridFormatMode = 'square',
+): BattleshipConfig {
+  const { cols, rows } = getBattleshipGridDimensions(difficulty, format);
   return {
-    size: getBattleshipGridSize(difficulty),
+    size: cols,
+    cols,
+    rows,
     fleet: buildFleetFromCounts(FLEET_COUNTS_BY_DIFFICULTY[difficulty]),
   };
 }
@@ -100,9 +123,21 @@ export function cellKey(x: number, y: number): string {
   return `${x},${y}`;
 }
 
-export function createEmptyBoard(size: number): BattleshipBoard {
+export function getBoardDims(board: Pick<BattleshipBoard, 'size' | 'cols' | 'rows'>): {
+  cols: number;
+  rows: number;
+} {
   return {
-    size,
+    cols: board.cols ?? board.size,
+    rows: board.rows ?? board.size,
+  };
+}
+
+export function createEmptyBoard(cols: number, rows = cols): BattleshipBoard {
+  return {
+    size: cols,
+    cols,
+    rows,
     ships: [],
     shots: {},
   };
@@ -132,10 +167,11 @@ export function clampShipOrigin(
   y: number,
   length: number,
   orientation: Orientation,
-  boardSize: number,
+  cols: number,
+  rows = cols,
 ): { x: number; y: number } {
-  const maxX = Math.max(0, orientation === 'H' ? boardSize - length : boardSize - 1);
-  const maxY = Math.max(0, orientation === 'V' ? boardSize - length : boardSize - 1);
+  const maxX = Math.max(0, orientation === 'H' ? cols - length : cols - 1);
+  const maxY = Math.max(0, orientation === 'V' ? rows - length : rows - 1);
   return {
     x: Math.max(0, Math.min(maxX, x)),
     y: Math.max(0, Math.min(maxY, y)),
@@ -151,7 +187,8 @@ export function centerToShipOrigin(
   centerY: number,
   length: number,
   orientation: Orientation,
-  boardSize: number,
+  cols: number,
+  rows = cols,
 ): { x: number; y: number } {
   const half = Math.floor(length / 2);
   return clampShipOrigin(
@@ -159,7 +196,8 @@ export function centerToShipOrigin(
     orientation === 'V' ? centerY - half : centerY,
     length,
     orientation,
-    boardSize,
+    cols,
+    rows,
   );
 }
 
@@ -172,12 +210,13 @@ export function rotateOriginAroundCenter(
   length: number,
   currentOrientation: Orientation,
   nextOrientation: Orientation,
-  boardSize: number,
+  cols: number,
+  rows = cols,
 ): { x: number; y: number } {
   const half = Math.floor(length / 2);
   const cx = currentOrientation === 'H' ? originX + half : originX;
   const cy = currentOrientation === 'V' ? originY + half : originY;
-  return centerToShipOrigin(cx, cy, length, nextOrientation, boardSize);
+  return centerToShipOrigin(cx, cy, length, nextOrientation, cols, rows);
 }
 
 /**
@@ -190,24 +229,26 @@ export function findBestPreviewOrigin(
   ignoreShipId?: string,
   preferred?: { x: number; y: number },
 ): { x: number; y: number } {
+  const { cols, rows } = getBoardDims(board);
   if (preferred) {
-    return clampShipOrigin(preferred.x, preferred.y, length, orientation, board.size);
+    return clampShipOrigin(preferred.x, preferred.y, length, orientation, cols, rows);
   }
 
   const center = clampShipOrigin(
-    Math.floor(board.size / 2) - (orientation === 'H' ? Math.floor(length / 2) : 0),
-    Math.floor(board.size / 2) - (orientation === 'V' ? Math.floor(length / 2) : 0),
+    Math.floor(cols / 2) - (orientation === 'H' ? Math.floor(length / 2) : 0),
+    Math.floor(rows / 2) - (orientation === 'V' ? Math.floor(length / 2) : 0),
     length,
     orientation,
-    board.size,
+    cols,
+    rows,
   );
 
   if (canPlaceShip(board, center.x, center.y, length, orientation, ignoreShipId)) {
     return center;
   }
 
-  const maxX = Math.max(0, orientation === 'H' ? board.size - length : board.size - 1);
-  const maxY = Math.max(0, orientation === 'V' ? board.size - length : board.size - 1);
+  const maxX = Math.max(0, orientation === 'H' ? cols - length : cols - 1);
+  const maxY = Math.max(0, orientation === 'V' ? rows - length : rows - 1);
   let best = center;
   let bestDist = Infinity;
 
@@ -233,6 +274,7 @@ export function canPlaceShip(
   orientation: Orientation,
   ignoreShipId?: string,
 ): boolean {
+  const { cols, rows } = getBoardDims(board);
   const cells = getShipCells(x, y, length, orientation);
   const occupied = new Set<string>();
   for (const ship of board.ships) {
@@ -243,7 +285,7 @@ export function canPlaceShip(
   }
 
   for (const c of cells) {
-    if (c.x < 0 || c.x >= board.size || c.y < 0 || c.y >= board.size) {
+    if (c.x < 0 || c.x >= cols || c.y < 0 || c.y >= rows) {
       return false;
     }
     if (occupied.has(cellKey(c.x, c.y))) {
@@ -280,19 +322,20 @@ export function placeShipOnBoard(
 }
 
 export function generateRandomFleet(
-  size: number,
+  cols: number,
   fleet: readonly ShipSpec[],
   seedString: string,
+  rows = cols,
 ): BattleshipBoard {
   const rng = mulberry32(hashSeed(seedString));
-  let board = createEmptyBoard(size);
+  let board = createEmptyBoard(cols, rows);
 
   for (const spec of fleet) {
     let placed = false;
     for (let attempt = 0; attempt < 250; attempt += 1) {
       const orientation: Orientation = rng() < 0.5 ? 'H' : 'V';
-      const maxX = orientation === 'H' ? size - spec.length : size - 1;
-      const maxY = orientation === 'V' ? size - spec.length : size - 1;
+      const maxX = orientation === 'H' ? cols - spec.length : cols - 1;
+      const maxY = orientation === 'V' ? rows - spec.length : rows - 1;
       const x = Math.floor(rng() * (maxX + 1));
       const y = Math.floor(rng() * (maxY + 1));
       const next = placeShipOnBoard(board, spec, x, y, orientation);
@@ -303,8 +346,8 @@ export function generateRandomFleet(
       }
     }
     if (!placed) {
-      outer: for (let y = 0; y < size; y += 1) {
-        for (let x = 0; x < size; x += 1) {
+      outer: for (let y = 0; y < rows; y += 1) {
+        for (let x = 0; x < cols; x += 1) {
           for (const ori of ['H', 'V'] as Orientation[]) {
             const next = placeShipOnBoard(board, spec, x, y, ori);
             if (next) {
@@ -325,7 +368,8 @@ export function fireShot(
   x: number,
   y: number,
 ): { board: BattleshipBoard; outcome: ShotOutcome; sunkShip?: PlacedShip } {
-  if (x < 0 || x >= board.size || y < 0 || y >= board.size) {
+  const { cols, rows } = getBoardDims(board);
+  if (x < 0 || x >= cols || y < 0 || y >= rows) {
     return { board, outcome: 'invalid' };
   }
   const key = cellKey(x, y);

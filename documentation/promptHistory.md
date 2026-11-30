@@ -215,4 +215,126 @@ o tempo de exibição da jogada do computador esta muito curto, deixe configurav
 ### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
 1. **Repositório GitHub:** Criar repositório público `antigravity.offlineGames` via `github-local` e configurar como remote `origin` (branch `main`).
 2. **Deploy na `vmoracle`:** Configurar alias SSH `vmoracle` (`ubuntu@147.15.2.73`), pasta `/var/www/projects/arcade` e Caddy `/etc/caddy/sites.d/arcade.caddy` com HTTPS automático em `https://arcade.147.15.2.73.sslip.io`.
-3. **Versão da 1ª Publicação:** Incrementar `patch` para **`v1.0.1`** via `node execution/bump_version.mjs patch` seguindo `.agents/rules/publish-protocol.md`.
+3. **Versão da 1ª Publicação:** Incrementar `patch` para **`v1.0.1`** via `node execution/bump_version.mjs patch` seguindo `.agents/rules/publish-protocol.md` (Git local `4fbdb902c7e39417b7e9c2170f812e8ba79d72ec`, paridade 100% na `vmoracle` validada com HTTP `200`).
+
+### Prompts 13 e 14 (Usuário — Plataforma *Offline Arcade Games* + *Futebol de Botão v2*)
+```text
+/agente-orquestrador /grill-me /goal precisamos de uma tela splash de abertura. quero que o nome da nossa plataforma de jogos fique Offline Arcade Games. crie inclusive um logo e uma imagem surreal para a tela de splash. no hub de jogos precisamos de um botão para dados do desenvolvedor (utilize nossa tela da Milkfed Devs. quero também termos de uso e uma tela de configurações com (volume dos efeitos, volume de musica, tema preferido, usar ou nao vibração.
+```
+```text
+/agente-orquestrador /grill-me /goal vamos agora para o de futebol de botão:
+modo facil e normal com 3 jogadores, dificil com 4 e extra-dificil com 5 jogadores em campo.
+alem de esclher o nivel de dificuldade deve-se escolher a seleção também (Brasil, Argentina,Alemanha, Inglaterra, França, Estados-Unidos, Camarões, Japão, Espanha, Itália) cada jogador e cada seleção tem atributos (velocidade, força, destreza, energia...)
+```
+
+### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
+1. **Ordem de Execução:** Implementar em sequência Plataforma *Offline Arcade Games* (Splash, Logo, Milkfed Devs, Termos e Configurações) + upgrade completo do *Futebol de Botão v2*.
+2. **Splash, Logo & Áudio Offline:** Splash animada (`~2,2s`, tocável para pular) em `/brand/splash-bg.webp`, logo `/brand/logo.webp`, som procedural com `sfxVolume` + música ambiente Lo-Fi offline com `musicVolume`, além de Tema e Vibração em `SettingsModal.tsx`.
+3. **Institucionais:** Tela dedicada da **Milkfed Devs** (`DeveloperModal.tsx`) e **Termos de Uso & Privacidade Offline** (`TermsModal.tsx`) acessíveis direto no Hub e nas Configurações.
+4. **Futebol de Botão v2:** Pré-Jogo para escolha de seleção (10 países com bandeiras e Lendas Históricas), escalonamento `3/3/4/5` por dificuldade, atributos com Energia (`+1` descansando, `100%` após gol, `-25%` cansado) e Destreza (efeito automático em raspão), gol completo, bola realista rotativa, formato `3 Gols / 5 Gols / 3 Min (Gol de Ouro)`, canvas 100% redondo (`1:1`) e **Modo Assistente (`ON/OFF`)** com ricochete nas paredes.
+
+### Log de Execução & Verificação (Plataforma & Futebol v2)
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo, **`19/19` testes Vitest** aprovados em `2.77s` (`soccer.test.ts`: `5` testes em `39ms`), `100/100` níveis *Remova as Setas*, PWA `29 entries` (`1064.59 KiB`).
+- `python execution/verify_mobile_viewports.py`: **`360×800` e `390×844` 100% aprovados** com `0 overflow` e `0` erros validando Splash, Milkfed Devs, Termos, Configurações, Pré-Jogo, proporção 1:1 sem distorção oval no campo (`3×3` e `5×5`) e demais jogos.
+
+---
+
+### Prompts 15, 16 e 17 (Usuário — Refinamentos Naval, Spider Cartas Reais & Cascata, Futebol Formações)
+```text
+/agente-orquestrador /grill-me /goal na batalha naval, se estiver colocando as peças em jogo, mas sair com o cursor do tabuleiro, some a peça translucida (exemplo se for clicar no voltar)
+no baralho, reis, valetes e damas exibir as imagens nas cartas (use para todas as cartas imagens reais). aumente o tamanho da área para onde vão os baralhos completados.
+reinicie o prompt de melhorias do jogo de botão, foi onde cortamos as respostas.
+```
+```text
+/agente-orquestrador /grill-me /goal no de paciencia spider, ao clicar para carregar um monte de um efeito de colocar as cartas como se elas saissem do montem e fossem distribuidas para cada pilha
+```
+```text
+/agente-orquestrador /grill-me /goal no de futebol, de acordo com o numero de jogadores tambem posso escolher a formação do time para serem distribuidos inicialmente
+```
+
+### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
+1. **Futebol de Botão:** Manter integralmente a entrega v2 já aprovada e adicionar seleção de **formação tática** adaptada ao número de jogadores em campo (`3`, `4` ou `5`).
+2. **Formações Táticas (`getFormationsForPlayerCount`):** 4 formações dedicadas por tamanho (`3`, `4` e `5` jogadores) com miniatura SVG interativa no Pré-Jogo aplicando a distribuição inicial na largada e após cada gol.
+3. **Batalha Naval:** Ao mover o cursor para fora do tabuleiro (ou sair do documento via `mouseleave`), a peça translúcida desaparece imediatamente, reaparecendo centralizada somente dentro do grid.
+4. **Paciência Spider:** Todas as 52 cartas usando imagens clássicas reais em WebP offline (`/cards/{suit}-{rank}.webp`), pré-cacheadas pelo Workbox PWA, 4 slots de fundação ampliados (`K→A`) e animação sequencial rápida (`~55ms` de escalonamento por pilha) com as cartas saindo do botão `Monte` até cada coluna.
+
+### Log de Execução & Verificação (Refinamentos v2.1)
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo, **`20/20` testes Vitest** aprovados em `2.75s` (`soccer.test.ts`: `6` testes validando formações e posições iniciais), `100/100` níveis *Remova as Setas* (`1221.9ms`), PWA `133 entries` (`1575.63 KiB`, incluindo `cards/*.webp`).
+- `python execution/verify_mobile_viewports.py`: **`360×800` e `390×844` 100% aprovados** com `0 overflow`, ocultação da peça translúcida fora do grid na Batalha Naval, imagens reais e fundações ampliadas + distribuição animada do `Monte` no Spider e seletor de formações táticas `1:1` no Futebol de Botão.
+
+---
+
+### Prompt 18 (Usuário — Músicas Retrô, Animações Vitória/Derrota, Economia de Estrelas, Brindes e Minha Casa)
+```text
+/agente-orquestrador /grill-me /goal em todos os jogos quero musicas (crie as musicas estilos games retro, simples e chiclete). ao ganhar cada fase de cada jogo quero uma animação simples de vitoria, e ao perder uma animação de derrota.
+quero acumlar estrelas ao passar cada nivel de cada jogo, e poder trocar essas estrelas por brindes (avatares, pets, roupas) em uma sessão especifica do jogo, esses avatares e pets e roupas aparecem na tela principal e tem tambem uma sessão (como se fosse um card de jogo, mas com metade da altura e dobro da largura, que representa minha casa, onde vejo meu avatar.
+```
+
+### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
+1. **Estilo Visual:** SVG modular ilustrado em camadas (estilo chibi/arcade) permitindo combinar ao vivo qualquer Avatar + Roupa + Pet dentro da Minha Casa, Loja e modais de fim de jogo.
+2. **Card Panorâmico no Hub:** **"Minha Casa"** posicionada acima dos 4 cards de jogos com o dobro da largura e ~metade da altura (`col-span-2`, `grid-rows-[0.52fr_1fr_1fr]`), exibindo o avatar vestido + pet no cenário da casa + botão direto para **Brindes ⭐**, mantendo 0 rolagem no Hub mobile.
+3. **Carteira & Catálogo de Brindes:** Saldo gastável independente do histórico de estrelas dos jogos (`getAvailableStars`), 2 itens iniciais grátis (`av-astro`, `out-casual`) e catálogo com **20 brindes** (`6` Avatares, `8` Roupas e `6` Pets) entre **3 e 25 estrelas**.
+4. **Trilhas Chiptune & Fim de Fase:** **5 temas chiptune 8-bit/16-bit** exclusivos (Hub/Casa e 1 por jogo) + animações dedicadas de **Vitória** (confetes, brilho, estrelas e avatar comemorando) e **Derrota** (shake horizontal, chuva retrô e avatar cabisbaixo), inclusive detectando **Sem Jogadas** no Paciência Spider.
+
+### Log de Execução & Verificação (Músicas Retrô, Minha Casa & Loja)
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo, **`23/23` testes Vitest** aprovados em `2.86s` (`cosmetics.test.ts`: `3` testes validando catálogo de `20` itens, dedução de saldo e troca entre `6` trilhas retrô), `100/100` níveis *Remova as Setas* (`1312.7ms`), PWA `133 entries` (`1631.48 KiB`).
+- `python execution/verify_mobile_viewports.py`: **`360×800` e `390×844` 100% aprovados** com `0 overflow`, validando proporção panorâmica do card `[data-hub-house-card]` (`2×` largura / `~0.5×` altura) e abertura da `Loja de Brindes` (`Avatares`, `Roupas`, `Pets`), além dos 4 jogos.
+
+---
+
+### Prompt 19 (Usuário — Toggles Bola Curva/Setas no Futebol, Pausar/Sair em Todos os Jogos e Perda de Estrelas em Derrotas)
+```text
+/agente-orquestrador /grill-me /goal no futebol nas opções antes da partida exibe se vai querer bola curva ou não, setas ou não. nas partidas de todos os jogos alem do botão para reiniciar partida, deve ter um botão para pausar partida e um para sair da partida (conta como derrota). derrotas fazem o jogador perder estrelas
+```
+
+### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
+1. **Penalidade de Estrelas em Derrotas:** Toda derrota (em jogo ou desistência) desconta **1 estrela** do saldo disponível via `recordDefeat(1)` (mínimo `0`, sem gerar dívida negativa, sem remover brindes desbloqueados e exibindo `-1 ⭐` no modal de derrota).
+2. **Controles no HUD (`GameHud` + `GamePauseModal`):** Mantém `<` salvando *Em andamento*, e exibe `⏸ Pausar`, `🚩 Sair (Derrota)` (com confirmação rápida `-1 ⭐`) e `↻ Reiniciar` em todos os 4 jogos, congelando física, cronômetros, IA e música retrô durante a pausa.
+3. **Pré-Jogo do Futebol de Botão:** Dois toggles persistidos (`Bola Curva: Sim/Não` em `soccerCurveEnabled` e `Setas: Sim/Não` sincronizado com `soccerAssistantMode`), desativando completamente o efeito lateral/Magnus em `physics.ts` quando desligado.
+
+### Log de Execução & Verificação (Pausa, Desistência, Bola Curva & Penalidade)
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo, **`23/23` testes Vitest** aprovados em `3.23s` (validando `recordDefeat(1)`, piso `0` sem dívida e `stepSoccerPhysics(..., false)` com spin zero), `100/100` níveis *Remova as Setas* (`1309.6ms`), PWA `133 entries` (`1645.83 KiB`).
+- `python execution/verify_mobile_viewports.py`: **`360×800` e `390×844` 100% aprovados** com `0 overflow`, validando Pausa (`[data-pause-modal]`), Sair como Derrota (`[data-surrender-modal]` → `[data-defeat-animation]` + `[data-lost-stars-badge]`), HUD da Batalha Naval com `⏱ 3s` + Pausar/Sair e toggles `Bola Curva` / `Setas` no Pré-Jogo do Futebol.
+
+---
+
+### Prompt 20 (Usuário — Ergonomia Mobile, Fontes/Botões Maiores, Grades Retangulares e Pontas das Setas)
+```text
+/agente-orquestrador /grill-me /goal percebi que ao rodar no celular muitas coisas estão pequenas. melhore os tamanhos de fontes e botões, ocupe melhor a tela, cuidado com estouros na parte de baixo da tela. alem disso as grades utilizadas na batalha naval e nas setas talvez possam ser configuraveis, para ficarem proporcionais a tela mobile, por exemplo, no facil, ao inves de 10x10, talvez permitir 10x15 e assim sucessivamente para as outras dificuldades. no jogo das setas tambem, as pontas das setas estão muito pequenas no celular, mal da para distinguir qual lado é o da ponta, melhore.
+```
+
+### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
+1. **Grades Configuráveis (`Retrato Mobile` vs `Quadrada Clássica`):** Seletor persistido em `DifficultyModal` (`gridFormatMode`) com **Retrato Mobile** padrão (`10×15`, `12×18`, `15×22`, `18×26`) e **Quadrada Clássica** (`10×10` a `25×25`) tanto no *Remova as Setas* quanto na *Batalha Naval* (motor, IA e sessão salvos para `cols × rows`).
+2. **Pontas das Setas Marcantes:** Haste mais limpa (`0.20–0.24`) com **ponta flecha alargada** (`headSize` `0.44–0.48`, mais de `2×` a espessura da haste) facilitando leitura instantânea em telas pequenas.
+3. **Ergonomia Mobile & Proteção Inferior:** Margens laterais reduzidas (`px-2`), fontes e botões táteis ampliados em toda a plataforma, tabuleiros proporcionais auto-ajustados via `ResizeObserver` e `.pb-safe` (`env(safe-area-inset-bottom)`), garantindo `0 overflow` inclusive em viewport curto **`360×680`**.
+
+### Log de Execução & Verificação (Ergonomia Mobile & Grades Retangulares)
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo, **`25/25` testes Vitest** aprovados em `3.36s` (incluindo testes para grades Retrato `10×15` a `18×26` em `arrows.test.ts` e `battleship.test.ts`), `100/100` níveis *Remova as Setas* (`1533.2ms`), PWA `133 entries` (`1650.32 KiB`).
+- `python execution/verify_mobile_viewports.py`: **`360×680`, `360×800` e `390×844` 100% aprovados** com `0 overflow`, validando seletor `Retrato`/`Quadrada`, grades `10×15` na Batalha Naval e Remova as Setas e leitura nítida sem estouro inferior.
+
+---
+
+### Prompt 21 (Usuário — Visual Chibi Anime/Game & Reposicionamento Interativo na Minha Casa)
+```text
+/agente-orquestrador /grill-me /goal melhore o visual dos avatares, roupas e pets, quero algo parecido com personagens de jogos chibi, alem disso posso clicar e reposiciona-los na sala.
+```
+
+### Entrevista de Alinhamento (/grill-me) — Decisões Confirmadas
+1. **Direção Visual Chibi Anime/Jogo Mobile (`AvatarCanvas.tsx`):** Reconstrução completa em SVG dos **6 Avatares** (`av-astro`, `av-luna`, `av-robo`, `av-ninja`, `av-wizard`, `av-king`), **8 Roupas** (`out-casual`..`out-royal`), **6 Pets** (`pet-cat`..`pet-dragon`) e do cenário **Minha Casa** (`HomeSceneBackdrop` com fliperama retrô, pufe gamer, janela noturna com cortina, prateleira com colecionáveis, tapete oval e assoalho de madeira) com olhos grandes expressivos com brilho duplo (`ChibiEye`), rubor radial, sombreamento cel-shading e franja em camadas.
+2. **Interação Híbrida na Sala (`HouseShopModal.tsx`, `useGameStore.ts` e `HubScreen.tsx`):** Suporte simultâneo a **arraste livre (drag)** e **clicar para selecionar + tocar no piso/sala para mover** para Avatar e Pet, além dos botões **`Virar`** (`flipX`) e **`Centro`** (`resetHousePositions`), com persistência em `houseAvatarPos` e `housePetPos` (`x: 12..88`, `y: 54..92`) e espelhamento proporcional ao vivo no card **Minha Casa** da tela principal (`HubScreen.tsx`).
+
+### Log de Execução & Verificação (Visual Chibi & Minha Casa Interativa)
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo, **`26/26` testes Vitest** aprovados em `4.20s` (incluindo teste em `cosmetics.test.ts` validando limites da sala `12..88` / `54..92`, `flipX` e `resetHousePositions`), `100/100` níveis *Remova as Setas* (`1541.5ms`), PWA `133 entries` (`1665.25 KiB`, build em `8.35s`).
+- `python execution/verify_mobile_viewports.py`: **`360×680`, `360×800` e `390×844` 100% aprovados** com `0 overflow`, validando movimentação ao clicar dentro de `[data-house-stage="true"]`, alternância de direção em `[data-house-flip-btn="true"]`, vitrine da `Loja de Brindes` e renderização inspecionada em screenshots reais (`360x800-house-room.png`, `360x800-shop.png`, `360x800-hub-house.png`).
+
+---
+
+### Prompt 22 (Usuário — Publicação Release v2.0.0)
+```text
+publicar
+```
+
+### Log de Execução & Verificação (Release `v2.0.0`)
+- **Incremento de Versão (`major`):** `node execution/bump_version.mjs major` (`1.0.1` → **`2.0.0`** sincronizado em `frontend/package.json`, `backend/package.json` e `frontend/src/version.ts`) refletindo a nova interface completa da plataforma, *Splash Screen*, *Minha Casa* Chibi interativa, trilha sonora retrô, mecânicas de pausa/desistência e evolução multi-jogos.
+- `node execution/run_full_qa.mjs`: Typecheck Backend/Frontend limpo (`@2.0.0`), **`26/26` testes Vitest** aprovados em `3.46s`, **`100/100` níveis *Remova as Setas*** (`1321.6ms`), build PWA Vite concluído em `7.69s` (`133 entries`, `1665.25 KiB`).
+- **Deploy `vmoracle`:** Gerado bundle da release `v2.0.0`, sincronizado em `/var/www/projects/arcade`, build de produção reconstruído e servidor Caddy recarregado em `https://arcade.147.15.2.73.sslip.io`.
