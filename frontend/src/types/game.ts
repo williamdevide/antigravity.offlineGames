@@ -67,6 +67,19 @@ export function getDifficultyLabelForGame(gameId: GameId, difficulty: Difficulty
   return DIFFICULTY_LABELS[difficulty];
 }
 
+export function sortGamesWithFavorites(
+  games: readonly GameMetadata[],
+  favoriteGames: readonly GameId[],
+): GameMetadata[] {
+  if (favoriteGames.length === 0) return [...games];
+  const favSet = new Set<GameId>(favoriteGames);
+  const favorites = games
+    .filter((g) => favSet.has(g.id))
+    .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' }));
+  const others = games.filter((g) => !favSet.has(g.id));
+  return [...favorites, ...others];
+}
+
 export const GAMES_CATALOG: GameMetadata[] = [
   {
     id: 'arrows',

@@ -85,6 +85,7 @@ interface GameStoreState {
   checkersVariant: CheckersVariant;
   battleshipAiTurnSeconds: number;
   gridFormatMode: GridFormatMode;
+  favoriteGames: GameId[];
   progress: ProgressMap;
   bonusStars: number;
   spentStars: number;
@@ -110,6 +111,7 @@ interface GameStoreState {
   setCheckersVariant: (variant: CheckersVariant) => void;
   setBattleshipAiTurnSeconds: (seconds: number) => void;
   setGridFormatMode: (mode: GridFormatMode) => void;
+  toggleFavoriteGame: (gameId: GameId) => void;
   completeLevel: (gameId: GameId, difficulty: Difficulty, earnedStars: number, score?: number) => number;
   awardBonusStars: (amount: number) => number;
   recordSoccerChampionshipWin: (
@@ -248,6 +250,7 @@ export const useGameStore = create<GameStoreState>()(
       checkersVariant: 'br',
       battleshipAiTurnSeconds: 3,
       gridFormatMode: 'portrait',
+      favoriteGames: [],
       progress: createInitialProgressMap(),
       bonusStars: 0,
       spentStars: 0,
@@ -301,6 +304,15 @@ export const useGameStore = create<GameStoreState>()(
           battleshipAiTurnSeconds: Math.max(1, Math.min(5, Math.round(seconds))),
         }),
       setGridFormatMode: (mode) => set({ gridFormatMode: mode }),
+      toggleFavoriteGame: (gameId) =>
+        set((state) => {
+          const exists = state.favoriteGames.includes(gameId);
+          return {
+            favoriteGames: exists
+              ? state.favoriteGames.filter((id) => id !== gameId)
+              : [...state.favoriteGames, gameId],
+          };
+        }),
 
       completeLevel: (gameId, difficulty, earnedStars, score = 0) => {
         const current = get().progress[gameId][difficulty];
@@ -506,6 +518,12 @@ export const useGameStore = create<GameStoreState>()(
           typed?.gridFormatMode === 'square' ? 'square' : 'portrait';
         const validCheckersVariant: CheckersVariant =
           typed?.checkersVariant === 'us' ? 'us' : 'br';
+        const validGameIds = new Set<GameId>(ALL_GAME_IDS);
+        const validFavorites = Array.isArray(typed?.favoriteGames)
+          ? Array.from(
+              new Set(typed.favoriteGames.filter((id): id is GameId => validGameIds.has(id))),
+            )
+          : [];
         const mergedProgress = mergeProgress(typed?.progress);
         const validBonusStars =
           typeof typed?.bonusStars === 'number' && Number.isFinite(typed.bonusStars)
@@ -549,6 +567,7 @@ export const useGameStore = create<GameStoreState>()(
           checkersVariant: validCheckersVariant,
           battleshipAiTurnSeconds: validAiSeconds,
           gridFormatMode: validGridFormat,
+          favoriteGames: validFavorites,
           progress: mergedProgress,
           bonusStars: validBonusStars,
           spentStars: validSpentStars,

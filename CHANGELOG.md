@@ -11,6 +11,8 @@
   - **Ludo** (1P vs 3 bots ou 2–4 amigos locais, casas seguras com estrela, captura e bônus no 6).
   - **Gamão** (24 pontas, barra central, duplas = 4 lances, *bear-off*, IA e 2P local).
 - **Futebol de Botão — Campeonato & Bola Curva na Partida:** card de Campeonato (9 seleções adversárias, bônus escalonado de estrelas `+6/+8/+10/+15 ⭐` e ciclo de temporadas) + botão `Curva ON/OFF` direto na barra superior da partida.
+- **Favoritos no Hub e Tela de Dificuldade:** botão de favoritar (`Heart`) com persistência local; jogos favoritados sobem automaticamente para o topo em **ordem alfabética** antes dos jogos normais.
+- **Nova Capa do Sudoku com Números:** ilustração `.webp` exibindo a grade 9×9 com dígitos nítidos de Sudoku.
 - **Remova as Setas — Indicador Tátil de Pressão:** bolinha azul sensível à pressão ao posicionar/clicar sobre o tabuleiro.
 - **Skills e Regra de Desenvolvimento:** instalação de `awesome-gamedev-agent-skills` e `impeccable`, além da regra permanente `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
 

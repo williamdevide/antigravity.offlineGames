@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   Code2,
   FileText,
+  Heart,
   Home,
   Play,
   Settings,
@@ -12,11 +13,13 @@ import {
 } from 'lucide-react';
 import {
   GAMES_CATALOG,
+  sortGamesWithFavorites,
   type GameCategoryFilter,
   type GameId,
 } from '../types/game';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
+import { triggerHaptic } from '../utils/haptics';
 import { hasAnySessionForGame } from '../utils/sessionStorage';
 import { getCosmeticById } from '../data/cosmetics';
 import { AvatarCharacter, HomeSceneBackdrop, PetCompanion } from './AvatarCanvas';
@@ -49,6 +52,8 @@ export function HubScreen({
     bonusStars,
     spentStars,
     lostStars,
+    favoriteGames,
+    toggleFavoriteGame,
     equippedAvatarId,
     equippedOutfitId,
     equippedPetId,
@@ -72,13 +77,13 @@ export function HubScreen({
     0,
   );
 
-  const visibleGames = useMemo(
-    () =>
+  const visibleGames = useMemo(() => {
+    const filtered =
       filter === 'all'
         ? GAMES_CATALOG
-        : GAMES_CATALOG.filter((g) => g.filterGroup === filter),
-    [filter],
-  );
+        : GAMES_CATALOG.filter((g) => g.filterGroup === filter);
+    return sortGamesWithFavorites(filtered, favoriteGames);
+  }, [favoriteGames, filter]);
 
   return (
     <div className="milkfed-bg flex h-[100dvh] w-full flex-col overflow-hidden">
@@ -229,7 +234,7 @@ export function HubScreen({
                 tab.id === 'all'
                   ? 'Todos'
                   : tab.id === 'action_cards'
-                    ? 'Ação/Cartas'
+                    ? 'Ação'
                     : tab.label;
               return (
                 <button
@@ -268,11 +273,14 @@ export function HubScreen({
                 gameProgress.hard.stars +
                 (gameProgress.extraHard?.stars ?? 0);
               const hasSavedMatch = hasAnySessionForGame(game.id);
+              const isFavorite = favoriteGames.includes(game.id);
 
               return (
-                <motion.button
+                <motion.div
                   key={game.id}
-                  type="button"
+                  layout
+                  role="button"
+                  tabIndex={0}
                   data-hub-game-card={game.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -282,7 +290,14 @@ export function HubScreen({
                     audioEngine.playTap();
                     onSelectGame(game.id);
                   }}
-                  className="arcade-card-shadow group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-3xl border-2 border-white/80 bg-slate-900 p-3 text-left dark:border-slate-700/80"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      audioEngine.playTap();
+                      onSelectGame(game.id);
+                    }
+                  }}
+                  className="arcade-card-shadow group relative flex aspect-[4/5] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border-2 border-white/80 bg-slate-900 p-3 text-left dark:border-slate-700/80"
                 >
                   {/* Capa WebP preservada */}
                   <img
@@ -295,7 +310,7 @@ export function HubScreen({
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent" />
 
-                  {/* Topo: Selo de status + Estrelas */}
+                  {/* Topo: Selo de status + Botão Favoritar */}
                   <div className="relative z-10 flex items-start justify-between gap-1">
                     {hasSavedMatch ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-sm">
@@ -316,21 +331,40 @@ export function HubScreen({
                       </span>
                     )}
 
-                    <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-0.5 text-xs font-black text-white backdrop-blur-xs">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                      <span>{gameStars}</span>
-                    </div>
+                    <button
+                      type="button"
+                      data-hub-favorite-btn={game.id}
+                      aria-label={isFavorite ? `Remover ${game.title} dos favoritos` : `Favoritar ${game.title}`}
+                      aria-pressed={isFavorite}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        audioEngine.playTap();
+                        triggerHaptic(12);
+                        toggleFavoriteGame(game.id);
+                      }}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border backdrop-blur-xs transition-all active:scale-90 ${
+                        isFavorite
+                          ? 'border-rose-400 bg-rose-500 text-white shadow-md'
+                          : 'border-white/30 bg-slate-950/65 text-white/85 hover:bg-slate-900/85'
+                      }`}
+                    >
+                      <Heart className={`h-4 w-4 ${isFavorite ? 'fill-white' : ''}`} />
+                    </button>
                   </div>
 
-                  {/* Base: Título legível, Nível e CTA */}
+                  {/* Base: Título legível, Nível + Estrelas e CTA */}
                   <div className="relative z-10">
                     <h2 className="text-base font-black leading-tight text-white uppercase drop-shadow-xs sm:text-lg">
                       {game.title}
                     </h2>
                     <div className="mt-2 flex items-center justify-between gap-1">
-                      <span className="text-xs font-extrabold text-white/90">
-                        Nível {maxLevel}
-                      </span>
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-white/95">
+                        <span>Nível {maxLevel}</span>
+                        <span className="inline-flex items-center gap-0.5 text-amber-300">
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                          {gameStars}
+                        </span>
+                      </div>
                       <span
                         className={`rounded-xl px-3 py-1 text-xs font-black shadow-sm ${
                           hasSavedMatch
@@ -342,7 +376,7 @@ export function HubScreen({
                       </span>
                     </div>
                   </div>
-                </motion.button>
+                </motion.div>
               );
             })}
           </main>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bot,
   ChevronLeft,
+  Heart,
   HelpCircle,
   Maximize2,
   Play,
@@ -241,6 +242,8 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     toggleSoccerExtraTurn,
     checkersVariant,
     setCheckersVariant,
+    favoriteGames,
+    toggleFavoriteGame,
   } = useGameStore();
 
   const [selectedDiff, setSelectedDiff] = useState<Difficulty>('normal');
@@ -265,6 +268,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
   const inProgress2P = game.supportsLocal2P
     ? hasGameSession(buildSessionKey(gameId, '2p'))
     : false;
+  const isFavorite = favoriteGames.includes(gameId);
   const totalGameStars =
     progress[gameId].easy.stars +
     progress[gameId].normal.stars +
@@ -308,9 +312,28 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                 {game.title}
               </h2>
 
-              <div className="flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-sm font-black">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span>{totalGameStars}</span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  data-difficulty-favorite-btn="true"
+                  aria-label={isFavorite ? `Remover ${game.title} dos favoritos` : `Favoritar ${game.title}`}
+                  aria-pressed={isFavorite}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    toggleFavoriteGame(gameId);
+                  }}
+                  className={`flex h-10 w-10 items-center justify-center rounded-2xl border transition-all active:scale-90 ${
+                    isFavorite
+                      ? 'border-rose-400 bg-rose-500 text-white shadow-md'
+                      : 'border-white/25 bg-white/15 text-white'
+                  }`}
+                >
+                  <Heart className={`h-4.5 w-4.5 ${isFavorite ? 'fill-white' : ''}`} />
+                </button>
+                <div className="flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-sm font-black">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  <span>{totalGameStars}</span>
+                </div>
               </div>
             </div>
 

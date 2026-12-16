@@ -6,7 +6,7 @@
 
 ## Concluído nesta Sessão
 1. Instaladas skills de `awesome-gamedev-agent-skills` (`router` + disciplinas) e `impeccable`; criada regra `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
-2. Redesign completo das 4 telas (Splash, Configurações, Hub de 10 jogos com filtros e Seleção de Dificuldade) em **Bege Conforto** (Claro) e **Dark Milkfed** (Escuro) com tipografia mobile ampliada.
+2. Redesign completo das 4 telas (Splash, Configurações, Hub de 10 jogos com filtros + **favoritos em ordem alfabética no topo** e Seleção de Dificuldade) em **Bege Conforto** (Claro) e **Dark Milkfed** (Escuro) com tipografia mobile ampliada.
 3. Melhorias nos jogos existentes: bolinha azul sensível à pressão em `ArrowsGame.tsx`; botão `Curva ON/OFF` na partida + sistema de Campeonato (9 rivais, bônus `+6/+8/+10/+15 ⭐`, temporadas) em `SoccerGame.tsx`.
 4. Implementados 6 novos jogos com motores puros, IA, trilha chiptune, capas/fundos `.webp` e testes Vitest: `chess`, `checkers` (seletor 🇧🇷 BR / 🇺🇸 US), `sudoku`, `colorsort`, `ludo` e `backgammon`.
 5. Atualizada versão para `v3.0.0`, `CHANGELOG.md` e `README.md`.
