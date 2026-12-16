@@ -7,6 +7,7 @@ import {
   rollBackgammonDice,
 } from '../backgammon/engine';
 import { chooseBackgammonAiMove } from '../backgammon/ai';
+import { audioEngine } from '../../utils/audio';
 
 describe('Gamão — Regras Oficiais, Barra, Duplas e Bear-Off', () => {
   it('inicia com 15 pedras de cada cor e duplas liberam 4 lances', () => {
@@ -52,5 +53,13 @@ describe('Gamão — Regras Oficiais, Barra, Duplas e Bear-Off', () => {
     const aiState = rollBackgammonDice({ ...createInitialBackgammonState(), turn: 'b' }, 5, 2);
     const aiMove = chooseBackgammonAiMove(aiState, 'hard');
     expect(aiMove).not.toBeNull();
+  });
+
+  it('executa efeitos sonoros de rolar dados e mover/capturar peça com segurança em ambiente headless', () => {
+    expect(() => {
+      audioEngine.playDice();
+      audioEngine.playPieceMove(false);
+      audioEngine.playPieceMove(true);
+    }).not.toThrow();
   });
 });

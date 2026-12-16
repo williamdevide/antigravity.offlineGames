@@ -571,6 +571,50 @@ class ProceduralAudioEngine {
     }
   }
 
+  private noiseBurst(
+    duration: number,
+    centerFreq: number,
+    q: number,
+    gainPeak = 0.08,
+    delay = 0,
+  ): void {
+    if (!this.enabled || this.sfxVolume <= 0.005) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    try {
+      const sampleCount = Math.max(64, Math.floor(ctx.sampleRate * duration));
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = Math.max(80, centerFreq);
+      filter.Q.value = Math.max(0.5, q);
+
+      const scaledPeak = Math.max(0.0002, gainPeak * this.sfxVolume);
+      const now = ctx.currentTime + delay;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(scaledPeak, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + duration + 0.015);
+    } catch {
+      // Ignora falhas de áudio em ambientes restritos
+    }
+  }
+
   public playTap(): void {
     this.tone(520, 680, 0.055, 'triangle', 0.08);
   }
@@ -655,9 +699,44 @@ class ProceduralAudioEngine {
   }
 
   public playDice(): void {
-    this.tone(320, 480, 0.045, 'triangle', 0.08, 0);
-    this.tone(420, 340, 0.045, 'triangle', 0.08, 0.05);
-    this.tone(540, 680, 0.06, 'triangle', 0.09, 0.1);
+    // 7 batidas escalonadas com variação sutil simulando 2 dados quicando no tabuleiro de madeira
+    const hits = [
+      { delay: 0, freq: 3100, wood: 350, noiseVol: 0.095, woodVol: 0.085 },
+      { delay: 0.055, freq: 2700, wood: 315, noiseVol: 0.09, woodVol: 0.08 },
+      { delay: 0.115, freq: 3300, wood: 375, noiseVol: 0.085, woodVol: 0.075 },
+      { delay: 0.185, freq: 2450, wood: 295, noiseVol: 0.08, woodVol: 0.075 },
+      { delay: 0.265, freq: 2850, wood: 325, noiseVol: 0.075, woodVol: 0.08 },
+      { delay: 0.365, freq: 2250, wood: 265, noiseVol: 0.1, woodVol: 0.105 },
+      { delay: 0.475, freq: 2100, wood: 245, noiseVol: 0.09, woodVol: 0.11 },
+    ];
+    for (const h of hits) {
+      const jitter = 0.94 + Math.random() * 0.12;
+      const tJitter = h.delay + (h.delay > 0 ? (Math.random() - 0.5) * 0.012 : 0);
+      this.noiseBurst(0.025, h.freq * jitter, 2.4, h.noiseVol, Math.max(0, tJitter));
+      this.tone(
+        h.wood * jitter,
+        h.wood * 0.48 * jitter,
+        0.036,
+        'triangle',
+        h.woodVol,
+        Math.max(0, tJitter),
+      );
+    }
+  }
+
+  public playPieceMove(isHit = false): void {
+    const jitter = 0.94 + Math.random() * 0.12;
+    // Deslize suave sobre o feltro/madeira no início do voo
+    this.noiseBurst(0.07, 1150 * jitter, 1.6, 0.045, 0);
+    // Batida firme da ficha torneada ao pousar na ponta (~220ms)
+    this.tone(285 * jitter, 125 * jitter, 0.058, 'triangle', 0.13, 0.22);
+    this.noiseBurst(0.026, 2500 * jitter, 2.5, 0.11, 0.22);
+    if (isHit) {
+      // Impacto de captura madeira-com-madeira + ficha chegando na barra central
+      this.tone(440 * jitter, 175 * jitter, 0.09, 'sawtooth', 0.09, 0.24);
+      this.tone(220 * jitter, 110 * jitter, 0.06, 'triangle', 0.11, 0.36);
+      this.noiseBurst(0.025, 1900 * jitter, 2.0, 0.08, 0.36);
+    }
   }
 
   public playCapture(): void {
