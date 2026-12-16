@@ -1,8 +1,8 @@
 # HANDOFF.md — Offline Arcade Games
 
 ## Estado Atual e Versão
-- **Versão:** `v3.0.0` (branch `feature/v3-hub-six-games`, commit + tag anotada locais).
-- **Status:** 10 jogos jogáveis 100% offline em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), QA (`run_full_qa.mjs`) e revisão visual mobile (`390x844`) aprovados.
+- **Versão:** `v3.0.0` (publicada em `main` no GitHub e sincronizada na `vmoracle`).
+- **Status:** 10 jogos jogáveis 100% offline em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), com QA (`run_full_qa.mjs`) e revisões visuais mobile (`390x844`) aprovados.
 
 ## Concluído nesta Sessão
 1. Instaladas skills de `awesome-gamedev-agent-skills` (`router` + disciplinas) e `impeccable`; criada regra `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
@@ -18,4 +18,6 @@
 - `run_full_qa.mjs` valida 13 arquivos de teste (46 testes Vitest), 100 níveis de solvabilidade Setas, typecheck e artefatos PWA.
 
 ## Próximos Passos Imediatos
-- Aguardando comando `/publique` do usuário para merge/push ao GitHub (`origin`) e sincronização/paridade na `vmoracle`.
+- Repositório público: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v3.0.0`).
+- Produção online: `https://arcade.147.15.2.73.sslip.io` (`vmoracle:/var/www/projects/arcade`).
+- Pronto para novos jogos, melhorias ou correções no próximo ciclo.
