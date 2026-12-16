@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   Check,
   Home,
+  Palette,
   RotateCcw,
   Shirt,
   ShoppingBag,
@@ -14,11 +15,13 @@ import {
 } from 'lucide-react';
 import {
   AVATAR_ITEMS,
+  HOUSE_ROOM_THEMES,
   OUTFIT_ITEMS,
   PET_ITEMS,
   getCosmeticById,
   type CosmeticCategory,
   type CosmeticItem,
+  type CosmeticRarity,
 } from '../data/cosmetics';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
@@ -37,12 +40,20 @@ const CATEGORY_TABS: readonly {
   items: readonly CosmeticItem[];
 }[] = [
   { id: 'avatar', label: 'Avatares', items: AVATAR_ITEMS },
-  { id: 'outfit', label: 'Roupas', items: OUTFIT_ITEMS },
+  { id: 'outfit', label: 'Equipar', items: OUTFIT_ITEMS },
   { id: 'pet', label: 'Pets', items: PET_ITEMS },
 ];
 
+const RARITY_BADGE: Record<CosmeticRarity, { label: string; cls: string }> = {
+  comum: { label: 'Comum', cls: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100' },
+  raro: { label: 'Raro', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200' },
+  epico: { label: 'Épico', cls: 'bg-violet-100 text-violet-800 dark:bg-violet-900/70 dark:text-violet-200' },
+  lendario: { label: 'Lendário', cls: 'bg-amber-200 text-amber-950 dark:bg-amber-500/30 dark:text-amber-200' },
+};
+
 /**
- * Modal de personalização "Minha Casa" (palco + guarda-roupa) e "Loja de Brindes" por estrelas.
+ * Modal de personalização "Minha Casa" (palco anime com 4 cenários + guarda-roupa visual)
+ * e "Loja de Brindes" por estrelas.
  */
 export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProps) {
   const {
@@ -56,10 +67,12 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
     equippedPetId,
     houseAvatarPos,
     housePetPos,
+    houseRoomTheme,
     buyCosmetic,
     equipCosmetic,
     setHouseAvatarPos,
     setHousePetPos,
+    setHouseRoomTheme,
     resetHousePositions,
   } = useGameStore();
 
@@ -231,7 +244,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/65 p-3 backdrop-blur-xs sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-2.5 backdrop-blur-xs sm:items-center sm:p-4"
         >
           <motion.div
             data-house-shop-modal="true"
@@ -240,25 +253,25 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
             exit={{ y: 24, opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="pb-safe flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="milkfed-bg pb-safe flex max-h-[94dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-[#D4C5B6] shadow-2xl dark:border-[#2E3445]"
           >
             {/* Cabeçalho */}
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+            <div className="milkfed-card flex shrink-0 items-center justify-between border-b px-4 py-3">
               <div className="min-w-0">
-                <h2 className="text-lg font-black text-slate-900 dark:text-white">
-                  Minha Casa &amp; Brindes
+                <h2 className="text-lg font-black uppercase">
+                  Minha Casa &amp; Loja
                 </h2>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Troque estrelas das fases por visuais e pets
+                <p className="text-xs font-semibold text-[#5F524C] dark:text-slate-400">
+                  Personagens anime, equipamentos e cenários
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
                 <div
                   data-shop-balance="true"
-                  className="flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300"
+                  className="flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-3 py-1 text-xs font-black text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200"
                 >
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                   <span>{availableStars}</span>
                 </div>
 
@@ -269,15 +282,15 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                     audioEngine.playTap();
                     onClose();
                   }}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600 active:scale-95 dark:bg-slate-800 dark:text-slate-300"
+                  className="milkfed-elevated flex h-9 w-9 items-center justify-center rounded-xl border active:scale-95"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
             </div>
 
             {/* Abas principais */}
-            <div className="grid shrink-0 grid-cols-2 gap-1.5 bg-slate-100/80 p-1.5 dark:bg-slate-950/60">
+            <div className="milkfed-muted grid shrink-0 grid-cols-2 gap-1.5 border-b p-1.5">
               <button
                 type="button"
                 data-tab-house="true"
@@ -285,13 +298,13 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                   audioEngine.playTap();
                   setActiveTab('house');
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-2xl py-2 text-xs font-extrabold transition-all ${
+                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl py-2 text-sm font-black transition-all ${
                   activeTab === 'house'
-                    ? 'bg-white text-indigo-600 shadow-xs dark:bg-slate-800 dark:text-indigo-300'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-[#2C2420] text-white shadow-xs dark:bg-[#FF6B00] dark:text-slate-950'
+                    : 'text-[#5F524C] dark:text-slate-300'
                 }`}
               >
-                <Home className="h-3.5 w-3.5" />
+                <Home className="h-4 w-4" />
                 <span>Minha Casa</span>
               </button>
 
@@ -302,101 +315,144 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                   audioEngine.playTap();
                   setActiveTab('shop');
                 }}
-                className={`flex items-center justify-center gap-1.5 rounded-2xl py-2 text-xs font-extrabold transition-all ${
+                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl py-2 text-sm font-black transition-all ${
                   activeTab === 'shop'
-                    ? 'bg-white text-amber-600 shadow-xs dark:bg-slate-800 dark:text-amber-300'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'bg-[#2C2420] text-white shadow-xs dark:bg-[#FFE600] dark:text-slate-950'
+                    : 'text-[#5F524C] dark:text-slate-300'
                 }`}
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
-                <span>Loja de Brindes</span>
+                <ShoppingBag className="h-4 w-4" />
+                <span>Loja Anime</span>
               </button>
             </div>
 
             {/* Banner discreto de feedback */}
             {feedback && (
-              <div className="mx-4 mt-2.5 shrink-0 rounded-xl bg-indigo-50 px-3 py-1.5 text-center text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              <div className="mx-4 mt-2.5 shrink-0 rounded-xl bg-indigo-100 px-3 py-1.5 text-center text-xs font-extrabold text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200">
                 {feedback}
               </div>
             )}
 
             {/* Conteúdo rolável */}
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto p-3.5">
               {activeTab === 'house' ? (
                 <div className="flex flex-col gap-3">
-                  {/* Palco interativo da Minha Casa: clique para selecionar/mover ou arraste livremente */}
+                  {/* Palco interativo emoldurado com textura real de madeira Polyhaven CC0 */}
                   <div
-                    ref={stageRef}
-                    data-house-stage="true"
-                    onClick={handleStageClick}
-                    onPointerMove={handleStagePointerMove}
-                    onPointerUp={handleStagePointerUp}
-                    onPointerCancel={handleStagePointerUp}
-                    className="relative h-56 w-full touch-none overflow-hidden rounded-3xl border border-indigo-400/50 bg-slate-900 shadow-md select-none sm:h-60"
+                    style={{ backgroundImage: 'url(/textures/wood-frame.webp)', backgroundSize: '180px' }}
+                    className="rounded-3xl p-1.5 shadow-lg"
                   >
-                    <HomeSceneBackdrop />
-
-                    <div className="pointer-events-none absolute top-2.5 left-3 z-20 inline-flex items-center gap-1 rounded-full bg-slate-950/65 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-300 backdrop-blur-xs">
-                      <Sparkles className="h-3 w-3" />
-                      <span>Arraste ou toque para mover</span>
-                    </div>
-
-                    {/* Avatar Chibi posicionável */}
-                    <motion.div
-                      data-house-actor="avatar"
-                      animate={{
-                        left: `${houseAvatarPos.x}%`,
-                        top: `${houseAvatarPos.y}%`,
-                        scale: 0.88 + ((houseAvatarPos.y - 54) / 38) * 0.16,
-                      }}
-                      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                      style={{ zIndex: Math.round(houseAvatarPos.y) }}
-                      onPointerDown={(e) => handleActorPointerDown(e, 'avatar')}
-                      className={`absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing ${
-                        selectedActor === 'avatar'
-                          ? 'drop-shadow-[0_0_10px_rgba(250,204,21,0.75)]'
-                          : ''
-                      }`}
+                    <div
+                      ref={stageRef}
+                      data-house-stage="true"
+                      onClick={handleStageClick}
+                      onPointerMove={handleStagePointerMove}
+                      onPointerUp={handleStagePointerUp}
+                      onPointerCancel={handleStagePointerUp}
+                      className="relative h-56 w-full touch-none overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900 select-none sm:h-60"
                     >
-                      <AvatarCharacter
-                        avatarId={equippedAvatarId}
-                        outfitId={equippedOutfitId}
-                        mood={stageHappy ? 'happy' : 'idle'}
-                        flipX={houseAvatarPos.flipX}
-                        size={86}
-                      />
-                    </motion.div>
+                      <HomeSceneBackdrop roomTheme={houseRoomTheme} />
 
-                    {/* Pet Chibi posicionável */}
-                    {equippedPetId ? (
+                      <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-slate-950/70 px-2.5 py-0.5 text-xs font-extrabold text-amber-300 backdrop-blur-xs">
+                        <Sparkles className="h-3 w-3" />
+                        <span>Arraste ou toque para mover</span>
+                      </div>
+
+                      {/* Avatar Anime posicionável */}
                       <motion.div
-                        data-house-actor="pet"
+                        data-house-actor="avatar"
                         animate={{
-                          left: `${housePetPos.x}%`,
-                          top: `${housePetPos.y}%`,
-                          scale: 0.86 + ((housePetPos.y - 54) / 38) * 0.16,
+                          left: `${houseAvatarPos.x}%`,
+                          top: `${houseAvatarPos.y}%`,
+                          scale: 0.88 + ((houseAvatarPos.y - 54) / 38) * 0.16,
                         }}
                         transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                        style={{ zIndex: Math.round(housePetPos.y) }}
-                        onPointerDown={(e) => handleActorPointerDown(e, 'pet')}
+                        style={{ zIndex: Math.round(houseAvatarPos.y) }}
+                        onPointerDown={(e) => handleActorPointerDown(e, 'avatar')}
                         className={`absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing ${
-                          selectedActor === 'pet'
-                            ? 'drop-shadow-[0_0_10px_rgba(56,189,248,0.85)]'
+                          selectedActor === 'avatar'
+                            ? 'drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]'
                             : ''
                         }`}
                       >
-                        <PetCompanion
-                          petId={equippedPetId}
+                        <AvatarCharacter
+                          avatarId={equippedAvatarId}
+                          outfitId={equippedOutfitId}
                           mood={stageHappy ? 'happy' : 'idle'}
-                          flipX={housePetPos.flipX}
-                          size={58}
+                          flipX={houseAvatarPos.flipX}
+                          size={88}
                         />
                       </motion.div>
-                    ) : (
-                      <div className="pointer-events-none absolute right-3 bottom-3 z-20 rounded-2xl border border-dashed border-amber-300/60 bg-slate-950/60 px-2.5 py-1 text-[11px] font-bold text-amber-200 backdrop-blur-xs">
-                        + Adote um pet na Loja!
-                      </div>
-                    )}
+
+                      {/* Pet posicionável */}
+                      {equippedPetId ? (
+                        <motion.div
+                          data-house-actor="pet"
+                          animate={{
+                            left: `${housePetPos.x}%`,
+                            top: `${housePetPos.y}%`,
+                            scale: 0.86 + ((housePetPos.y - 54) / 38) * 0.16,
+                          }}
+                          transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                          style={{ zIndex: Math.round(housePetPos.y) }}
+                          onPointerDown={(e) => handleActorPointerDown(e, 'pet')}
+                          className={`absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing ${
+                            selectedActor === 'pet'
+                              ? 'drop-shadow-[0_0_10px_rgba(56,189,248,0.85)]'
+                              : ''
+                          }`}
+                        >
+                          <PetCompanion
+                            petId={equippedPetId}
+                            mood={stageHappy ? 'happy' : 'idle'}
+                            flipX={housePetPos.flipX}
+                            size={60}
+                          />
+                        </motion.div>
+                      ) : (
+                        <div className="pointer-events-none absolute right-2.5 bottom-2.5 z-20 rounded-2xl border border-dashed border-amber-300/70 bg-slate-950/70 px-2.5 py-1 text-xs font-bold text-amber-200 backdrop-blur-xs">
+                          + Adote um pet na Loja!
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Seletor de 4 Cenários da Casa */}
+                  <div className="milkfed-card rounded-2xl border p-2.5">
+                    <p className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                      <Palette className="h-3.5 w-3.5 text-[#FF6B00]" />
+                      <span>Ambiente da Casa</span>
+                    </p>
+                    <div data-house-theme-picker="true" className="grid grid-cols-4 gap-1.5">
+                      {HOUSE_ROOM_THEMES.map((rt) => {
+                        const active = houseRoomTheme === rt.id;
+                        return (
+                          <button
+                            key={rt.id}
+                            type="button"
+                            data-house-theme={rt.id}
+                            onClick={() => {
+                              audioEngine.playTap();
+                              setHouseRoomTheme(rt.id);
+                            }}
+                            className={`overflow-hidden rounded-xl border text-center transition-all active:scale-95 ${
+                              active
+                                ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/45'
+                                : 'border-[#D4C5B6] opacity-80 dark:border-[#2E3445]'
+                            }`}
+                          >
+                            <img
+                              src={rt.bgUrl}
+                              alt={rt.name}
+                              className="h-9 w-full object-cover"
+                            />
+                            <span className="block px-0.5 py-1 text-[10px] font-extrabold leading-tight sm:text-[11px]">
+                              {rt.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Controles de seleção, girar lado e centralizar na sala */}
@@ -408,10 +464,10 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                           audioEngine.playTap();
                           setSelectedActor('avatar');
                         }}
-                        className={`rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition-all ${
+                        className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all ${
                           selectedActor === 'avatar'
-                            ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/70 dark:text-amber-200'
+                            : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
                         }`}
                       >
                         Avatar
@@ -424,10 +480,10 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                             audioEngine.playTap();
                             setSelectedActor('pet');
                           }}
-                          className={`rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition-all ${
+                          className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all ${
                             selectedActor === 'pet'
-                              ? 'border-sky-400 bg-sky-50 text-sky-800 dark:border-sky-500/60 dark:bg-sky-950/60 dark:text-sky-200'
-                              : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                              ? 'border-sky-500 bg-sky-100 text-sky-900 dark:border-sky-500/70 dark:bg-sky-950/70 dark:text-sky-200'
+                              : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
                           }`}
                         >
                           Pet
@@ -447,7 +503,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                             setHouseAvatarPos({ flipX: !houseAvatarPos.flipX });
                           }
                         }}
-                        className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        className="milkfed-elevated flex min-h-[38px] items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold active:scale-95"
                       >
                         <ArrowLeftRight className="h-3.5 w-3.5" />
                         <span>Virar</span>
@@ -461,7 +517,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                           resetHousePositions();
                           setFeedback('Posições restauradas na sala!');
                         }}
-                        className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        className="milkfed-elevated flex min-h-[38px] items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold active:scale-95"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>Centro</span>
@@ -470,77 +526,79 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                   </div>
 
                   {/* Resumo atual */}
-                  <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-2.5 text-center dark:bg-slate-800/60">
+                  <div className="milkfed-muted grid grid-cols-3 gap-1.5 rounded-2xl border px-2 py-2 text-center">
                     <div>
-                      <div className="text-[10px] font-bold text-slate-400">Avatar</div>
-                      <div className="truncate text-xs font-extrabold text-slate-800 dark:text-slate-100">
-                        {avatarItem?.name ?? 'Léo'}
+                      <div className="text-[10px] font-bold text-[#5F524C] sm:text-[11px] dark:text-slate-400">Personagem</div>
+                      <div className="text-[11px] font-black leading-tight sm:text-xs">
+                        {avatarItem?.name ?? 'Haruto'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] font-bold text-slate-400">Roupa</div>
-                      <div className="truncate text-xs font-extrabold text-slate-800 dark:text-slate-100">
-                        {outfitItem?.name ?? 'Arcade'}
+                      <div className="text-[10px] font-bold text-[#5F524C] sm:text-[11px] dark:text-slate-400">Aura/Item</div>
+                      <div className="text-[11px] font-black leading-tight sm:text-xs">
+                        {outfitItem?.name ?? 'Mochila'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] font-bold text-slate-400">Pet</div>
-                      <div className="truncate text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                      <div className="text-[10px] font-bold text-[#5F524C] sm:text-[11px] dark:text-slate-400">Pet</div>
+                      <div className="text-[11px] font-black leading-tight sm:text-xs">
                         {petItem?.name ?? 'Nenhum'}
                       </div>
                     </div>
                   </div>
 
-                  {/* Guarda-Roupa desbloqueado */}
+                  {/* Guarda-Roupa visual com miniaturas reais */}
                   <div className="flex flex-col gap-3">
                     <div>
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-black text-slate-500 uppercase">
+                      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
                         <User className="h-3.5 w-3.5" />
-                        <span>Meus Avatares ({unlockedAvatars.length})</span>
+                        <span>Meus Personagens ({unlockedAvatars.length})</span>
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {unlockedAvatars.map((item) => (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => handleEquip('avatar', item.id, item.name)}
-                            className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 ${
+                            className={`flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
                               equippedAvatarId === item.id
-                                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-200'
-                                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                                ? 'border-[#FF6B00] bg-amber-100 text-[#2C2420] ring-2 ring-[#FF6B00]/40 dark:bg-[#1E222D] dark:text-[#FFE600]'
+                                : 'milkfed-elevated'
                             }`}
                           >
-                            {item.name}
+                            <img src={item.imageUrl} alt="" className="h-7 w-7 rounded-lg bg-slate-900/80 object-contain" />
+                            <span>{item.name}</span>
                           </button>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-black text-slate-500 uppercase">
+                      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
                         <Shirt className="h-3.5 w-3.5" />
-                        <span>Minhas Roupas ({unlockedOutfits.length})</span>
+                        <span>Minhas Auras &amp; Itens ({unlockedOutfits.length})</span>
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {unlockedOutfits.map((item) => (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => handleEquip('outfit', item.id, item.name)}
-                            className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 ${
+                            className={`flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
                               equippedOutfitId === item.id
-                                ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-200'
-                                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                                ? 'border-[#FF6B00] bg-amber-100 text-[#2C2420] ring-2 ring-[#FF6B00]/40 dark:bg-[#1E222D] dark:text-[#FFE600]'
+                                : 'milkfed-elevated'
                             }`}
                           >
-                            {item.name}
+                            <img src={item.imageUrl} alt="" className="h-7 w-7 rounded-lg bg-slate-900/80 object-contain p-0.5" />
+                            <span>{item.name}</span>
                           </button>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-black text-slate-500 uppercase">
+                      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
                         <Sparkles className="h-3.5 w-3.5" />
                         <span>Meus Pets ({unlockedPets.length})</span>
                       </p>
@@ -552,19 +610,19 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                             setShopCategory('pet');
                             setActiveTab('shop');
                           }}
-                          className="w-full rounded-2xl border border-dashed border-amber-300 bg-amber-50/70 py-2.5 text-xs font-extrabold text-amber-700 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
+                          className="w-full rounded-2xl border border-dashed border-amber-400 bg-amber-50/80 py-3 text-xs font-extrabold text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
                         >
                           Nenhum pet ainda — visitar Loja ⭐
                         </button>
                       ) : (
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => handleEquip('pet', null, 'Sem Pet')}
-                            className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold ${
+                            className={`rounded-2xl border px-3 py-2 text-xs font-extrabold ${
                               equippedPetId === null
-                                ? 'border-slate-600 bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white'
-                                : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                                ? 'border-[#2C2420] bg-[#EDE4DC] text-[#2C2420] dark:bg-slate-700 dark:text-white'
+                                : 'milkfed-elevated'
                             }`}
                           >
                             Sem Pet
@@ -574,13 +632,14 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                               key={item.id}
                               type="button"
                               onClick={() => handleEquip('pet', item.id, item.name)}
-                              className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all active:scale-95 ${
+                              className={`flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
                                 equippedPetId === item.id
-                                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-200'
-                                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                                  ? 'border-[#FF6B00] bg-amber-100 text-[#2C2420] ring-2 ring-[#FF6B00]/40 dark:bg-[#1E222D] dark:text-[#FFE600]'
+                                  : 'milkfed-elevated'
                               }`}
                             >
-                              {item.name}
+                              <img src={item.imageUrl} alt="" className="h-7 w-7 rounded-lg bg-slate-900/80 object-contain" />
+                              <span>{item.name}</span>
                             </button>
                           ))}
                         </div>
@@ -601,10 +660,10 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                           audioEngine.playTap();
                           setShopCategory(cat.id);
                         }}
-                        className={`rounded-xl border py-2 text-xs font-extrabold transition-all ${
+                        className={`min-h-[40px] rounded-xl border py-2 text-xs font-black transition-all ${
                           shopCategory === cat.id
-                            ? 'border-amber-400 bg-amber-50 text-amber-800 shadow-xs dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400'
+                            ? 'border-[#FF6B00] bg-[#FF6B00] text-white shadow-xs'
+                            : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
                         }`}
                       >
                         {cat.label}
@@ -618,6 +677,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                       const owned = unlockedItems.includes(item.id);
                       const equipped = isEquipped(item);
                       const canAfford = availableStars >= item.cost;
+                      const rarity = RARITY_BADGE[item.rarity];
 
                       return (
                         <div
@@ -625,33 +685,33 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                           data-shop-item={item.id}
                           className={`flex flex-col justify-between rounded-2xl border p-2.5 transition-all ${
                             equipped
-                              ? 'border-indigo-400 bg-indigo-50/70 dark:border-indigo-500/60 dark:bg-indigo-950/40'
-                              : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/50'
+                              ? 'border-[#FF6B00] bg-amber-50/70 dark:border-[#FFE600] dark:bg-[#1E222D]'
+                              : 'milkfed-card'
                           }`}
                         >
                           <div className="flex flex-col items-center text-center">
-                            <div className="flex h-20 w-full items-center justify-center rounded-xl bg-slate-900/90 p-1">
-                              {item.category === 'avatar' && (
-                                <AvatarCharacter
-                                  avatarId={item.id}
-                                  outfitId={equippedOutfitId}
-                                  size={58}
-                                />
-                              )}
-                              {item.category === 'outfit' && (
-                                <AvatarCharacter
-                                  avatarId={equippedAvatarId}
-                                  outfitId={item.id}
-                                  size={58}
-                                />
-                              )}
-                              {item.category === 'pet' && <PetCompanion petId={item.id} size={56} />}
+                            <div
+                              style={{
+                                background: `radial-gradient(circle at 50% 62%, ${item.accent}44, #0F172A 82%)`,
+                              }}
+                              className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl px-1.5 pt-6 pb-1.5"
+                            >
+                              <span
+                                className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase shadow-xs ${rarity.cls}`}
+                              >
+                                {rarity.label}
+                              </span>
+                              <img
+                                src={item.imageUrl}
+                                alt={item.name}
+                                className="h-22 w-22 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
+                              />
                             </div>
 
-                            <h3 className="mt-2 text-xs font-black text-slate-900 dark:text-white">
+                            <h3 className="mt-2 text-sm font-black leading-tight">
                               {item.name}
                             </h3>
-                            <p className="mt-0.5 line-clamp-2 text-xs leading-tight font-medium text-slate-500 dark:text-slate-400">
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-snug font-medium text-[#5F524C] dark:text-slate-300">
                               {item.description}
                             </p>
                           </div>
@@ -662,10 +722,10 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                                 type="button"
                                 disabled={equipped}
                                 onClick={() => handleEquip(item.category, item.id, item.name)}
-                                className={`flex w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold transition-all ${
+                                className={`flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
                                   equipped
-                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                    : 'bg-indigo-600 text-white active:scale-95'
+                                    ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                                    : 'bg-violet-600 text-white active:scale-95'
                                 }`}
                               >
                                 {equipped ? (
@@ -681,13 +741,13 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                               <button
                                 type="button"
                                 onClick={() => handleBuy(item)}
-                                className={`flex w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold transition-all active:scale-95 ${
+                                className={`flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all active:scale-95 ${
                                   canAfford
-                                    ? 'bg-amber-500 text-slate-950 shadow-xs'
-                                    : 'border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                                    ? 'bg-amber-400 text-slate-950 shadow-xs'
+                                    : 'milkfed-elevated border text-[#5F524C] dark:text-slate-400'
                                 }`}
                               >
-                                <Star className="h-3 w-3 fill-current" />
+                                <Star className="h-3.5 w-3.5 fill-current" />
                                 <span>
                                   {canAfford
                                     ? `Trocar ⭐ ${item.cost}`

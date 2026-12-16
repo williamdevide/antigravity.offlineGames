@@ -59,6 +59,7 @@ export function HubScreen({
     equippedPetId,
     houseAvatarPos,
     housePetPos,
+    houseRoomTheme,
   } = useGameStore();
 
   const [filter, setFilter] = useState<GameCategoryFilter>('all');
@@ -152,12 +153,12 @@ export function HubScreen({
                 onOpenHouse('house');
               }
             }}
-            className="arcade-card-shadow relative flex h-28 cursor-pointer items-center justify-between overflow-hidden rounded-3xl border border-indigo-400/50 bg-slate-900 px-3.5 py-2 text-left ring-1 ring-indigo-300/30"
+            className="arcade-card-shadow relative flex h-28 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-3xl border border-indigo-400/50 bg-slate-900 px-3 py-2 text-left ring-1 ring-indigo-300/30"
           >
-            <HomeSceneBackdrop compact className="absolute inset-0" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/20 via-slate-950/40 to-slate-950/88" />
+            <HomeSceneBackdrop compact roomTheme={houseRoomTheme} className="absolute inset-0" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/20 via-slate-950/45 to-slate-950/90" />
 
-            <div className="relative z-10 h-full w-28 shrink-0 sm:w-32">
+            <div className="relative z-10 h-full w-22 shrink-0 sm:w-28">
               <div
                 style={{
                   left: `${18 + ((houseAvatarPos.x - 12) / 76) * 56}%`,
@@ -171,7 +172,7 @@ export function HubScreen({
                   outfitId={equippedOutfitId}
                   mood="idle"
                   flipX={houseAvatarPos.flipX}
-                  size={56}
+                  size={54}
                 />
               </div>
 
@@ -188,22 +189,22 @@ export function HubScreen({
                     petId={equippedPetId}
                     mood="idle"
                     flipX={housePetPos.flipX}
-                    size={38}
+                    size={36}
                   />
                 </div>
               )}
             </div>
 
-            <div className="relative z-20 min-w-0 flex-1 pr-2">
-              <div className="inline-flex items-center gap-1 rounded-full bg-indigo-600/90 px-2.5 py-0.5 text-xs font-black text-white uppercase">
-                <Home className="h-3.5 w-3.5" />
+            <div className="relative z-20 min-w-0 flex-1 pr-1">
+              <div className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-indigo-600/95 px-2 py-0.5 text-[10px] font-black text-white uppercase shadow-xs sm:px-2.5 sm:text-xs">
+                <Home className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                 <span>Minha Casa</span>
               </div>
-              <p className="mt-1 truncate text-base font-black text-white drop-shadow-xs">
-                {avatarItem?.name ?? 'Léo Arcade'}
+              <p className="mt-1 truncate text-sm font-black text-white drop-shadow-xs sm:text-base">
+                {avatarItem?.name ?? 'Haruto Shonen'}
                 {petItem ? ` & ${petItem.name}` : ''}
               </p>
-              <p className="text-xs font-semibold leading-tight text-indigo-100">
+              <p className="truncate text-[11px] font-semibold leading-tight text-indigo-100 sm:text-xs">
                 Decorar sala &amp; vestir
               </p>
             </div>

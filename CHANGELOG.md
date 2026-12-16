@@ -14,6 +14,9 @@
 - **Favoritos no Hub e Tela de Dificuldade:** botão de favoritar (`Heart`) com persistência local; jogos favoritados sobem automaticamente para o topo em **ordem alfabética** antes dos jogos normais.
 - **Nova Capa do Sudoku com Números:** ilustração `.webp` exibindo a grade 9×9 com dígitos nítidos de Sudoku.
 - **Remova as Setas — Indicador Tátil de Pressão:** bolinha azul sensível à pressão ao posicionar/clicar sobre o tabuleiro.
+- **Overhaul Anime de Avatares, Equipamentos, Pets e Casa (`HouseShopModal` + `AvatarCanvas`):**
+  - 6 personagens anime com sprites `.webp` de alta definição (`pennomi` LPC Anime), 8 equipamentos/auras ilustrados (`Ravenmore`), 6 pets ilustrados (`GameArt2D`, `Bucci.O`, OpenGameArt) e selos de raridade (`COMUM`, `RARO`, `ÉPICO`, `LENDÁRIO`).
+  - 4 cenários de sala trocáveis estilo Visual Novel (`Spiral Atlas`: Quarto Dia, Quarto Noite, Cozinha e Jardim) com moldura em textura de madeira (`Polyhaven`), manifesto de proveniência (`documentation/asset-manifest.json`) e créditos Open Art no `DeveloperModal`.
 - **Skills e Regra de Desenvolvimento:** instalação de `awesome-gamedev-agent-skills` e `impeccable`, além da regra permanente `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
 
 ### Changed

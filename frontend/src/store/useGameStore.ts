@@ -13,7 +13,9 @@ import { setHapticsEnabled } from '../utils/haptics';
 import {
   DEFAULT_UNLOCKED_IDS,
   getCosmeticById,
+  HOUSE_ROOM_THEMES,
   type CosmeticCategory,
+  type HouseRoomThemeId,
 } from '../data/cosmetics';
 import { NATIONAL_TEAMS } from '../games/soccer/teams';
 
@@ -96,6 +98,7 @@ interface GameStoreState {
   equippedPetId: string | null;
   houseAvatarPos: RoomPlacement;
   housePetPos: RoomPlacement;
+  houseRoomTheme: HouseRoomThemeId;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   toggleSound: () => void;
@@ -124,6 +127,7 @@ interface GameStoreState {
   equipCosmetic: (category: CosmeticCategory, itemId: string | null) => void;
   setHouseAvatarPos: (pos: Partial<RoomPlacement>) => void;
   setHousePetPos: (pos: Partial<RoomPlacement>) => void;
+  setHouseRoomTheme: (themeId: HouseRoomThemeId) => void;
   resetHousePositions: () => void;
   resetProgress: () => void;
 }
@@ -261,6 +265,7 @@ export const useGameStore = create<GameStoreState>()(
       equippedPetId: null,
       houseAvatarPos: DEFAULT_AVATAR_POS,
       housePetPos: DEFAULT_PET_POS,
+      houseRoomTheme: 'day',
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
@@ -472,6 +477,8 @@ export const useGameStore = create<GameStoreState>()(
           housePetPos: clampRoomPos({ ...state.housePetPos, ...pos }, state.housePetPos),
         })),
 
+      setHouseRoomTheme: (themeId) => set({ houseRoomTheme: themeId }),
+
       resetHousePositions: () =>
         set({
           houseAvatarPos: DEFAULT_AVATAR_POS,
@@ -578,6 +585,9 @@ export const useGameStore = create<GameStoreState>()(
           equippedPetId,
           houseAvatarPos: clampRoomPos(typed?.houseAvatarPos, DEFAULT_AVATAR_POS),
           housePetPos: clampRoomPos(typed?.housePetPos, DEFAULT_PET_POS),
+          houseRoomTheme: HOUSE_ROOM_THEMES.some((t) => t.id === typed?.houseRoomTheme)
+            ? (typed!.houseRoomTheme as HouseRoomThemeId)
+            : 'day',
         };
       },
       onRehydrateStorage: () => (state) => {

@@ -1,0 +1,141 @@
+{
+  "version": "3.0.0",
+  "purpose": "Provenance and QA manifest for Offline Arcade Games anime avatars, outfits, pets, rooms, and textures",
+  "assets": [
+    {
+      "id": "av-astro",
+      "path": "frontend/public/cosmetics/avatars/av-astro.webp",
+      "size": "320x360",
+      "source": "https://opengameart.org/content/lpc-anime-portrait-2 (LPCportrait32_0.png)",
+      "author": "pennomi",
+      "license": "CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "av-luna",
+      "path": "frontend/public/cosmetics/avatars/av-luna.webp",
+      "size": "320x360",
+      "source": "https://opengameart.org/content/sara-trevor-puck-anime-portrait-and-expressions (LPCpreviewsara.png)",
+      "author": "pennomi",
+      "license": "CC0 / CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "av-robo",
+      "path": "frontend/public/cosmetics/avatars/av-robo.webp",
+      "size": "320x360",
+      "source": "https://opengameart.org/content/lpc-anime-portrait-2 (LPCportrait30_0.png)",
+      "author": "pennomi",
+      "license": "CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "av-ninja",
+      "path": "frontend/public/cosmetics/avatars/av-ninja.webp",
+      "size": "320x360",
+      "source": "https://opengameart.org/content/anime-portrait-for-lpc-characters (LPCpreview_1.png)",
+      "author": "pennomi",
+      "license": "CC-BY-SA 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "av-wizard",
+      "path": "frontend/public/cosmetics/avatars/av-wizard.webp",
+      "size": "320x360",
+      "source": "https://opengameart.org/content/lpc-anime-portrait-2 (LPCportrait31_0.png)",
+      "author": "pennomi",
+      "license": "CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "av-king",
+      "path": "frontend/public/cosmetics/avatars/av-king.webp",
+      "size": "320x360",
+      "source": "https://opengameart.org/content/sara-trevor-puck-anime-portrait-and-expressions (LPCpreview4.png)",
+      "author": "pennomi",
+      "license": "CC0 / CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pet-cat",
+      "path": "frontend/public/cosmetics/pets/pet-cat.webp",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/cat-dog-free-sprites (CatnDog.zip)",
+      "author": "GameArt2D",
+      "license": "CC0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pet-dog",
+      "path": "frontend/public/cosmetics/pets/pet-dog.webp",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/cat-dog-free-sprites (CatnDog.zip)",
+      "author": "GameArt2D",
+      "license": "CC0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pet-owl",
+      "path": "frontend/public/cosmetics/pets/pet-owl.webp",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/owl-cartoon-style (hibou1.png)",
+      "author": "OpenGameArt contributor",
+      "license": "CC0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pet-fox",
+      "path": "frontend/public/cosmetics/pets/pet-fox.webp",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/fox-sprite (fox_all.png)",
+      "author": "OpenGameArt contributor",
+      "license": "CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pet-robot",
+      "path": "frontend/public/cosmetics/pets/pet-robot.webp",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/little-robot-alu (e30000.png)",
+      "author": "Bucci.O",
+      "license": "CC-BY-SA 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "pet-dragon",
+      "path": "frontend/public/cosmetics/pets/pet-dragon.webp",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/cute-dragon-0 (cute_dragon.png)",
+      "author": "OpenGameArt contributor",
+      "license": "CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "outfits-set",
+      "path": "frontend/public/cosmetics/outfits/out-*.webp (8 items)",
+      "size": "256x256",
+      "source": "https://opengameart.org/content/fantasy-icon-pack-by-ravenmore-0 (RavenmoreIconPack.02.2014.zip)",
+      "author": "Ravenmore",
+      "license": "CC0 / CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "house-rooms",
+      "path": "frontend/public/house/room-{day,night,kitchen,garden}.webp",
+      "size": "960x540",
+      "source": "https://opengameart.org/content/visual-novel-house-backgrounds",
+      "author": "Spiral Atlas",
+      "license": "CC-BY 3.0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "wood-frame",
+      "path": "frontend/public/textures/wood-frame.webp",
+      "size": "512x512",
+      "source": "https://polyhaven.com/a/oak_wood_planks",
+      "author": "Polyhaven",
+      "license": "CC0",
+      "technical_checks_passed": true
+    }
+  ]
+}

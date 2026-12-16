@@ -114,6 +114,18 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                 </div>
               </div>
 
+              {/* Créditos de Arte Aberta (CC0 / CC-BY 3.0) */}
+              <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50/90 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+                <p className="font-black text-slate-800 dark:text-slate-100">
+                  Arte Aberta &amp; Texturas (CC0 / CC-BY 3.0)
+                </p>
+                <p className="mt-1 leading-relaxed">
+                  Retratos Anime por <strong>pennomi</strong> • Cenários VN por{' '}
+                  <strong>Spiral Atlas</strong> • Ícones RPG por <strong>Ravenmore</strong> •
+                  Sprites de Pets (GameArt2D / Bucci.O) • Texturas CC0 por <strong>Polyhaven</strong>.
+                </p>
+              </div>
+
               {/* Ficha Técnica */}
               <div className="mt-4 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/70">
                 <span className="font-semibold text-slate-500 dark:text-slate-400">

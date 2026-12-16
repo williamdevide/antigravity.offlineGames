@@ -10,10 +10,11 @@
 3. Melhorias nos jogos existentes: bolinha azul sensível à pressão em `ArrowsGame.tsx`; botão `Curva ON/OFF` na partida + sistema de Campeonato (9 rivais, bônus `+6/+8/+10/+15 ⭐`, temporadas) em `SoccerGame.tsx`.
 4. Implementados 6 novos jogos com motores puros, IA, trilha chiptune, capas/fundos `.webp` e testes Vitest: `chess`, `checkers` (seletor 🇧🇷 BR / 🇺🇸 US), `sudoku`, `colorsort`, `ludo` e `backgammon`.
 5. Atualizada versão para `v3.0.0`, `CHANGELOG.md` e `README.md`.
+6. **Overhaul Anime de Avatares, Roupas, Pets e Casa:** substituídos os SVGs genéricos por sprites anime `.webp` (`pennomi`), equipamentos (`Ravenmore`), pets (`GameArt2D`, `Bucci.O`), 4 cenários trocáveis (`Spiral Atlas` — Dia, Noite, Cozinha, Jardim), moldura em madeira (`Polyhaven`), manifesto `documentation/asset-manifest.json` e créditos no `DeveloperModal`.
 
 ## Decisões Técnicas Relevantes
-- `useGameStore.ts` inclui `bonusStars`, `checkersVariant` persistido e `soccerChampionship` com migração retrocompatível da v2.
-- `run_full_qa.mjs` valida 12 arquivos de teste (43 testes Vitest), 100 níveis de solvabilidade Setas, typecheck e artefatos PWA.
+- `useGameStore.ts` inclui `bonusStars`, `checkersVariant`, `soccerChampionship` e `houseRoomTheme` com migração retrocompatível da v2.
+- `run_full_qa.mjs` valida 13 arquivos de teste (45 testes Vitest), 100 níveis de solvabilidade Setas, typecheck e artefatos PWA.
 
 ## Próximos Passos Imediatos
 - Aguardando comando `/publique` do usuário para merge/push ao GitHub (`origin`) e sincronização/paridade na `vmoracle`.

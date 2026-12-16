@@ -3,6 +3,7 @@ import {
   ALL_COSMETICS,
   AVATAR_ITEMS,
   DEFAULT_UNLOCKED_IDS,
+  HOUSE_ROOM_THEMES,
   OUTFIT_ITEMS,
   PET_ITEMS,
 } from '../../data/cosmetics';
@@ -28,6 +29,10 @@ describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
 
     const uniqueIds = new Set(ALL_COSMETICS.map((item) => item.id));
     expect(uniqueIds.size).toBe(20);
+    for (const item of ALL_COSMETICS) {
+      expect(item.imageUrl.startsWith('/cosmetics/')).toBe(true);
+    }
+    expect(HOUSE_ROOM_THEMES.length).toBe(4);
   });
 
   it('desconta saldo gastável ao comprar brinde sem zerar estrelas ganhas nos jogos', () => {
@@ -121,9 +126,12 @@ describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
     expect(updated.houseAvatarPos).toEqual({ x: 88, y: 54, flipX: true });
     expect(updated.housePetPos).toEqual({ x: 12, y: 92, flipX: true });
 
-    // Restaura posições centrais
+    // Restaura posições centrais e valida troca de tema da casa
     updated.resetHousePositions();
     expect(useGameStore.getState().houseAvatarPos).toEqual(DEFAULT_AVATAR_POS);
     expect(useGameStore.getState().housePetPos).toEqual(DEFAULT_PET_POS);
+
+    updated.setHouseRoomTheme('night');
+    expect(useGameStore.getState().houseRoomTheme).toBe('night');
   });
 });
