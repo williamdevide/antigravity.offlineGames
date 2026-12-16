@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, Compass, Flame, Play, Shield, Sparkles, Trophy, Zap } from 'lucide-react';
+import { Check, Clock, Compass, Flame, Play, Shield, Sparkles, Trophy, Zap } from 'lucide-react';
 import type { Difficulty } from '../../types/game';
-import { useGameStore, type SoccerMatchFormat } from '../../store/useGameStore';
+import {
+  getSoccerChampionshipKey,
+  SOCCER_CHAMPIONSHIP_BONUS,
+  useGameStore,
+  type SoccerMatchFormat,
+} from '../../store/useGameStore';
 import { GameBackdrop } from '../../components/GameBackdrop';
 import { GameHud } from '../../components/GameHud';
 import { GamePauseModal, type PauseOverlayMode } from '../../components/GamePauseModal';
@@ -45,7 +50,12 @@ import {
   type TeamSide,
 } from './physics';
 import { computeAiShot } from './ai';
-import { getOpponentTeamForLevel, getTeamById, NATIONAL_TEAMS } from './teams';
+import {
+  getNextChampionshipOpponent,
+  getOpponentTeamForLevel,
+  getTeamById,
+  NATIONAL_TEAMS,
+} from './teams';
 
 interface SoccerGameProps {
   difficulty: Difficulty;
@@ -109,6 +119,8 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
     setSoccerCurveEnabled,
     soccerPlayerTeamId,
     setSoccerPlayerTeamId,
+    soccerChampionship,
+    recordSoccerChampionshipWin,
   } = useGameStore();
 
   const initialLevel = progress.soccer[difficulty].level;
@@ -217,12 +229,28 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
   } | null>(null);
 
   const playerTeam = useMemo(() => getTeamById(selectedTeamId), [selectedTeamId]);
+  const championshipKey = getSoccerChampionshipKey(playerTeam.id, difficulty);
+  const championshipEntry = soccerChampionship[championshipKey] ?? {
+    season: 1,
+    defeatedTeamIds: [],
+    titlesWon: 0,
+  };
+  const championshipRivals = useMemo(
+    () => NATIONAL_TEAMS.filter((t) => t.id !== playerTeam.id),
+    [playerTeam.id],
+  );
+  const nextChampionshipTeam = useMemo(
+    () => getNextChampionshipOpponent(playerTeam.id, championshipEntry.defeatedTeamIds),
+    [playerTeam.id, championshipEntry.defeatedTeamIds],
+  );
   const topTeam = useMemo(() => {
     if (selectedOppChoice !== 'campaign') {
       return getTeamById(selectedOppChoice);
     }
-    return getOpponentTeamForLevel(activeLevel, playerTeam.id);
-  }, [activeLevel, playerTeam.id, selectedOppChoice]);
+    return mode === '1p'
+      ? nextChampionshipTeam
+      : getOpponentTeamForLevel(activeLevel, playerTeam.id);
+  }, [activeLevel, mode, nextChampionshipTeam, playerTeam.id, selectedOppChoice]);
 
   const goalsTarget = matchFormat === '5goals' ? 5 : 3;
 
@@ -373,13 +401,16 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
       if (mode === '1p') {
         if (bottomWon) {
           const diff = finalScores.bottom - finalScores.top;
-          const stars = diff >= 2 ? 3 : 2;
-          completeLevel('soccer', difficulty, stars, finalScores.bottom * 300);
+          const baseStars = diff >= 2 ? 3 : 2;
+          completeLevel('soccer', difficulty, baseStars, finalScores.bottom * 300);
+          const champRes = recordSoccerChampionshipWin(playerTeam.id, difficulty, topTeam.id);
           audioEngine.playVictory();
           setResult({
             won: true,
-            stars,
-            winnerLabel: `${playerTeam.name} venceu!`,
+            stars: baseStars + champRes.bonusStars,
+            winnerLabel: champRes.completedSeason
+              ? `Campeão com ${playerTeam.name}! Temporada #${champRes.newSeason - 1} concluída (+${champRes.bonusStars} ⭐ bônus) — nova temporada iniciada!`
+              : `${playerTeam.name} venceu! (${champRes.defeatedCount}/9 rivais do campeonato)`,
           });
         } else {
           const lost = recordDefeat(1);
@@ -402,7 +433,18 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
         });
       }
     },
-    [completeLevel, difficulty, mode, playerTeam.name, recordDefeat, sessionKey, topTeam.name],
+    [
+      completeLevel,
+      difficulty,
+      mode,
+      playerTeam.id,
+      playerTeam.name,
+      recordDefeat,
+      recordSoccerChampionshipWin,
+      sessionKey,
+      topTeam.id,
+      topTeam.name,
+    ],
   );
 
   const handleConfirmSurrender = useCallback(() => {
@@ -1296,6 +1338,56 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
             </div>
           </section>
 
+          {/* Campeonato 1P: progresso de 9 rivais + troféus + bônus */}
+          {mode === '1p' && (
+            <section
+              data-soccer-championship-card="true"
+              className="rounded-3xl border border-amber-300/80 bg-amber-50/95 p-3 shadow-sm dark:border-amber-700/60 dark:bg-amber-950/35"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
+                  <span className="text-xs font-black uppercase text-amber-950 dark:text-amber-100">
+                    Campeonato • Temporada #{championshipEntry.season}
+                  </span>
+                </div>
+                <span className="rounded-full bg-amber-200/80 px-2.5 py-0.5 text-xs font-black text-amber-900 dark:bg-amber-900/70 dark:text-amber-200">
+                  {championshipEntry.defeatedTeamIds.length}/9 • +{SOCCER_CHAMPIONSHIP_BONUS[difficulty]} ⭐
+                </span>
+              </div>
+
+              <div className="mt-2 grid grid-cols-9 gap-1">
+                {championshipRivals.map((rival) => {
+                  const beaten = championshipEntry.defeatedTeamIds.includes(rival.id);
+                  const isNext = rival.id === nextChampionshipTeam.id;
+                  return (
+                    <div
+                      key={rival.id}
+                      title={rival.name}
+                      className={`relative flex flex-col items-center rounded-xl border p-1 ${
+                        beaten
+                          ? 'border-emerald-500 bg-emerald-100/90 dark:bg-emerald-950/70'
+                          : isNext
+                            ? 'border-amber-500 bg-white ring-2 ring-amber-400/60 dark:bg-slate-900'
+                            : 'border-amber-200/80 bg-white/70 opacity-75 dark:border-slate-700 dark:bg-slate-900/70'
+                      }`}
+                    >
+                      <FlagBadge teamId={rival.id} size={18} />
+                      {beaten && (
+                        <Check className="mt-0.5 h-3 w-3 stroke-[3] text-emerald-700 dark:text-emerald-300" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="mt-1.5 text-xs font-bold text-amber-900/90 dark:text-amber-200/90">
+                Vença todas as 9 seleções para ganhar +{SOCCER_CHAMPIONSHIP_BONUS[difficulty]} ⭐ e iniciar nova sequência.
+                {championshipEntry.titlesWon > 0 ? ` (${championshipEntry.titlesWon} título${championshipEntry.titlesWon > 1 ? 's' : ''})` : ''}
+              </p>
+            </section>
+          )}
+
           {/* Formação Tática por Quantidade de Jogadores */}
           <section className="rounded-3xl border border-slate-200/80 bg-white/95 p-2.5 shadow-sm backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
             <div className="flex items-center justify-between">
@@ -1364,10 +1456,10 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                         );
                       })}
                     </svg>
-                    <span className="truncate text-[9px] font-black text-slate-800 dark:text-slate-100">
+                    <span className="truncate text-xs font-black text-slate-800 dark:text-slate-100">
                       {form.name}
                     </span>
-                    <span className="text-[8px] font-bold text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                       {form.code}
                     </span>
                   </button>
@@ -1411,7 +1503,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
             </div>
 
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
                 Adversário ({mode === '2p' ? 'Jogador 2' : 'IA'}):
               </span>
               <select
@@ -1422,7 +1514,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
               >
                 {mode === '1p' && (
                   <option value="campaign">
-                    Campanha ({getOpponentTeamForLevel(activeLevel, playerTeam.id).name})
+                    Campeonato (Próx: {nextChampionshipTeam.name})
                   </option>
                 )}
                 {NATIONAL_TEAMS.filter((t) => t.id !== playerTeam.id).map((t) => (
@@ -1493,18 +1585,18 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
         <>
           {/* Placar, Relógio & Toggles */}
           <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-1.5 px-2 pt-1.5 sm:px-3">
-            <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white/95 px-2.5 py-1 shadow-xs dark:border-slate-800 dark:bg-slate-900/95">
-              <FlagBadge teamId={playerTeam.id} size={20} />
+            <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-slate-200 bg-white/95 px-2 py-1 shadow-xs dark:border-slate-800 dark:bg-slate-900/95">
+              <FlagBadge teamId={playerTeam.id} size={18} />
               <span className="text-xs font-black text-slate-800 dark:text-slate-100">
                 {playerTeam.code}
               </span>
-              <span className="text-base font-black text-slate-900 dark:text-white">
-                {scores.bottom} <span className="text-slate-400">×</span> {scores.top}
+              <span className="whitespace-nowrap text-sm font-black text-slate-900 dark:text-white">
+                {scores.bottom}×{scores.top}
               </span>
               <span className="text-xs font-black text-slate-800 dark:text-slate-100">
                 {topTeam.code}
               </span>
-              <FlagBadge teamId={topTeam.id} size={20} />
+              <FlagBadge teamId={topTeam.id} size={18} />
             </div>
 
             {matchFormat === '3min' && (
@@ -1519,7 +1611,25 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
               </span>
             )}
 
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                data-soccer-match-curve-btn="true"
+                aria-label="Alternar Bola Curva"
+                onClick={() => {
+                  audioEngine.playTap();
+                  setSoccerCurveEnabled(!soccerCurveEnabled);
+                }}
+                className={`flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border px-2 py-1 text-xs font-extrabold transition-colors ${
+                  soccerCurveEnabled
+                    ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/70 dark:text-amber-200'
+                    : 'border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span>Curva {soccerCurveEnabled ? 'ON' : 'OFF'}</span>
+              </button>
+
               <button
                 type="button"
                 data-soccer-assistant-btn="true"
@@ -1528,13 +1638,13 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   setSoccerAssistantMode(!soccerAssistantMode);
                 }}
-                className={`flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition-colors ${
+                className={`flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border px-2 py-1 text-xs font-extrabold transition-colors ${
                   soccerAssistantMode
                     ? 'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-950/70 dark:text-sky-300'
                     : 'border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
                 }`}
               >
-                <Compass className="h-3.5 w-3.5" />
+                <Compass className="h-3.5 w-3.5 shrink-0" />
                 <span>{soccerAssistantMode ? 'ON' : 'OFF'}</span>
               </button>
 
@@ -1545,7 +1655,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   toggleSoccerExtraTurn();
                 }}
-                className={`rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition-colors ${
+                className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-xl border px-2 py-1 text-xs font-extrabold transition-colors ${
                   soccerExtraTurnOnHit
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : 'border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'

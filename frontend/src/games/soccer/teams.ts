@@ -235,6 +235,15 @@ export function getOpponentTeamForLevel(level: number, excludeTeamId?: string): 
   return pool[index];
 }
 
+export function getNextChampionshipOpponent(
+  playerTeamId: string,
+  defeatedTeamIds: readonly string[],
+): SoccerTeam {
+  const pool = NATIONAL_TEAMS.filter((t) => t.id !== playerTeamId);
+  const defeatedSet = new Set(defeatedTeamIds);
+  return pool.find((t) => !defeatedSet.has(t.id)) ?? pool[0];
+}
+
 /**
  * Calcula quantas jogadas seguidas o botão suporta antes de cansar (3 a 6 conforme Energia).
  */

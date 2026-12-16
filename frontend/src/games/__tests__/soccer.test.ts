@@ -13,7 +13,8 @@ import {
   WORLD_W,
 } from '../soccer/physics';
 import { computeAiShot } from '../soccer/ai';
-import { getTeamById, NATIONAL_TEAMS } from '../soccer/teams';
+import { getNextChampionshipOpponent, getTeamById, NATIONAL_TEAMS } from '../soccer/teams';
+import { SOCCER_CHAMPIONSHIP_BONUS, useGameStore } from '../../store/useGameStore';
 
 describe('Futebol de Botão v2 — Seleções, Atributos, Gol Completo & Assistente', () => {
   it('escala jogadores em campo por dificuldade (3 / 3 / 4 / 5) e valida 10 seleções com 5 lendas', () => {
@@ -164,5 +165,28 @@ describe('Futebol de Botão v2 — Seleções, Atributos, Gol Completo & Assiste
       expect(Number.isFinite(shot.vy)).toBe(true);
       expect(Math.hypot(shot.vx, shot.vy)).toBeLessThanOrEqual(MAX_SHOT_SPEED + 1e-6);
     }
+  });
+
+  it('Campeonato contabiliza os 9 rivais vencidos, concede bônus escalonado e inicia nova temporada', () => {
+    useGameStore.getState().resetProgress();
+    const rivals = NATIONAL_TEAMS.filter((t) => t.id !== 'bra');
+    expect(rivals.length).toBe(9);
+
+    for (let i = 0; i < 8; i += 1) {
+      const nextOpp = getNextChampionshipOpponent('bra', rivals.slice(0, i).map((r) => r.id));
+      expect(nextOpp.id).toBe(rivals[i].id);
+      const res = useGameStore.getState().recordSoccerChampionshipWin('bra', 'hard', rivals[i].id);
+      expect(res.completedSeason).toBe(false);
+      expect(res.defeatedCount).toBe(i + 1);
+    }
+
+    const finalRes = useGameStore
+      .getState()
+      .recordSoccerChampionshipWin('bra', 'hard', rivals[8].id);
+    expect(finalRes.completedSeason).toBe(true);
+    expect(finalRes.bonusStars).toBe(SOCCER_CHAMPIONSHIP_BONUS.hard);
+    expect(finalRes.newSeason).toBe(2);
+    expect(finalRes.titlesWon).toBe(1);
+    expect(useGameStore.getState().bonusStars).toBe(SOCCER_CHAMPIONSHIP_BONUS.hard);
   });
 });

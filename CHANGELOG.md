@@ -1,0 +1,27 @@
+# Changelog — Offline Arcade Games
+
+## [3.0.0] - 2026-12-16
+
+### Added
+- **6 novos jogos completos 100% offline** com capas e fundos ilustrados `.webp`, trilhas chiptune 8-bit dedicadas e persistência de partida:
+  - **Xadrez** (regras FIDE completas, roque, *en passant*, promoção, IA Alpha-Beta e 2P local).
+  - **Damas** com seletor persistente de bandeiras **🇧🇷 Brasileiras** (captura p/ trás e Dama voadora) e **🇺🇸 Americanas** (vs. IA e 2P local).
+  - **Sudoku** 9×9 com solução única garantida, modo Lápis, destaque inteligente e 3 vidas.
+  - **Ordene as Cores** (tubos de ensaio com líquidos coloridos, geração solucionável, desfazer, dica e `+1 Tubo`).
+  - **Ludo** (1P vs 3 bots ou 2–4 amigos locais, casas seguras com estrela, captura e bônus no 6).
+  - **Gamão** (24 pontas, barra central, duplas = 4 lances, *bear-off*, IA e 2P local).
+- **Futebol de Botão — Campeonato & Bola Curva na Partida:** card de Campeonato (9 seleções adversárias, bônus escalonado de estrelas `+6/+8/+10/+15 ⭐` e ciclo de temporadas) + botão `Curva ON/OFF` direto na barra superior da partida.
+- **Remova as Setas — Indicador Tátil de Pressão:** bolinha azul sensível à pressão ao posicionar/clicar sobre o tabuleiro.
+- **Skills e Regra de Desenvolvimento:** instalação de `awesome-gamedev-agent-skills` e `impeccable`, além da regra permanente `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
+
+### Changed
+- **Redesign Mobile-First das 4 telas core** combinando inspiração pocket arcade com a paleta **Milkfed** (**Bege Conforto** no Claro + **Dark Milkfed** no Escuro):
+  - `SplashScreen`: barra de progresso com porcentagem animada (`0%–100%`) e faixa multicolorida.
+  - `SettingsModal`: tela cheia com sliders grossos, toggles `✓`/`×` (Música, Modo Escuro, Vibração) e widget `60 FPS`.
+  - `HubScreen`: top bar fixa, Minha Casa no topo, filtros (`Todos`, `Tabuleiro`, `Puzzle`, `Ação/Cartas`) e grade rolável de 10 capas `.webp`.
+  - `DifficultyModal`: tela cheia com mascote reativo ao nível, slider de 4 paradas, botão `?` de regras rápidas, botões `Jogue vs. Robô` / `Jogue vs. Amigo`.
+- Melhorias de tipografia e contraste mobile em botões, labels e HUD (`GameHud`, `HouseShopModal`, `SoccerGame`).
+
+### Fixed
+- Ajuste de contraste da bolinha animada `60 FPS` no modo claro e eliminação de barra de rolagem horizontal nas pílulas de filtro do Hub.
+- Inclusão de `bonusStars` no cálculo de saldo da `HouseShopModal`.

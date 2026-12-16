@@ -47,6 +47,7 @@ const CATEGORY_TABS: readonly {
 export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProps) {
   const {
     progress,
+    bonusStars,
     spentStars,
     lostStars,
     unlockedItems,
@@ -182,7 +183,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
     }
   };
 
-  const availableStars = getAvailableStars(progress, spentStars, lostStars);
+  const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
   const avatarItem = getCosmeticById(equippedAvatarId);
   const outfitItem = getCosmeticById(equippedOutfitId);
   const petItem = getCosmeticById(equippedPetId);
@@ -650,7 +651,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                             <h3 className="mt-2 text-xs font-black text-slate-900 dark:text-white">
                               {item.name}
                             </h3>
-                            <p className="mt-0.5 line-clamp-2 text-[10px] leading-tight font-medium text-slate-500 dark:text-slate-400">
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-tight font-medium text-slate-500 dark:text-slate-400">
                               {item.description}
                             </p>
                           </div>
@@ -661,7 +662,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                                 type="button"
                                 disabled={equipped}
                                 onClick={() => handleEquip(item.category, item.id, item.name)}
-                                className={`flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-extrabold transition-all ${
+                                className={`flex w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold transition-all ${
                                   equipped
                                     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                     : 'bg-indigo-600 text-white active:scale-95'
@@ -680,7 +681,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                               <button
                                 type="button"
                                 onClick={() => handleBuy(item)}
-                                className={`flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-extrabold transition-all active:scale-95 ${
+                                className={`flex w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold transition-all active:scale-95 ${
                                   canAfford
                                     ? 'bg-amber-500 text-slate-950 shadow-xs'
                                     : 'border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'

@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Code2,
@@ -7,13 +8,19 @@ import {
   Settings,
   ShoppingBag,
   Star,
+  Trophy,
 } from 'lucide-react';
-import { GAMES_CATALOG, type GameId } from '../types/game';
+import {
+  GAMES_CATALOG,
+  type GameCategoryFilter,
+  type GameId,
+} from '../types/game';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { hasAnySessionForGame } from '../utils/sessionStorage';
 import { getCosmeticById } from '../data/cosmetics';
 import { AvatarCharacter, HomeSceneBackdrop, PetCompanion } from './AvatarCanvas';
+import { APP_VERSION } from '../version';
 
 interface HubScreenProps {
   onSelectGame: (gameId: GameId) => void;
@@ -22,6 +29,13 @@ interface HubScreenProps {
   onOpenTerms: () => void;
   onOpenSettings: () => void;
 }
+
+const FILTER_TABS: { id: GameCategoryFilter; label: string }[] = [
+  { id: 'all', label: 'Todos (10)' },
+  { id: 'board', label: 'Tabuleiro' },
+  { id: 'puzzle', label: 'Puzzle' },
+  { id: 'action_cards', label: 'Ação & Cartas' },
+];
 
 export function HubScreen({
   onSelectGame,
@@ -32,6 +46,7 @@ export function HubScreen({
 }: HubScreenProps) {
   const {
     progress,
+    bonusStars,
     spentStars,
     lostStars,
     equippedAvatarId,
@@ -41,7 +56,9 @@ export function HubScreen({
     housePetPos,
   } = useGameStore();
 
-  const availableStars = getAvailableStars(progress, spentStars, lostStars);
+  const [filter, setFilter] = useState<GameCategoryFilter>('all');
+
+  const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
   const avatarItem = getCosmeticById(equippedAvatarId);
   const petItem = getCosmeticById(equippedPetId);
 
@@ -55,275 +72,326 @@ export function HubScreen({
     0,
   );
 
+  const visibleGames = useMemo(
+    () =>
+      filter === 'all'
+        ? GAMES_CATALOG
+        : GAMES_CATALOG.filter((g) => g.filterGroup === filter),
+    [filter],
+  );
+
   return (
-    <div className="pb-safe flex h-[100dvh] w-full flex-col bg-slate-50 px-2.5 pt-2 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-3.5 sm:pt-2.5">
-      {/* Header do Hub */}
-      <header className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between py-0.5 sm:py-1">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <img
-            src="/brand/logo.webp"
-            alt="Logo Offline Arcade Games"
-            className="h-10 w-10 shrink-0 rounded-2xl border border-slate-200/80 object-cover shadow-md dark:border-slate-700"
-          />
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-extrabold tracking-tight leading-none sm:text-lg">
-              Offline Arcade Games
-            </h1>
-            <p className="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-slate-400">
-              Milkfed Devs • 100% Offline
-            </p>
+    <div className="milkfed-bg flex h-[100dvh] w-full flex-col overflow-hidden">
+      {/* Top Bar fixa estilo Pocket Hub (Foto 2) */}
+      <header className="milkfed-card z-20 shrink-0 border-b px-3 py-2.5 shadow-2xs">
+        <div className="mx-auto flex w-full max-w-md items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              data-hub-settings-btn="true"
+              aria-label="Configurações"
+              onClick={() => {
+                audioEngine.playTap();
+                onOpenSettings();
+              }}
+              className="milkfed-elevated flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-xs active:scale-95"
+            >
+              <Settings className="h-5 w-5 text-[#2C2420] dark:text-slate-100" />
+            </button>
+
+            <div className="milkfed-muted flex h-11 items-center gap-2 rounded-2xl border px-3 shadow-inner">
+              <Star className="h-5 w-5 fill-amber-400 text-amber-500" />
+              <span className="font-mono text-base font-black">{availableStars}</span>
+              <span className="hidden h-4 w-px bg-[#D4C5B6] sm:inline-block dark:bg-[#2E3445]" />
+              <span className="hidden items-center gap-1 text-xs font-extrabold text-[#5F524C] sm:inline-flex dark:text-slate-300">
+                <Trophy className="h-3.5 w-3.5 text-[#C2410C] dark:text-[#FFE600]" />
+                {totalWins}
+              </span>
+            </div>
           </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            data-hub-dev-btn="true"
-            aria-label="Dados do desenvolvedor"
-            onClick={() => {
-              audioEngine.playTap();
-              onOpenDeveloper();
-            }}
-            className="flex h-9.5 w-9.5 items-center justify-center rounded-xl border border-slate-200 bg-white text-indigo-600 shadow-xs active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-indigo-400"
-          >
-            <Code2 className="h-4.5 w-4.5" />
-          </button>
 
           <button
             type="button"
-            data-hub-terms-btn="true"
-            aria-label="Termos de uso"
+            data-hub-banner-shop-btn="true"
             onClick={() => {
               audioEngine.playTap();
-              onOpenTerms();
+              onOpenHouse('shop');
             }}
-            className="flex h-9.5 w-9.5 items-center justify-center rounded-xl border border-slate-200 bg-white text-amber-600 shadow-xs active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-amber-400"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-violet-600 px-3.5 text-sm font-black text-white shadow-md active:scale-95 dark:bg-[#FF6B00] dark:text-slate-950"
           >
-            <FileText className="h-4.5 w-4.5" />
-          </button>
-
-          <button
-            type="button"
-            data-hub-settings-btn="true"
-            aria-label="Configurações"
-            onClick={() => {
-              audioEngine.playTap();
-              onOpenSettings();
-            }}
-            className="flex h-9.5 w-9.5 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-          >
-            <Settings className="h-4.5 w-4.5" />
+            <ShoppingBag className="h-4.5 w-4.5" />
+            <span>LOJA ⭐</span>
           </button>
         </div>
       </header>
 
-      {/* Banner de Saldo de Estrelas e Atalho para Loja */}
-      <div className="mx-auto mt-1.5 flex w-full max-w-md shrink-0 items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-1.5">
-          <Star className="h-4.5 w-4.5 fill-amber-400 text-amber-400" />
-          <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 sm:text-sm">
-            {availableStars} Estrelas
-          </span>
-        </div>
-        <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" />
-        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
-          <span className="font-bold text-slate-800 dark:text-slate-100">{totalWins}</span> Vitórias
-        </div>
-        <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" />
-        <button
-          type="button"
-          data-hub-banner-shop-btn="true"
-          onClick={() => {
-            audioEngine.playTap();
-            onOpenHouse('shop');
-          }}
-          className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800 active:scale-95 dark:bg-amber-950/70 dark:text-amber-300"
-        >
-          <ShoppingBag className="h-3.5 w-3.5" />
-          <span>Loja ⭐</span>
-        </button>
-      </div>
-
-      {/* Grade principal: Card Panorâmico "Minha Casa" (2x largura, ~0.5x altura) + Grid 2x2 Jogos */}
-      <main className="mx-auto mt-2 grid min-h-0 w-full max-w-md flex-1 grid-cols-2 grid-rows-[0.52fr_1fr_1fr] gap-2">
-        {/* Card "Minha Casa" com dobro da largura e metade da altura de um card de jogo */}
-        <motion.div
-          role="button"
-          tabIndex={0}
-          data-hub-house-card="true"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          whileTap={{ scale: 0.985 }}
-          onClick={() => {
-            audioEngine.playTap();
-            onOpenHouse('house');
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
+      {/* Conteúdo rolável: Minha Casa + Filtros + Grade 2 colunas de 10 jogos */}
+      <div className="pb-safe min-h-0 flex-1 overflow-y-auto px-3 pt-3">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-3 pb-4">
+          {/* Card Panorâmico Minha Casa */}
+          <motion.div
+            role="button"
+            tabIndex={0}
+            data-hub-house-card="true"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileTap={{ scale: 0.985 }}
+            onClick={() => {
               audioEngine.playTap();
               onOpenHouse('house');
-            }
-          }}
-          className="arcade-card-shadow relative col-span-2 flex min-h-0 cursor-pointer items-center justify-between overflow-hidden rounded-3xl border border-indigo-400/50 bg-slate-900 px-3 py-1.5 text-left ring-1 ring-indigo-300/30"
-        >
-          <HomeSceneBackdrop compact className="absolute inset-0" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/20 via-slate-950/35 to-slate-950/85" />
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                audioEngine.playTap();
+                onOpenHouse('house');
+              }
+            }}
+            className="arcade-card-shadow relative flex h-28 cursor-pointer items-center justify-between overflow-hidden rounded-3xl border border-indigo-400/50 bg-slate-900 px-3.5 py-2 text-left ring-1 ring-indigo-300/30"
+          >
+            <HomeSceneBackdrop compact className="absolute inset-0" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/20 via-slate-950/40 to-slate-950/88" />
 
-          {/* Esquerda/Centro: Avatar & Pet espelhando posição salva na Minha Casa */}
-          <div className="relative z-10 h-full w-32 shrink-0 sm:w-36">
-            <div
-              style={{
-                left: `${18 + ((houseAvatarPos.x - 12) / 76) * 56}%`,
-                top: `${76 + ((houseAvatarPos.y - 54) / 38) * 20}%`,
-                zIndex: Math.round(houseAvatarPos.y),
-              }}
-              className="absolute -translate-x-1/2 -translate-y-full"
-            >
-              <AvatarCharacter
-                avatarId={equippedAvatarId}
-                outfitId={equippedOutfitId}
-                mood="idle"
-                flipX={houseAvatarPos.flipX}
-                size={58}
-              />
-            </div>
-
-            {equippedPetId && (
+            <div className="relative z-10 h-full w-28 shrink-0 sm:w-32">
               <div
                 style={{
-                  left: `${22 + ((housePetPos.x - 12) / 76) * 58}%`,
-                  top: `${78 + ((housePetPos.y - 54) / 38) * 19}%`,
-                  zIndex: Math.round(housePetPos.y),
+                  left: `${18 + ((houseAvatarPos.x - 12) / 76) * 56}%`,
+                  top: `${78 + ((houseAvatarPos.y - 54) / 38) * 18}%`,
+                  zIndex: Math.round(houseAvatarPos.y),
                 }}
                 className="absolute -translate-x-1/2 -translate-y-full"
               >
-                <PetCompanion
-                  petId={equippedPetId}
+                <AvatarCharacter
+                  avatarId={equippedAvatarId}
+                  outfitId={equippedOutfitId}
                   mood="idle"
-                  flipX={housePetPos.flipX}
-                  size={38}
+                  flipX={houseAvatarPos.flipX}
+                  size={56}
                 />
               </div>
-            )}
-          </div>
 
-          {/* Centro: Título e estado do avatar/pet */}
-          <div className="relative z-20 min-w-0 flex-1 pr-2">
-            <div className="inline-flex items-center gap-1 rounded-full bg-indigo-500/85 px-2.5 py-0.5 text-[10px] font-black text-white uppercase backdrop-blur-xs">
-              <Home className="h-3 w-3" />
-              <span>Minha Casa</span>
+              {equippedPetId && (
+                <div
+                  style={{
+                    left: `${22 + ((housePetPos.x - 12) / 76) * 58}%`,
+                    top: `${80 + ((housePetPos.y - 54) / 38) * 18}%`,
+                    zIndex: Math.round(housePetPos.y),
+                  }}
+                  className="absolute -translate-x-1/2 -translate-y-full"
+                >
+                  <PetCompanion
+                    petId={equippedPetId}
+                    mood="idle"
+                    flipX={housePetPos.flipX}
+                    size={38}
+                  />
+                </div>
+              )}
             </div>
-            <p className="mt-0.5 truncate text-base font-black text-white drop-shadow-xs">
-              {avatarItem?.name ?? 'Léo Arcade'}
-              {petItem ? ` & ${petItem.name}` : ''}
-            </p>
-            <p className="truncate text-[11px] font-semibold text-indigo-100/95">
-              Toque para vestir ou trocar estrelas
-            </p>
-          </div>
 
-          {/* Direita: Atalho direto para Loja de Brindes */}
-          <button
-            type="button"
-            data-hub-shop-btn="true"
-            onClick={(e) => {
-              e.stopPropagation();
-              audioEngine.playTap();
-              onOpenHouse('shop');
-            }}
-            className="relative z-10 flex shrink-0 flex-col items-center justify-center rounded-2xl bg-amber-400 px-3 py-2 text-slate-950 shadow-md active:scale-95"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span className="mt-0.5 text-[11px] font-black leading-none">Brindes ⭐</span>
-          </button>
-        </motion.div>
+            <div className="relative z-20 min-w-0 flex-1 pr-2">
+              <div className="inline-flex items-center gap-1 rounded-full bg-indigo-600/90 px-2.5 py-0.5 text-xs font-black text-white uppercase">
+                <Home className="h-3.5 w-3.5" />
+                <span>Minha Casa</span>
+              </div>
+              <p className="mt-1 truncate text-base font-black text-white drop-shadow-xs">
+                {avatarItem?.name ?? 'Léo Arcade'}
+                {petItem ? ` & ${petItem.name}` : ''}
+              </p>
+              <p className="text-xs font-semibold leading-tight text-indigo-100">
+                Decorar sala &amp; vestir
+              </p>
+            </div>
 
-        {/* 4 Poster Cards dos Jogos */}
-        {GAMES_CATALOG.map((game, index) => {
-          const gameProgress = progress[game.id];
-          const maxLevel = Math.max(
-            gameProgress.easy.level,
-            gameProgress.normal.level,
-            gameProgress.hard.level,
-            gameProgress.extraHard?.level ?? 1,
-          );
-          const gameStars =
-            gameProgress.easy.stars +
-            gameProgress.normal.stars +
-            gameProgress.hard.stars +
-            (gameProgress.extraHard?.stars ?? 0);
-          const hasSavedMatch = hasAnySessionForGame(game.id);
-
-          return (
-            <motion.button
-              key={game.id}
+            <button
               type="button"
-              data-hub-game-card={game.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05, duration: 0.22 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => {
+              data-hub-shop-btn="true"
+              onClick={(e) => {
+                e.stopPropagation();
                 audioEngine.playTap();
-                onSelectGame(game.id);
+                onOpenHouse('shop');
               }}
-              className="arcade-card-shadow group relative flex min-h-0 flex-col justify-between overflow-hidden rounded-3xl border border-white/60 bg-slate-900 p-3 text-left ring-1 ring-slate-200/80 dark:border-slate-700/60 dark:ring-slate-800"
+              className="relative z-10 flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-2xl bg-amber-400 px-3 py-1.5 text-slate-950 shadow-md active:scale-95"
             >
-              {/* Capa ocupando 100% do card */}
+              <ShoppingBag className="h-4 w-4" />
+              <span className="mt-0.5 text-xs font-black leading-none">Brindes</span>
+            </button>
+          </motion.div>
+
+          {/* Pílulas rápidas de filtro */}
+          <nav
+            aria-label="Filtrar jogos por categoria"
+            className="grid grid-cols-4 gap-1.5"
+          >
+            {FILTER_TABS.map((tab) => {
+              const active = filter === tab.id;
+              const shortLabel =
+                tab.id === 'all'
+                  ? 'Todos'
+                  : tab.id === 'action_cards'
+                    ? 'Ação/Cartas'
+                    : tab.label;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-hub-filter={tab.id}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setFilter(tab.id);
+                  }}
+                  className={`min-h-[40px] truncate rounded-2xl border px-1.5 py-1.5 text-center text-xs font-extrabold transition-all active:scale-95 ${
+                    active
+                      ? 'border-transparent bg-[#2C2420] text-white shadow-xs dark:bg-[#FFE600] dark:text-slate-950'
+                      : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                  }`}
+                >
+                  {shortLabel}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Grade 2 colunas inspirada na Foto 2, mantendo capas .webp originais */}
+          <main className="grid grid-cols-2 gap-2.5">
+            {visibleGames.map((game, index) => {
+              const gameProgress = progress[game.id];
+              const maxLevel = Math.max(
+                gameProgress.easy.level,
+                gameProgress.normal.level,
+                gameProgress.hard.level,
+                gameProgress.extraHard?.level ?? 1,
+              );
+              const gameStars =
+                gameProgress.easy.stars +
+                gameProgress.normal.stars +
+                gameProgress.hard.stars +
+                (gameProgress.extraHard?.stars ?? 0);
+              const hasSavedMatch = hasAnySessionForGame(game.id);
+
+              return (
+                <motion.button
+                  key={game.id}
+                  type="button"
+                  data-hub-game-card={game.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index, 6) * 0.035, duration: 0.2 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => {
+                    audioEngine.playTap();
+                    onSelectGame(game.id);
+                  }}
+                  className="arcade-card-shadow group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-3xl border-2 border-white/80 bg-slate-900 p-3 text-left dark:border-slate-700/80"
+                >
+                  {/* Capa WebP preservada */}
+                  <img
+                    src={game.coverUrl}
+                    alt={`Capa do jogo ${game.title}`}
+                    loading={index < 4 ? 'eager' : 'lazy'}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent" />
+
+                  {/* Topo: Selo de status + Estrelas */}
+                  <div className="relative z-10 flex items-start justify-between gap-1">
+                    {hasSavedMatch ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-sm">
+                        <Play className="h-3 w-3 fill-slate-950" />
+                        <span>Ativo</span>
+                      </span>
+                    ) : game.isNew ? (
+                      <span className="rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-xs font-black text-white shadow-sm">
+                        NOVO!
+                      </span>
+                    ) : game.isPopular ? (
+                      <span className="rounded-full bg-sky-500 px-2.5 py-0.5 text-xs font-black text-white shadow-sm">
+                        POPULAR
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-slate-950/70 px-2.5 py-0.5 text-xs font-bold text-white/95 backdrop-blur-xs">
+                        {game.subtitle.split(' ')[0]}
+                      </span>
+                    )}
+
+                    <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-0.5 text-xs font-black text-white backdrop-blur-xs">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <span>{gameStars}</span>
+                    </div>
+                  </div>
+
+                  {/* Base: Título legível, Nível e CTA */}
+                  <div className="relative z-10">
+                    <h2 className="text-base font-black leading-tight text-white uppercase drop-shadow-xs sm:text-lg">
+                      {game.title}
+                    </h2>
+                    <div className="mt-2 flex items-center justify-between gap-1">
+                      <span className="text-xs font-extrabold text-white/90">
+                        Nível {maxLevel}
+                      </span>
+                      <span
+                        className={`rounded-xl px-3 py-1 text-xs font-black shadow-sm ${
+                          hasSavedMatch
+                            ? 'bg-emerald-400 text-slate-950'
+                            : 'bg-white text-slate-900'
+                        }`}
+                      >
+                        {hasSavedMatch ? 'Continuar' : 'Jogar'}
+                      </span>
+                    </div>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </main>
+
+          {/* Rodapé institucional Milkfed */}
+          <footer className="milkfed-card mt-1 flex items-center justify-between rounded-2xl border px-3.5 py-2.5">
+            <div className="flex items-center gap-2">
               <img
-                src={game.coverUrl}
-                alt={`Capa do jogo ${game.title}`}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                src="/brand/logo.webp"
+                alt="Milkfed"
+                className="h-8 w-8 rounded-xl object-cover"
               />
-
-              {/* Gradiente superior discreto + gradiente inferior rico para legibilidade */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-950/55 via-slate-950/15 to-transparent" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent" />
-
-              {/* Topo: Subtítulo ou Status "Em andamento" + Estrelas em Glassmorphism */}
-              <div className="relative z-10 flex items-start justify-between gap-1.5">
-                {hasSavedMatch ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm backdrop-blur-xs">
-                    <Play className="h-2.5 w-2.5 fill-white" />
-                    <span>Em andamento</span>
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-slate-950/60 px-2.5 py-0.5 text-[11px] font-bold text-white/95 backdrop-blur-xs">
-                    {game.subtitle}
-                  </span>
-                )}
-
-                <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-950/65 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-xs">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  <span>{gameStars}</span>
-                </div>
+              <div>
+                <p className="text-xs font-black">Milkfed Devs</p>
+                <p className="font-mono text-xs font-semibold text-[#5F524C] dark:text-slate-400">
+                  v{APP_VERSION} • 100% Offline
+                </p>
               </div>
+            </div>
 
-              {/* Base: Título branco nítido, Nível e CTA */}
-              <div className="relative z-10">
-                <h2 className="text-base font-extrabold leading-tight text-white drop-shadow-xs sm:text-lg">
-                  {game.title}
-                </h2>
-                <div className="mt-1.5 flex items-center justify-between gap-1">
-                  <span className="text-xs font-bold text-white/90">
-                    Nível {maxLevel}
-                  </span>
-                  <span
-                    className={`rounded-full px-3 py-1 text-[11px] font-extrabold shadow-xs ${
-                      hasSavedMatch
-                        ? 'bg-emerald-400 text-slate-950'
-                        : 'bg-white/95 text-slate-900'
-                    }`}
-                  >
-                    {hasSavedMatch ? 'Continuar →' : 'Jogar →'}
-                  </span>
-                </div>
-              </div>
-            </motion.button>
-          );
-        })}
-      </main>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                data-hub-dev-btn="true"
+                aria-label="Dados do desenvolvedor"
+                onClick={() => {
+                  audioEngine.playTap();
+                  onOpenDeveloper();
+                }}
+                className="milkfed-elevated flex h-10 w-10 items-center justify-center rounded-xl border text-indigo-600 active:scale-95 dark:text-indigo-400"
+              >
+                <Code2 className="h-4.5 w-4.5" />
+              </button>
+              <button
+                type="button"
+                data-hub-terms-btn="true"
+                aria-label="Termos de uso"
+                onClick={() => {
+                  audioEngine.playTap();
+                  onOpenTerms();
+                }}
+                className="milkfed-elevated flex h-10 w-10 items-center justify-center rounded-xl border text-[#C2410C] active:scale-95 dark:text-amber-400"
+              >
+                <FileText className="h-4.5 w-4.5" />
+              </button>
+            </div>
+          </footer>
+        </div>
+      </div>
     </div>
   );
 }

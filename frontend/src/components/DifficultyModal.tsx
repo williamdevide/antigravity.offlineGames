@@ -1,12 +1,12 @@
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Flame,
+  Bot,
+  ChevronLeft,
+  HelpCircle,
   Maximize2,
   Play,
-  Shield,
-  Skull,
   Smartphone,
-  Sparkles,
   Star,
   Users,
   X,
@@ -14,6 +14,7 @@ import {
 import {
   GAMES_CATALOG,
   getDifficultyLabelForGame,
+  type CheckersVariant,
   type Difficulty,
   type GameId,
 } from '../types/game';
@@ -26,67 +27,211 @@ import { getBattleshipGridDimensions } from '../games/battleship/engine';
 interface DifficultyModalProps {
   gameId: GameId | null;
   onClose: () => void;
-  onStart: (gameId: GameId, difficulty: Difficulty, mode?: '1p' | '2p') => void;
+  onStart: (
+    gameId: GameId,
+    difficulty: Difficulty,
+    mode?: '1p' | '2p',
+    ludoPlayers?: 2 | 3 | 4,
+  ) => void;
 }
 
-const DIFF_META: Record<
+const DIFF_ORDER: Difficulty[] = ['easy', 'normal', 'hard', 'extraHard'];
+
+const DIFF_VISUAL: Record<
   Difficulty,
-  { subtitle: string; icon: React.ReactNode; ring: string; badge: string }
+  { colorHex: string; titleClass: string; badgeBg: string; trackFill: string }
 > = {
   easy: {
-    subtitle: 'Ritmo leve para aquecer',
-    icon: <Sparkles className="h-5 w-5 text-emerald-500" />,
-    ring: 'hover:border-emerald-400 dark:hover:border-emerald-500',
-    badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
+    colorHex: '#10B981',
+    titleClass: 'text-emerald-700 dark:text-emerald-400',
+    badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200',
+    trackFill: '#10B981',
   },
   normal: {
-    subtitle: 'Desafio equilibrado',
-    icon: <Shield className="h-5 w-5 text-sky-500" />,
-    ring: 'hover:border-sky-400 dark:hover:border-sky-500',
-    badge: 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
+    colorHex: '#0EA5E9',
+    titleClass: 'text-sky-700 dark:text-sky-400',
+    badgeBg: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-200',
+    trackFill: '#0EA5E9',
   },
   hard: {
-    subtitle: 'Estratégia máxima e alta precisão',
-    icon: <Flame className="h-5 w-5 text-rose-500" />,
-    ring: 'hover:border-rose-400 dark:hover:border-rose-500',
-    badge: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
+    colorHex: '#EF4444',
+    titleClass: 'text-rose-600 dark:text-rose-400',
+    badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200',
+    trackFill: '#EF4444',
   },
   extraHard: {
-    subtitle: 'Mestre absoluto • Grade gigante',
-    icon: <Skull className="h-5 w-5 text-purple-600 dark:text-purple-400" />,
-    ring: 'hover:border-purple-500 dark:hover:border-purple-400',
-    badge: 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300',
+    colorHex: '#8B5CF6',
+    titleClass: 'text-violet-700 dark:text-violet-400',
+    badgeBg: 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-200',
+    trackFill: '#8B5CF6',
   },
 };
 
-const ARROWS_HINT_TEXT: Record<Difficulty, string> = {
-  easy: 'Mais caminhos livres',
-  normal: 'Bloqueios intermediários',
-  hard: 'Poucas saídas livres',
-  extraHard: 'Funil extremo',
-};
+function DifficultyMascot({ difficulty }: { difficulty: Difficulty }) {
+  const color = DIFF_VISUAL[difficulty].colorHex;
+  return (
+    <svg
+      viewBox="0 0 88 88"
+      className="h-20 w-20 drop-shadow-md"
+      aria-hidden="true"
+    >
+      <circle cx="44" cy="46" r="34" fill="#FFFFFF" stroke={color} strokeWidth="5" />
+      <circle cx="44" cy="46" r="28" fill={color} />
+      {difficulty === 'easy' && (
+        <>
+          <circle cx="34" cy="42" r="4" fill="#0F172A" />
+          <circle cx="54" cy="42" r="4" fill="#0F172A" />
+          <path d="M 33 53 Q 44 63 55 53" fill="none" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+        </>
+      )}
+      {difficulty === 'normal' && (
+        <>
+          <circle cx="34" cy="43" r="4" fill="#0F172A" />
+          <circle cx="54" cy="43" r="4" fill="#0F172A" />
+          <line x1="35" y1="56" x2="53" y2="56" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+        </>
+      )}
+      {difficulty === 'hard' && (
+        <>
+          <path d="M 22 25 Q 26 14 34 22" fill="none" stroke="#0F172A" strokeWidth="5" strokeLinecap="round" />
+          <path d="M 66 25 Q 62 14 54 22" fill="none" stroke="#0F172A" strokeWidth="5" strokeLinecap="round" />
+          <line x1="28" y1="36" x2="39" y2="41" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="60" y1="36" x2="49" y2="41" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="34" cy="44" r="3.6" fill="#0F172A" />
+          <circle cx="54" cy="44" r="3.6" fill="#0F172A" />
+          <path d="M 34 57 Q 46 53 55 58" fill="none" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+        </>
+      )}
+      {difficulty === 'extraHard' && (
+        <>
+          <polygon points="28,22 36,12 44,20 52,12 60,22" fill="#FACC15" stroke="#0F172A" strokeWidth="2.5" strokeLinejoin="round" />
+          <line x1="27" y1="35" x2="39" y2="41" stroke="#0F172A" strokeWidth="4" strokeLinecap="round" />
+          <line x1="61" y1="35" x2="49" y2="41" stroke="#0F172A" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="34" cy="44" r="3.8" fill="#FEF08A" />
+          <circle cx="54" cy="44" r="3.8" fill="#FEF08A" />
+          <path d="M 32 58 Q 44 51 56 58" fill="none" stroke="#0F172A" strokeWidth="3.8" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
 
-const BATTLESHIP_HINT_TEXT: Record<Difficulty, string> = {
-  easy: '7 navios • IA Recruta',
-  normal: '10 navios • IA Caçadora',
-  hard: '13 navios • IA Mapa de Calor',
-  extraHard: '16 navios • IA Almirante',
-};
+function FlagMini({ variant }: { variant: CheckersVariant }) {
+  if (variant === 'br') {
+    return (
+      <svg viewBox="0 0 28 20" className="h-5 w-7 shrink-0 rounded-sm shadow-2xs" aria-hidden="true">
+        <rect width="28" height="20" rx="3" fill="#009C3B" />
+        <polygon points="14,2 25,10 14,18 3,10" fill="#FFDF00" />
+        <circle cx="14" cy="10" r="4" fill="#002776" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 28 20" className="h-5 w-7 shrink-0 rounded-sm shadow-2xs" aria-hidden="true">
+      <rect width="28" height="20" rx="3" fill="#FFFFFF" />
+      <rect y="0" width="28" height="3" fill="#B22234" />
+      <rect y="6" width="28" height="3" fill="#B22234" />
+      <rect y="12" width="28" height="3" fill="#B22234" />
+      <rect y="17" width="28" height="3" fill="#B22234" />
+      <rect width="12" height="11" rx="1" fill="#3C3B6E" />
+    </svg>
+  );
+}
 
-const SPIDER_DIFF_SUBTITLES: Record<Difficulty, string> = {
-  easy: '8 montes na mesa • 1 naipe (♠)',
-  normal: '7 montes na mesa • 2 naipes (♠ ♥)',
-  hard: '6 montes na mesa • 3 naipes (♠ ♥ ♣)',
-  extraHard: '5 montes na mesa • 4 naipes (♠ ♥ ♣ ♦)',
-};
+function getDiffSubtitle(
+  gameId: GameId,
+  diff: Difficulty,
+  gridFormatMode: 'portrait' | 'square',
+): string {
+  if (gameId === 'arrows') {
+    const d = getGridDimensionsForDifficulty(diff, gridFormatMode);
+    const desc: Record<Difficulty, string> = {
+      easy: 'Mais caminhos livres',
+      normal: 'Bloqueios intermediários',
+      hard: 'Poucas saídas livres',
+      extraHard: 'Funil extremo',
+    };
+    return `Grade ${d.cols}×${d.rows} • ${desc[diff]}`;
+  }
+  if (gameId === 'battleship') {
+    const d = getBattleshipGridDimensions(diff, gridFormatMode);
+    const desc: Record<Difficulty, string> = {
+      easy: '7 navios • IA Recruta',
+      normal: '10 navios • IA Caçadora',
+      hard: '13 navios • IA Mapa de Calor',
+      extraHard: '16 navios • IA Almirante',
+    };
+    return `Grade ${d.cols}×${d.rows} • ${desc[diff]}`;
+  }
+  if (gameId === 'spider') {
+    return {
+      easy: '8 montes na mesa • 1 naipe (♠)',
+      normal: '7 montes na mesa • 2 naipes (♠ ♥)',
+      hard: '6 montes na mesa • 3 naipes (♠ ♥ ♣)',
+      extraHard: '5 montes na mesa • 4 naipes (♠ ♥ ♣ ♦)',
+    }[diff];
+  }
+  if (gameId === 'soccer') {
+    return {
+      easy: '3×3 em campo • IA Recruta',
+      normal: '3×3 em campo • IA Tática',
+      hard: '4×4 em campo • IA Avançada',
+      extraHard: '5×5 em campo • IA Campeã Mundial',
+    }[diff];
+  }
+  if (gameId === 'chess') {
+    return {
+      easy: 'IA Iniciante • ideal para treinar',
+      normal: 'IA Tática • calcula respostas',
+      hard: 'IA Mestre • busca profunda Alpha-Beta',
+      extraHard: 'IA Grande Mestre • desafio máximo',
+    }[diff];
+  }
+  if (gameId === 'checkers') {
+    return {
+      easy: 'IA Recruta • ritmo tranquilo',
+      normal: 'IA Estratégica • protege damas',
+      hard: 'IA Competitiva • calcula cadeias',
+      extraHard: 'IA Campeã • leitura profunda',
+    }[diff];
+  }
+  if (gameId === 'sudoku') {
+    return {
+      easy: '~42 pistas • solução única',
+      normal: '~34 pistas • dedução moderada',
+      hard: '~28 pistas • alta dedução',
+      extraHard: '~23 pistas • nível mestre',
+    }[diff];
+  }
+  if (gameId === 'colorsort') {
+    return {
+      easy: '4 cores + 2 tubos vazios',
+      normal: '6 cores + 2 tubos vazios',
+      hard: '8 cores + 2 tubos vazios',
+      extraHard: '10 cores + 2 tubos vazios',
+    }[diff];
+  }
+  if (gameId === 'ludo') {
+    return {
+      easy: 'Bots casuais na pista',
+      normal: 'Bots equilibrados • capturam alvos',
+      hard: 'Bots agressivos • protegem estrelas',
+      extraHard: 'Bots mestres • tática implacável',
+    }[diff];
+  }
+  return {
+    easy: 'IA calma • foco em avançar',
+    normal: 'IA equilibrada • fecha pontos',
+    hard: 'IA tática • caça pedras isoladas',
+    extraHard: 'IA especialista • leitura de pip-count',
+  }[diff];
+}
 
-const SOCCER_DIFF_SUBTITLES: Record<Difficulty, string> = {
-  easy: '3×3 em campo • IA Recruta',
-  normal: '3×3 em campo • IA Tática',
-  hard: '4×4 em campo • IA Avançada (Tabelas)',
-  extraHard: '5×5 em campo • IA Campeã Mundial',
-};
-
+/**
+ * Tela cheia de Seleção de Dificuldade e Modo inspirada na Foto 3:
+ * Hero com capa e resumo + botão (?) de regras, card central com Mascote reativo,
+ * slider tátil de 4 níveis, controles contextuais e botões grandes de ação.
+ */
 export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalProps) {
   const {
     progress,
@@ -94,212 +239,383 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     setGridFormatMode,
     soccerExtraTurnOnHit,
     toggleSoccerExtraTurn,
+    checkersVariant,
+    setCheckersVariant,
   } = useGameStore();
+
+  const [selectedDiff, setSelectedDiff] = useState<Difficulty>('normal');
+  const [showRules, setShowRules] = useState(false);
+  const [ludoLocalPlayers, setLudoLocalPlayers] = useState<2 | 3 | 4>(2);
+
   const game = GAMES_CATALOG.find((g) => g.id === gameId);
-  const hasSoccer2pSession = gameId === 'soccer' && hasGameSession(buildSessionKey('soccer', '2p'));
+
+  useEffect(() => {
+    setShowRules(false);
+    setSelectedDiff('normal');
+  }, [gameId]);
+
+  if (!game || !gameId) return null;
+
+  const diffIndex = DIFF_ORDER.indexOf(selectedDiff);
+  const visual = DIFF_VISUAL[selectedDiff];
+  const record = progress[gameId][selectedDiff];
   const supportsGridFormat = gameId === 'arrows' || gameId === 'battleship';
+  const sessionVariant = supportsGridFormat ? `${selectedDiff}-${gridFormatMode}` : selectedDiff;
+  const inProgress1P = hasGameSession(buildSessionKey(gameId, sessionVariant));
+  const inProgress2P = game.supportsLocal2P
+    ? hasGameSession(buildSessionKey(gameId, '2p'))
+    : false;
+  const totalGameStars =
+    progress[gameId].easy.stars +
+    progress[gameId].normal.stars +
+    progress[gameId].hard.stars +
+    progress[gameId].extraHard.stars;
 
   return (
     <AnimatePresence>
-      {game && gameId && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-2.5 backdrop-blur-xs sm:items-center sm:p-4"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ y: 40, opacity: 0, scale: 0.96 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 30, opacity: 0, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            onClick={(e) => e.stopPropagation()}
-            className="pb-safe max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
-          >
-            {/* Banner de Capa */}
-            <div className="relative h-28 w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
-              <img
-                src={game.coverUrl}
-                alt={`Capa ${game.title}`}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
+      <motion.div
+        data-difficulty-screen="true"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 18 }}
+        transition={{ duration: 0.2 }}
+        className="milkfed-bg pb-safe fixed inset-0 z-50 flex flex-col overflow-hidden"
+      >
+        {/* Hero superior com capa do jogo e botão ? */}
+        <div className="relative shrink-0 overflow-hidden bg-slate-900 px-4 pt-3 pb-5 text-white">
+          <img
+            src={game.coverUrl}
+            alt={`Capa ${game.title}`}
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/65 to-slate-950/90" />
+
+          <div className="relative z-10 mx-auto max-w-md">
+            <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                aria-label="Fechar seletor"
-                onClick={onClose}
-                className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950/65 text-white backdrop-blur-xs active:scale-95"
+                aria-label="Voltar ao hub"
+                onClick={() => {
+                  audioEngine.playTap();
+                  onClose();
+                }}
+                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur-xs active:scale-95"
               >
-                <X className="h-4.5 w-4.5" />
+                <ChevronLeft className="h-6 w-6" />
               </button>
-              <div className="absolute bottom-2.5 left-4 right-4">
-                <span className={`inline-block rounded-lg px-2 py-0.5 text-[11px] font-bold ${game.badgeColor}`}>
-                  {game.subtitle}
-                </span>
-                <h2 className="mt-0.5 text-xl font-extrabold text-white">
-                  {game.title}
-                </h2>
+
+              <h2 className="truncate text-xl font-black tracking-tight uppercase">
+                {game.title}
+              </h2>
+
+              <div className="flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-sm font-black">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                <span>{totalGameStars}</span>
               </div>
             </div>
 
-            <div className="p-4">
-              {/* Seletor de formato Retrato Mobile vs Quadrada Clássica */}
-              {supportsGridFormat && (
-                <div className="mb-3 rounded-2xl border border-slate-200 bg-slate-50/90 p-2 dark:border-slate-800 dark:bg-slate-950/60">
-                  <p className="mb-1.5 text-xs font-extrabold text-slate-700 dark:text-slate-200">
-                    Formato da Grade
-                  </p>
-                  <div data-grid-format-picker="true" className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      data-grid-format="portrait"
-                      onClick={() => {
-                        audioEngine.playTap();
-                        setGridFormatMode('portrait');
-                      }}
-                      className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-extrabold transition-all active:scale-95 ${
-                        gridFormatMode === 'portrait'
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs dark:border-indigo-400 dark:bg-indigo-950/70 dark:text-indigo-200'
-                          : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-                      }`}
-                    >
-                      <Smartphone className="h-4 w-4 shrink-0" />
-                      <span>Retrato (10×15+)</span>
-                    </button>
+            <p className="mt-2.5 text-center text-sm font-semibold leading-snug text-slate-100">
+              {game.description}
+            </p>
+          </div>
+        </div>
 
-                    <button
-                      type="button"
-                      data-grid-format="square"
-                      onClick={() => {
-                        audioEngine.playTap();
-                        setGridFormatMode('square');
-                      }}
-                      className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-extrabold transition-all active:scale-95 ${
-                        gridFormatMode === 'square'
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-xs dark:border-indigo-400 dark:bg-indigo-950/70 dark:text-indigo-200'
-                          : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-                      }`}
-                    >
-                      <Maximize2 className="h-4 w-4 shrink-0" />
-                      <span>Quadrada (10×10+)</span>
-                    </button>
+        {/* Corpo principal rolável */}
+        <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+          {/* Card Mascote + Slider de Dificuldade */}
+          <div className="milkfed-card relative flex flex-col items-center rounded-3xl border px-4 pt-5 pb-4 shadow-sm">
+            <button
+              type="button"
+              data-difficulty-rules-btn="true"
+              aria-label="Ver regras rápidas"
+              onClick={() => {
+                audioEngine.playTap();
+                setShowRules((r) => !r);
+              }}
+              className="absolute top-3.5 right-3.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-sm active:scale-95 dark:bg-[#FF6B00] dark:text-slate-950"
+            >
+              {showRules ? <X className="h-5 w-5" /> : <HelpCircle className="h-5 w-5" />}
+            </button>
+
+            {showRules ? (
+              <div
+                data-difficulty-rules-panel="true"
+                className="w-full py-1 text-left"
+              >
+                <p className="text-sm font-black uppercase text-violet-700 dark:text-[#FFE600]">
+                  Regras Rápidas
+                </p>
+                <ul className="mt-2.5 space-y-2 text-sm font-semibold leading-snug">
+                  {game.rulesBullets.map((rule, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#FF6B00]" />
+                      <span>{rule}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <>
+                <motion.div
+                  key={selectedDiff}
+                  initial={{ scale: 0.88, opacity: 0.7 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+                >
+                  <DifficultyMascot difficulty={selectedDiff} />
+                </motion.div>
+
+                <h3 className={`mt-2 text-2xl font-black tracking-tight uppercase ${visual.titleClass}`}>
+                  {getDifficultyLabelForGame(gameId, selectedDiff)}
+                </h3>
+
+                <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                  <span className={`rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.badgeBg}`}>
+                    Nível {record.level}
+                  </span>
+                  <span className="text-xs font-bold text-[#5F524C] dark:text-slate-300">
+                    {getDiffSubtitle(gameId, selectedDiff, gridFormatMode)}
+                  </span>
+                </div>
+
+                {inProgress1P && (
+                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">
+                    <Play className="h-3 w-3 fill-current" />
+                    Partida salva em andamento
+                  </span>
+                )}
+
+                {/* Slider Tátil de 4 posições */}
+                <div className="mt-4 w-full px-1">
+                  <input
+                    type="range"
+                    data-difficulty-slider="true"
+                    aria-label="Selecionar nível de dificuldade"
+                    min={0}
+                    max={3}
+                    step={1}
+                    value={diffIndex}
+                    onChange={(e) => {
+                      const next = DIFF_ORDER[Number(e.target.value)] ?? 'normal';
+                      audioEngine.playTap();
+                      setSelectedDiff(next);
+                    }}
+                    style={{
+                      background: `linear-gradient(90deg, ${visual.trackFill} ${(diffIndex / 3) * 100}%, #D4C5B6 ${(diffIndex / 3) * 100}%)`,
+                    }}
+                    className="arcade-slider w-full cursor-pointer"
+                  />
+
+                  <div className="mt-2.5 grid grid-cols-4 gap-1">
+                    {DIFF_ORDER.map((d) => {
+                      const active = d === selectedDiff;
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          data-diff-btn={d}
+                          onClick={() => {
+                            audioEngine.playTap();
+                            setSelectedDiff(d);
+                          }}
+                          className={`min-h-[38px] rounded-xl px-1 py-1 text-xs font-extrabold transition-all active:scale-95 ${
+                            active
+                              ? 'bg-[#2C2420] text-white shadow-xs dark:bg-[#FFE600] dark:text-slate-950'
+                              : 'text-[#5F524C] hover:bg-black/5 dark:text-slate-400'
+                          }`}
+                        >
+                          {getDifficultyLabelForGame(gameId, d)}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-              )}
+              </>
+            )}
+          </div>
 
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Escolha a dificuldade para iniciar ou continuar.
+          {/* Controles contextuais */}
+          {supportsGridFormat && (
+            <div className="milkfed-card rounded-3xl border p-3.5">
+              <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                Formato da Grade
               </p>
-
-              <div className="mt-2.5 flex flex-col gap-2">
-                {game.availableDifficulties.map((diff) => {
-                  const record = progress[gameId][diff];
-                  const meta = DIFF_META[diff];
-                  let subtitle = meta.subtitle;
-                  if (gameId === 'arrows') {
-                    const d = getGridDimensionsForDifficulty(diff, gridFormatMode);
-                    subtitle = `Grade ${d.cols}×${d.rows} • ${ARROWS_HINT_TEXT[diff]}`;
-                  } else if (gameId === 'battleship') {
-                    const d = getBattleshipGridDimensions(diff, gridFormatMode);
-                    subtitle = `Grade ${d.cols}×${d.rows} • ${BATTLESHIP_HINT_TEXT[diff]}`;
-                  } else if (gameId === 'spider') {
-                    subtitle = SPIDER_DIFF_SUBTITLES[diff];
-                  } else if (gameId === 'soccer') {
-                    subtitle = SOCCER_DIFF_SUBTITLES[diff];
-                  }
-
-                  const sessionVariant = supportsGridFormat ? `${diff}-${gridFormatMode}` : diff;
-                  const inProgress = hasGameSession(buildSessionKey(gameId, sessionVariant));
-
-                  return (
-                    <button
-                      key={diff}
-                      type="button"
-                      onClick={() => {
-                        audioEngine.playTap();
-                        onStart(gameId, diff, '1p');
-                      }}
-                      className={`flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/85 px-3.5 py-3 text-left transition-all active:scale-[0.98] dark:border-slate-800 dark:bg-slate-950/60 ${meta.ring}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs dark:bg-slate-900">
-                          {meta.icon}
-                        </div>
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm font-extrabold text-slate-900 dark:text-white sm:text-base">
-                              {getDifficultyLabelForGame(gameId, diff)}
-                            </span>
-                            <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${meta.badge}`}>
-                              Nível {record.level}
-                            </span>
-                            {inProgress && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                <Play className="h-2.5 w-2.5 fill-current" />
-                                Em andamento
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                            {subtitle}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1 text-xs font-extrabold text-slate-700 dark:text-slate-200 sm:text-sm">
-                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                        <span>{record.stars}</span>
-                      </div>
-                    </button>
-                  );
-                })}
+              <div data-grid-format-picker="true" className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  data-grid-format="portrait"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setGridFormatMode('portrait');
+                  }}
+                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                    gridFormatMode === 'portrait'
+                      ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                      : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                  }`}
+                >
+                  <Smartphone className="h-4 w-4 shrink-0" />
+                  <span>Retrato</span>
+                </button>
+                <button
+                  type="button"
+                  data-grid-format="square"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setGridFormatMode('square');
+                  }}
+                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                    gridFormatMode === 'square'
+                      ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                      : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                  }`}
+                >
+                  <Maximize2 className="h-4 w-4 shrink-0" />
+                  <span>Quadrada</span>
+                </button>
               </div>
+            </div>
+          )}
 
-              {/* Opções extras exclusivas do Futebol de Botão */}
-              {gameId === 'soccer' && (
-                <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          {gameId === 'checkers' && (
+            <div className="milkfed-card rounded-3xl border p-3.5">
+              <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                Regra das Damas (salva automaticamente)
+              </p>
+              <div data-checkers-variant-picker="true" className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  data-checkers-variant="br"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setCheckersVariant('br');
+                  }}
+                  className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                    checkersVariant === 'br'
+                      ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/40 dark:border-emerald-400 dark:bg-emerald-950/70 dark:text-emerald-200'
+                      : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                  }`}
+                >
+                  <FlagMini variant="br" />
+                  <span>Brasileiras</span>
+                </button>
+                <button
+                  type="button"
+                  data-checkers-variant="us"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setCheckersVariant('us');
+                  }}
+                  className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                    checkersVariant === 'us'
+                      ? 'border-sky-600 bg-sky-50 text-sky-900 ring-2 ring-sky-400/40 dark:border-sky-400 dark:bg-sky-950/70 dark:text-sky-200'
+                      : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                  }`}
+                >
+                  <FlagMini variant="us" />
+                  <span>Americanas</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {gameId === 'ludo' && (
+            <div className="milkfed-card rounded-3xl border p-3.5">
+              <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                Jogadores no Modo Local (vs. Amigo)
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {([2, 3, 4] as const).map((count) => (
                   <button
+                    key={count}
                     type="button"
+                    data-ludo-players-btn={count}
                     onClick={() => {
                       audioEngine.playTap();
-                      onStart('soccer', 'normal', '2p');
+                      setLudoLocalPlayers(count);
                     }}
-                    className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3 text-white shadow-md active:scale-[0.98]"
+                    className={`min-h-[44px] rounded-2xl border px-2 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                      ludoLocalPlayers === count
+                        ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                        : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                    }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Users className="h-5 w-5" />
-                      <div className="text-left">
-                        <div className="flex items-center gap-1.5 text-sm font-extrabold">
-                          <span>Modo 2P Local (Pass-and-Play)</span>
-                          {hasSoccer2pSession && (
-                            <span className="rounded-md bg-white/25 px-1.5 py-0.5 text-[11px] font-bold">
-                              Em andamento
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-emerald-100">
-                          Escolha as duas seleções e enfrente um amigo
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-xs font-extrabold">{hasSoccer2pSession ? 'Continuar →' : 'Jogar →'}</span>
+                    {count} Amigos
                   </button>
-
-                  <label className="flex cursor-pointer items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
-                    <span>Tacada extra ao acertar a bola sem falta</span>
-                    <input
-                      type="checkbox"
-                      checked={soccerExtraTurnOnHit}
-                      onChange={toggleSoccerExtraTurn}
-                      className="h-4 w-4 accent-emerald-500"
-                    />
-                  </label>
-                </div>
-              )}
+                ))}
+              </div>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
+          )}
+
+          {gameId === 'soccer' && (
+            <label className="milkfed-card flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border px-4 py-2.5 text-sm font-bold">
+              <span>Tacada extra ao acertar a bola</span>
+              <input
+                type="checkbox"
+                checked={soccerExtraTurnOnHit}
+                onChange={toggleSoccerExtraTurn}
+                className="h-5 w-5 accent-emerald-600"
+              />
+            </label>
+          )}
+
+          {/* Botões principais na base inspirados na Foto 3 */}
+          <div className="mt-auto flex flex-col gap-2.5 pt-1">
+            <button
+              type="button"
+              data-start-1p-btn="true"
+              onClick={() => {
+                audioEngine.playTap();
+                onStart(gameId, selectedDiff, '1p');
+              }}
+              className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-[#FF6B00] px-5 py-3 text-base font-black text-white uppercase shadow-lg active:scale-[0.98]"
+            >
+              {game.supportsLocal2P ? <Bot className="h-6 w-6" /> : <Play className="h-5 w-5 fill-white" />}
+              <span>
+                {game.supportsLocal2P
+                  ? gameId === 'ludo'
+                    ? inProgress1P
+                      ? 'Continuar vs. 3 Bots'
+                      : 'Jogue vs. 3 Robôs'
+                    : inProgress1P
+                      ? 'Continuar vs. Robô'
+                      : 'Jogue vs. Robô'
+                  : inProgress1P
+                    ? 'Continuar Partida'
+                    : 'Jogar Agora'}
+              </span>
+            </button>
+
+            {game.supportsLocal2P && (
+              <button
+                type="button"
+                data-start-2p-btn="true"
+                onClick={() => {
+                  audioEngine.playTap();
+                  onStart(
+                    gameId,
+                    selectedDiff,
+                    '2p',
+                    gameId === 'ludo' ? ludoLocalPlayers : undefined,
+                  );
+                }}
+                className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-violet-600 px-5 py-3 text-base font-black text-white uppercase shadow-lg active:scale-[0.98]"
+              >
+                <Users className="h-6 w-6" />
+                <span>
+                  {gameId === 'ludo'
+                    ? inProgress2P
+                      ? 'Continuar vs. Amigos'
+                      : `Jogue com ${ludoLocalPlayers} Amigos`
+                    : inProgress2P
+                      ? 'Continuar vs. Amigo'
+                      : 'Jogue vs. Amigo'}
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      </motion.div>
     </AnimatePresence>
   );
 }

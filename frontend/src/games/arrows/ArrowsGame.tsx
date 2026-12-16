@@ -288,6 +288,15 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [touchIndicator, setTouchIndicator] = useState<{
+    active: boolean;
+    releasing: boolean;
+    x: number;
+    y: number;
+    pressure: number;
+    burstKey: number;
+  }>({ active: false, releasing: false, x: 0, y: 0, pressure: 0.45, burstKey: 0 });
+  const touchReleaseTimerRef = useRef<number | null>(null);
   const [boardCssSize, setBoardCssSize] = useState<{ width: number; height: number }>({
     width: 340,
     height: Math.round((340 * expectedDims.rows) / expectedDims.cols),
@@ -618,8 +627,35 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
     setRayGridSecondsLeft(RAY_GRID_DURATION_SEC);
   };
 
+  const updateTouchIndicatorFromEvent = (e: React.PointerEvent<HTMLDivElement>, active: boolean) => {
+    const rect = viewportRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const rawPressure = e.pressure > 0 ? e.pressure : 0.45;
+    const normalizedPressure = Math.max(0.2, Math.min(1, rawPressure));
+    if (touchReleaseTimerRef.current !== null) {
+      window.clearTimeout(touchReleaseTimerRef.current);
+      touchReleaseTimerRef.current = null;
+    }
+    setTouchIndicator((prev) => ({
+      active,
+      releasing: !active,
+      x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)),
+      y: Math.max(0, Math.min(rect.height, e.clientY - rect.top)),
+      pressure: normalizedPressure,
+      burstKey: active ? prev.burstKey : prev.burstKey + 1,
+    }));
+    if (!active) {
+      touchReleaseTimerRef.current = window.setTimeout(() => {
+        setTouchIndicator((prev) => ({ ...prev, releasing: false }));
+      }, 260);
+    }
+  };
+
   const handleViewportPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointersRef.current.size === 1) {
+      updateTouchIndicatorFromEvent(e, true);
+    }
 
     if (activePointersRef.current.size === 2) {
       const pts = Array.from(activePointersRef.current.values());
@@ -649,6 +685,9 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
   const handleViewportPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!activePointersRef.current.has(e.pointerId)) return;
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointersRef.current.size === 1) {
+      updateTouchIndicatorFromEvent(e, true);
+    }
 
     const start = gestureStartRef.current;
     if (!start) return;
@@ -677,6 +716,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
     activePointersRef.current.delete(e.pointerId);
     if (activePointersRef.current.size === 0) {
       gestureStartRef.current = null;
+      updateTouchIndicatorFromEvent(e, false);
     }
   };
 
@@ -881,6 +921,30 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
               })}
             </svg>
           </div>
+
+          {(touchIndicator.active || touchIndicator.releasing) && (
+            <div
+              data-arrows-touch-indicator="true"
+              style={{
+                left: `${touchIndicator.x}px`,
+                top: `${touchIndicator.y}px`,
+                transform: `translate(-50%, -50%) scale(${
+                  touchIndicator.releasing
+                    ? 1.25 + touchIndicator.pressure * 0.65
+                    : 0.85 + touchIndicator.pressure * 0.75
+                })`,
+                opacity: touchIndicator.releasing ? 0.25 : 0.45 + touchIndicator.pressure * 0.5,
+              }}
+              className="pointer-events-none absolute z-20 flex h-12 w-12 items-center justify-center rounded-full border-2 border-sky-400 bg-blue-500/25 shadow-[0_0_22px_rgba(37,99,235,0.65)] transition-all duration-150"
+            >
+              <span
+                style={{
+                  transform: `scale(${0.8 + touchIndicator.pressure * 0.45})`,
+                }}
+                className="h-5 w-5 rounded-full bg-blue-600 ring-2 ring-white/85"
+              />
+            </div>
+          )}
 
           {zoom > 1.05 && (
             <button

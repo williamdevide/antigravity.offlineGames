@@ -1,6 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Difficulty, DifficultyProgress, GameId, ThemeMode } from '../types/game';
+import {
+  ALL_GAME_IDS,
+  type CheckersVariant,
+  type Difficulty,
+  type DifficultyProgress,
+  type GameId,
+  type ThemeMode,
+} from '../types/game';
 import { audioEngine } from '../utils/audio';
 import { setHapticsEnabled } from '../utils/haptics';
 import {
@@ -8,6 +15,7 @@ import {
   getCosmeticById,
   type CosmeticCategory,
 } from '../data/cosmetics';
+import { NATIONAL_TEAMS } from '../games/soccer/teams';
 
 export type ProgressMap = Record<GameId, Record<Difficulty, DifficultyProgress>>;
 
@@ -19,6 +27,27 @@ export interface RoomPlacement {
   y: number;
   flipX: boolean;
 }
+
+export interface SoccerChampionshipEntry {
+  season: number;
+  defeatedTeamIds: string[];
+  titlesWon: number;
+}
+
+export interface ChampionshipWinResult {
+  completedSeason: boolean;
+  bonusStars: number;
+  newSeason: number;
+  defeatedCount: number;
+  titlesWon: number;
+}
+
+export const SOCCER_CHAMPIONSHIP_BONUS: Record<Difficulty, number> = {
+  easy: 6,
+  normal: 8,
+  hard: 10,
+  extraHard: 15,
+};
 
 export const DEFAULT_AVATAR_POS: RoomPlacement = { x: 36, y: 82, flipX: false };
 export const DEFAULT_PET_POS: RoomPlacement = { x: 63, y: 85, flipX: false };
@@ -50,13 +79,16 @@ interface GameStoreState {
   soccerExtraTurnOnHit: boolean;
   soccerMatchFormat: SoccerMatchFormat;
   soccerAssistantMode: boolean;
+  soccerCurveEnabled: boolean;
   soccerPlayerTeamId: string;
+  soccerChampionship: Record<string, SoccerChampionshipEntry>;
+  checkersVariant: CheckersVariant;
   battleshipAiTurnSeconds: number;
   gridFormatMode: GridFormatMode;
   progress: ProgressMap;
+  bonusStars: number;
   spentStars: number;
   lostStars: number;
-  soccerCurveEnabled: boolean;
   unlockedItems: string[];
   equippedAvatarId: string;
   equippedOutfitId: string;
@@ -75,9 +107,16 @@ interface GameStoreState {
   setSoccerAssistantMode: (enabled: boolean) => void;
   setSoccerCurveEnabled: (enabled: boolean) => void;
   setSoccerPlayerTeamId: (teamId: string) => void;
+  setCheckersVariant: (variant: CheckersVariant) => void;
   setBattleshipAiTurnSeconds: (seconds: number) => void;
   setGridFormatMode: (mode: GridFormatMode) => void;
   completeLevel: (gameId: GameId, difficulty: Difficulty, earnedStars: number, score?: number) => number;
+  awardBonusStars: (amount: number) => number;
+  recordSoccerChampionshipWin: (
+    teamId: string,
+    difficulty: Difficulty,
+    opponentTeamId: string,
+  ) => ChampionshipWinResult;
   recordDefeat: (penalty?: number) => number;
   buyCosmetic: (itemId: string) => BuyCosmeticResult;
   equipCosmetic: (category: CosmeticCategory, itemId: string | null) => void;
@@ -101,15 +140,20 @@ const createGameProgressRecord = (): Record<Difficulty, DifficultyProgress> => (
   extraHard: createEmptyProgress(),
 });
 
-const createInitialProgressMap = (): ProgressMap => ({
-  arrows: createGameProgressRecord(),
-  battleship: createGameProgressRecord(),
-  spider: createGameProgressRecord(),
-  soccer: createGameProgressRecord(),
-});
+const createInitialProgressMap = (): ProgressMap => {
+  const map = {} as ProgressMap;
+  for (const id of ALL_GAME_IDS) {
+    map[id] = createGameProgressRecord();
+  }
+  return map;
+};
 
-export function getTotalEarnedStars(progress: ProgressMap): number {
-  return Object.values(progress).reduce(
+export function getSoccerChampionshipKey(teamId: string, difficulty: Difficulty): string {
+  return `${teamId}:${difficulty}`;
+}
+
+export function getTotalEarnedStars(progress: ProgressMap, bonusStars = 0): number {
+  const gameStars = Object.values(progress).reduce(
     (sum, gameDiffs) =>
       sum +
       gameDiffs.easy.stars +
@@ -118,16 +162,18 @@ export function getTotalEarnedStars(progress: ProgressMap): number {
       (gameDiffs.extraHard?.stars ?? 0),
     0,
   );
+  return gameStars + Math.max(0, bonusStars);
 }
 
 export function getAvailableStars(
   progress: ProgressMap,
   spentStars: number,
   lostStars = 0,
+  bonusStars = 0,
 ): number {
   return Math.max(
     0,
-    getTotalEarnedStars(progress) - Math.max(0, spentStars) - Math.max(0, lostStars),
+    getTotalEarnedStars(progress, bonusStars) - Math.max(0, spentStars) - Math.max(0, lostStars),
   );
 }
 
@@ -135,10 +181,9 @@ function mergeProgress(persisted?: Partial<ProgressMap>): ProgressMap {
   const base = createInitialProgressMap();
   if (!persisted) return base;
 
-  const games: GameId[] = ['arrows', 'battleship', 'spider', 'soccer'];
   const diffs: Difficulty[] = ['easy', 'normal', 'hard', 'extraHard'];
 
-  for (const g of games) {
+  for (const g of ALL_GAME_IDS) {
     const savedGame = persisted[g];
     if (!savedGame) continue;
     for (const d of diffs) {
@@ -162,6 +207,30 @@ function mergeUnlockedItems(saved?: string[]): string[] {
   return Array.from(merged);
 }
 
+function mergeChampionshipMap(
+  saved?: Record<string, SoccerChampionshipEntry>,
+): Record<string, SoccerChampionshipEntry> {
+  if (!saved || typeof saved !== 'object') return {};
+  const validIds = new Set<string>(NATIONAL_TEAMS.map((t) => t.id));
+  const out: Record<string, SoccerChampionshipEntry> = {};
+  for (const [key, entry] of Object.entries(saved)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const season =
+      typeof entry.season === 'number' && Number.isFinite(entry.season) && entry.season >= 1
+        ? Math.floor(entry.season)
+        : 1;
+    const titlesWon =
+      typeof entry.titlesWon === 'number' && Number.isFinite(entry.titlesWon) && entry.titlesWon >= 0
+        ? Math.floor(entry.titlesWon)
+        : 0;
+    const defeatedTeamIds = Array.isArray(entry.defeatedTeamIds)
+      ? Array.from(new Set(entry.defeatedTeamIds.filter((id) => typeof id === 'string' && validIds.has(id))))
+      : [];
+    out[key] = { season, defeatedTeamIds, titlesWon };
+  }
+  return out;
+}
+
 export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
@@ -175,9 +244,12 @@ export const useGameStore = create<GameStoreState>()(
       soccerAssistantMode: true,
       soccerCurveEnabled: true,
       soccerPlayerTeamId: 'bra',
+      soccerChampionship: {},
+      checkersVariant: 'br',
       battleshipAiTurnSeconds: 3,
       gridFormatMode: 'portrait',
       progress: createInitialProgressMap(),
+      bonusStars: 0,
       spentStars: 0,
       lostStars: 0,
       unlockedItems: [...DEFAULT_UNLOCKED_IDS],
@@ -223,6 +295,7 @@ export const useGameStore = create<GameStoreState>()(
       setSoccerAssistantMode: (enabled) => set({ soccerAssistantMode: enabled }),
       setSoccerCurveEnabled: (enabled) => set({ soccerCurveEnabled: enabled }),
       setSoccerPlayerTeamId: (teamId) => set({ soccerPlayerTeamId: teamId }),
+      setCheckersVariant: (variant) => set({ checkersVariant: variant }),
       setBattleshipAiTurnSeconds: (seconds) =>
         set({
           battleshipAiTurnSeconds: Math.max(1, Math.min(5, Math.round(seconds))),
@@ -249,9 +322,80 @@ export const useGameStore = create<GameStoreState>()(
         return nextLevel;
       },
 
+      awardBonusStars: (amount) => {
+        const valid = Math.max(0, Math.round(amount));
+        if (valid <= 0) return get().bonusStars;
+        let nextTotal = 0;
+        set((state) => {
+          nextTotal = state.bonusStars + valid;
+          return { bonusStars: nextTotal };
+        });
+        return nextTotal;
+      },
+
+      recordSoccerChampionshipWin: (teamId, difficulty, opponentTeamId) => {
+        const key = getSoccerChampionshipKey(teamId, difficulty);
+        const totalOpponents = NATIONAL_TEAMS.filter((t) => t.id !== teamId).length;
+        const current = get().soccerChampionship[key] ?? {
+          season: 1,
+          defeatedTeamIds: [],
+          titlesWon: 0,
+        };
+        const updatedDefeated =
+          opponentTeamId !== teamId && !current.defeatedTeamIds.includes(opponentTeamId)
+            ? [...current.defeatedTeamIds, opponentTeamId]
+            : [...current.defeatedTeamIds];
+
+        if (updatedDefeated.length >= totalOpponents) {
+          const bonus = SOCCER_CHAMPIONSHIP_BONUS[difficulty] ?? 8;
+          const nextSeason = current.season + 1;
+          const nextTitles = current.titlesWon + 1;
+          set((state) => ({
+            bonusStars: state.bonusStars + bonus,
+            soccerChampionship: {
+              ...state.soccerChampionship,
+              [key]: {
+                season: nextSeason,
+                defeatedTeamIds: [],
+                titlesWon: nextTitles,
+              },
+            },
+          }));
+          return {
+            completedSeason: true,
+            bonusStars: bonus,
+            newSeason: nextSeason,
+            defeatedCount: totalOpponents,
+            titlesWon: nextTitles,
+          };
+        }
+
+        set((state) => ({
+          soccerChampionship: {
+            ...state.soccerChampionship,
+            [key]: {
+              ...current,
+              defeatedTeamIds: updatedDefeated,
+            },
+          },
+        }));
+        return {
+          completedSeason: false,
+          bonusStars: 0,
+          newSeason: current.season,
+          defeatedCount: updatedDefeated.length,
+          titlesWon: current.titlesWon,
+        };
+      },
+
       recordDefeat: (penalty = 1) => {
         const state = get();
-        const available = getAvailableStars(state.progress, state.spentStars, state.lostStars);
+        const available = getAvailableStars(
+          state.progress,
+          state.spentStars,
+          state.lostStars,
+          state.bonusStars,
+        );
         const desired = Math.max(0, Math.round(penalty));
         const actualLoss = Math.min(available, desired);
         if (actualLoss > 0) {
@@ -271,7 +415,12 @@ export const useGameStore = create<GameStoreState>()(
           return { ok: false, reason: 'already_owned' };
         }
 
-        const available = getAvailableStars(state.progress, state.spentStars, state.lostStars);
+        const available = getAvailableStars(
+          state.progress,
+          state.spentStars,
+          state.lostStars,
+          state.bonusStars,
+        );
         if (available < item.cost) {
           return { ok: false, reason: 'insufficient_stars' };
         }
@@ -320,6 +469,8 @@ export const useGameStore = create<GameStoreState>()(
       resetProgress: () =>
         set({
           progress: createInitialProgressMap(),
+          soccerChampionship: {},
+          bonusStars: 0,
           spentStars: 0,
           lostStars: 0,
           unlockedItems: [...DEFAULT_UNLOCKED_IDS],
@@ -353,9 +504,15 @@ export const useGameStore = create<GameStoreState>()(
             : '3goals';
         const validGridFormat: GridFormatMode =
           typed?.gridFormatMode === 'square' ? 'square' : 'portrait';
+        const validCheckersVariant: CheckersVariant =
+          typed?.checkersVariant === 'us' ? 'us' : 'br';
         const mergedProgress = mergeProgress(typed?.progress);
+        const validBonusStars =
+          typeof typed?.bonusStars === 'number' && Number.isFinite(typed.bonusStars)
+            ? Math.max(0, Math.round(typed.bonusStars))
+            : 0;
         const unlockedItems = mergeUnlockedItems(typed?.unlockedItems);
-        const totalEarned = getTotalEarnedStars(mergedProgress);
+        const totalEarned = getTotalEarnedStars(mergedProgress, validBonusStars);
         const validSpentStars =
           typeof typed?.spentStars === 'number' && Number.isFinite(typed.spentStars)
             ? Math.max(0, Math.min(totalEarned, Math.round(typed.spentStars)))
@@ -388,9 +545,12 @@ export const useGameStore = create<GameStoreState>()(
           soccerAssistantMode: typed?.soccerAssistantMode ?? true,
           soccerCurveEnabled: typed?.soccerCurveEnabled ?? true,
           soccerPlayerTeamId: typed?.soccerPlayerTeamId || 'bra',
+          soccerChampionship: mergeChampionshipMap(typed?.soccerChampionship),
+          checkersVariant: validCheckersVariant,
           battleshipAiTurnSeconds: validAiSeconds,
           gridFormatMode: validGridFormat,
           progress: mergedProgress,
+          bonusStars: validBonusStars,
           spentStars: validSpentStars,
           lostStars: validLostStars,
           unlockedItems,

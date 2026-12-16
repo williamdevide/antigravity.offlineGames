@@ -15,10 +15,22 @@ import { ArrowsGame } from './games/arrows/ArrowsGame';
 import { BattleshipGame } from './games/battleship/BattleshipGame';
 import { SpiderGame } from './games/spider/SpiderGame';
 import { SoccerGame } from './games/soccer/SoccerGame';
+import { ChessGame } from './games/chess/ChessGame';
+import { CheckersGame } from './games/checkers/CheckersGame';
+import { SudokuGame } from './games/sudoku/SudokuGame';
+import { ColorSortGame } from './games/colorsort/ColorSortGame';
+import { LudoGame } from './games/ludo/LudoGame';
+import { BackgammonGame } from './games/backgammon/BackgammonGame';
 
 type ActiveRoute =
   | { screen: 'hub' }
-  | { screen: 'game'; gameId: GameId; difficulty: Difficulty; soccerMode: '1p' | '2p' };
+  | {
+      screen: 'game';
+      gameId: GameId;
+      difficulty: Difficulty;
+      mode: '1p' | '2p';
+      ludoPlayers: 2 | 3 | 4;
+    };
 
 export function App() {
   const { theme, soundEnabled, sfxVolume, musicVolume, hapticsEnabled } = useGameStore();
@@ -72,7 +84,7 @@ export function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#020617' : '#F8FAFC');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0F1117' : '#F5EFEB');
     }
   }, [theme]);
 
@@ -80,13 +92,14 @@ export function App() {
     gameId: GameId,
     difficulty: Difficulty,
     mode: '1p' | '2p' = '1p',
+    ludoPlayers: 2 | 3 | 4 = 4,
   ) => {
     setModalGameId(null);
-    setRoute({ screen: 'game', gameId, difficulty, soccerMode: mode });
+    setRoute({ screen: 'game', gameId, difficulty, mode, ludoPlayers });
   };
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden bg-slate-50 dark:bg-slate-950">
+    <div className="milkfed-bg h-[100dvh] w-full overflow-hidden">
       <AnimatePresence mode="wait">
         {route.screen === 'hub' ? (
           <motion.div
@@ -107,7 +120,7 @@ export function App() {
           </motion.div>
         ) : (
           <motion.div
-            key={`${route.gameId}-${route.difficulty}-${route.soccerMode}`}
+            key={`${route.gameId}-${route.difficulty}-${route.mode}-${route.ludoPlayers}`}
             initial={{ opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -18 }}
@@ -135,7 +148,48 @@ export function App() {
             {route.gameId === 'soccer' && (
               <SoccerGame
                 difficulty={route.difficulty}
-                mode={route.soccerMode}
+                mode={route.mode}
+                onBack={() => setRoute({ screen: 'hub' })}
+              />
+            )}
+            {route.gameId === 'chess' && (
+              <ChessGame
+                difficulty={route.difficulty}
+                mode={route.mode}
+                onBack={() => setRoute({ screen: 'hub' })}
+              />
+            )}
+            {route.gameId === 'checkers' && (
+              <CheckersGame
+                difficulty={route.difficulty}
+                mode={route.mode}
+                onBack={() => setRoute({ screen: 'hub' })}
+              />
+            )}
+            {route.gameId === 'sudoku' && (
+              <SudokuGame
+                difficulty={route.difficulty}
+                onBack={() => setRoute({ screen: 'hub' })}
+              />
+            )}
+            {route.gameId === 'colorsort' && (
+              <ColorSortGame
+                difficulty={route.difficulty}
+                onBack={() => setRoute({ screen: 'hub' })}
+              />
+            )}
+            {route.gameId === 'ludo' && (
+              <LudoGame
+                difficulty={route.difficulty}
+                mode={route.mode}
+                localPlayers={route.ludoPlayers}
+                onBack={() => setRoute({ screen: 'hub' })}
+              />
+            )}
+            {route.gameId === 'backgammon' && (
+              <BackgammonGame
+                difficulty={route.difficulty}
+                mode={route.mode}
                 onBack={() => setRoute({ screen: 'hub' })}
               />
             )}

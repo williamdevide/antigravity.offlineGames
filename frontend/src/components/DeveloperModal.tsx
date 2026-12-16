@@ -51,22 +51,24 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                   <Code2 className="h-7 w-7 text-white" />
                 </div>
                 <div>
-                  <span className="inline-block rounded-full bg-cyan-400/20 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-cyan-200 uppercase">
+                  <span className="inline-block rounded-full bg-[#FF6B00]/25 px-2.5 py-0.5 text-xs font-extrabold tracking-wide text-[#FFE600] uppercase">
                     Estúdio Criador
                   </span>
-                  <h2 className="mt-0.5 text-xl font-black tracking-tight">Milkfed Devs</h2>
-                  <p className="text-xs text-slate-300">
-                    Engenharia de Jogos Mobile & PWAs Offline
+                  <h2 className="mt-0.5 text-xl font-black tracking-tight">
+                    Milkfed Devs && Reqs Lords
+                  </h2>
+                  <p className="text-xs font-semibold text-slate-300">
+                    Por Prof. William Devidé Komel • PWAs Offline
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="p-5">
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                A <strong>Milkfed Devs</strong> desenvolve experiências casuais leves, responsivas e
-                sem anúncios invasivos, pensadas para rodar com fluidez em 60fps mesmo sem conexão
-                com a internet.
+              <p className="text-sm leading-relaxed text-[#2C2420] dark:text-slate-300">
+                A <strong>Milkfed Devs && Reqs Lords</strong> desenvolve experiências casuais leves,
+                responsivas e sem anúncios invasivos, pensadas para rodar em 60fps mesmo sem
+                conexão com a internet.
               </p>
 
               {/* Pilares */}

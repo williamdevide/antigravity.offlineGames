@@ -4,7 +4,19 @@
  * além de todos os efeitos sonoros (SFX), totalmente offline.
  */
 
-export type MusicTrackId = 'hub' | 'house' | 'arrows' | 'battleship' | 'spider' | 'soccer';
+export type MusicTrackId =
+  | 'hub'
+  | 'house'
+  | 'arrows'
+  | 'battleship'
+  | 'spider'
+  | 'soccer'
+  | 'chess'
+  | 'checkers'
+  | 'sudoku'
+  | 'colorsort'
+  | 'ludo'
+  | 'backgammon';
 
 interface ChiptuneTrack {
   stepMs: number;
@@ -205,6 +217,124 @@ const TRACKS: Record<MusicTrackId, ChiptuneTrack> = {
       C3, C3, G3, R, G3, R, D3, R,
       F3, R, G3, R, G3, R, G3, R,
       C3, G3, C3, R, C3, R, R, R,
+    ],
+  },
+
+  // Xadrez: tema neoclássico solene 8-bit em Lá menor
+  chess: {
+    stepMs: 175,
+    leadWave: 'triangle',
+    bassWave: 'sine',
+    lead: [
+      A4, C5, E5, A5, R, G5, E5, C5,
+      D5, F5, A5, G5, E5, R, R, R,
+      B4, D5, F5, E5, C5, A4, B4, D5,
+      E5, C5, B4, A4, A4, R, R, R,
+    ],
+    bass: [
+      A3, R, E3, R, A3, R, E3, R,
+      D3, R, A3, R, E3, R, B3, R,
+      G3, R, D3, R, A3, R, F3, R,
+      E3, R, E3, R, A3, R, R, R,
+    ],
+  },
+
+  // Damas: ritmo cadenciado de salão em Sol maior
+  checkers: {
+    stepMs: 155,
+    leadWave: 'triangle',
+    bassWave: 'triangle',
+    accentEvery: 4,
+    lead: [
+      G4, B4, D5, G5, R, E5, D5, B4,
+      C5, E5, G5, E5, D5, R, R, R,
+      A4, C5, E5, G5, F5, D5, B4, G4,
+      A4, B4, C5, D5, G4, R, R, R,
+    ],
+    bass: [
+      G3, R, D3, R, G3, R, D3, R,
+      C3, R, G3, R, G3, R, D3, R,
+      A3, R, E3, R, D3, R, G3, R,
+      D3, R, D3, R, G3, R, R, R,
+    ],
+  },
+
+  // Sudoku: minimalista contemplativo em Fá maior
+  sudoku: {
+    stepMs: 190,
+    leadWave: 'sine',
+    bassWave: 'triangle',
+    lead: [
+      F4, A4, C5, E5, C5, R, A4, R,
+      G4, Bb4, D5, F5, D5, R, Bb4, R,
+      A4, C5, F5, E5, D5, C5, Bb4, A4,
+      G4, A4, C5, G4, F4, R, R, R,
+    ],
+    bass: [
+      F3, R, C3, R, F3, R, C3, R,
+      Bb3, R, F3, R, G3, R, D3, R,
+      F3, R, A3, R, Bb3, R, C3, R,
+      C3, R, G3, R, F3, R, R, R,
+    ],
+  },
+
+  // Ordene as Cores: gotas cristalinas saltitantes em Dó maior
+  colorsort: {
+    stepMs: 145,
+    leadWave: 'sine',
+    bassWave: 'triangle',
+    accentEvery: 4,
+    lead: [
+      C5, E5, G5, C6, G5, E5, C5, R,
+      D5, F5, A5, G5, F5, D5, R, R,
+      E5, G5, C6, A5, G5, E5, D5, C5,
+      G4, B4, D5, F5, E5, R, C5, R,
+    ],
+    bass: [
+      C3, R, G3, R, C3, R, G3, R,
+      D3, R, A3, R, G3, R, D3, R,
+      C3, R, E3, R, F3, R, C3, R,
+      G3, R, D3, R, C3, R, R, R,
+    ],
+  },
+
+  // Ludo: fanfarra festiva de tabuleiro em Sib maior / Sol
+  ludo: {
+    stepMs: 135,
+    leadWave: 'square',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      G4, G4, B4, D5, R, G5, D5, B4,
+      C5, C5, E5, G5, R, E5, C5, R,
+      A4, C5, D5, F5, E5, D5, C5, B4,
+      A4, D5, G5, R, G4, R, R, R,
+    ],
+    bass: [
+      G3, R, D3, R, G3, R, D3, R,
+      C3, R, G3, R, C3, R, G3, R,
+      D3, R, A3, R, D3, R, G3, R,
+      D3, R, G3, R, G3, R, R, R,
+    ],
+  },
+
+  // Gamão: cadência mediterrânea quente em Ré menor harmônico
+  backgammon: {
+    stepMs: 160,
+    leadWave: 'triangle',
+    bassWave: 'sine',
+    accentEvery: 4,
+    lead: [
+      D4, F4, A4, D5, C5, Bb4, A4, R,
+      G4, Bb4, D5, C5, Bb4, A4, G4, R,
+      F4, A4, D5, F5, E5, D5, C5, Bb4,
+      A4, G4, F4, E4, D4, R, R, R,
+    ],
+    bass: [
+      D3, R, A3, R, D3, R, A3, R,
+      G3, R, D3, R, G3, R, A3, R,
+      F3, R, C3, R, Bb3, R, A3, R,
+      A3, R, E3, R, D3, R, R, R,
     ],
   },
 };
@@ -517,6 +647,22 @@ class ProceduralAudioEngine {
     this.tone(659, 659, 0.11, 'triangle', 0.13, 0.09);
     this.tone(784, 784, 0.11, 'triangle', 0.13, 0.18);
     this.tone(1046, 1174, 0.28, 'sine', 0.15, 0.27);
+  }
+
+  public playPour(): void {
+    this.tone(440, 760, 0.16, 'sine', 0.1, 0);
+    this.tone(660, 920, 0.12, 'triangle', 0.07, 0.06);
+  }
+
+  public playDice(): void {
+    this.tone(320, 480, 0.045, 'triangle', 0.08, 0);
+    this.tone(420, 340, 0.045, 'triangle', 0.08, 0.05);
+    this.tone(540, 680, 0.06, 'triangle', 0.09, 0.1);
+  }
+
+  public playCapture(): void {
+    this.tone(360, 140, 0.13, 'sawtooth', 0.11, 0);
+    this.tone(520, 260, 0.09, 'triangle', 0.09, 0.04);
   }
 
   public playDefeat(): void {

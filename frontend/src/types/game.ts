@@ -1,6 +1,32 @@
-export type GameId = 'arrows' | 'battleship' | 'spider' | 'soccer';
+export type GameId =
+  | 'arrows'
+  | 'battleship'
+  | 'spider'
+  | 'soccer'
+  | 'chess'
+  | 'checkers'
+  | 'sudoku'
+  | 'colorsort'
+  | 'ludo'
+  | 'backgammon';
+
+export const ALL_GAME_IDS: readonly GameId[] = [
+  'arrows',
+  'battleship',
+  'spider',
+  'soccer',
+  'chess',
+  'checkers',
+  'sudoku',
+  'colorsort',
+  'ludo',
+  'backgammon',
+] as const;
+
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'extraHard';
 export type ThemeMode = 'light' | 'dark';
+export type GameCategoryFilter = 'all' | 'board' | 'puzzle' | 'action_cards';
+export type CheckersVariant = 'br' | 'us';
 
 export interface DifficultyProgress {
   level: number;
@@ -14,11 +40,17 @@ export interface GameMetadata {
   title: string;
   subtitle: string;
   category: string;
+  filterGroup: Exclude<GameCategoryFilter, 'all'>;
   coverUrl: string;
   accentGradient: string;
   badgeColor: string;
   description: string;
   availableDifficulties: Difficulty[];
+  supportsLocal2P?: boolean;
+  supportsMultiLocal?: boolean;
+  isNew?: boolean;
+  isPopular?: boolean;
+  rulesBullets: string[];
 }
 
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
@@ -29,7 +61,7 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 export function getDifficultyLabelForGame(gameId: GameId, difficulty: Difficulty): string {
-  if ((gameId === 'arrows' || gameId === 'battleship' || gameId === 'spider') && difficulty === 'normal') {
+  if (gameId !== 'soccer' && difficulty === 'normal') {
     return 'Médio';
   }
   return DIFFICULTY_LABELS[difficulty];
@@ -41,43 +73,183 @@ export const GAMES_CATALOG: GameMetadata[] = [
     title: 'Remova as Setas',
     subtitle: 'Puzzle Lógico',
     category: 'Lógica Espacial',
+    filterGroup: 'puzzle',
     coverUrl: '/covers/arrows.webp',
     accentGradient: 'from-indigo-500 to-violet-600',
-    badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
+    badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200',
     description: 'Desbloqueie todas as setas da grade sem colidir no caminho.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-  },
-  {
-    id: 'battleship',
-    title: 'Batalha Naval',
-    subtitle: 'Estratégia & Dedução',
-    category: 'Tática Naval',
-    coverUrl: '/covers/battleship.webp',
-    accentGradient: 'from-sky-500 to-blue-600',
-    badgeColor: 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
-    description: 'Posicione sua frota e afunde os navios da IA adaptativa.',
-    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-  },
-  {
-    id: 'spider',
-    title: 'Paciência Spider',
-    subtitle: 'Cartas Cassino',
-    category: 'Baralho Rápido',
-    coverUrl: '/covers/spider.webp',
-    accentGradient: 'from-amber-500 to-orange-600',
-    badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
-    description: 'Monte 4 sequências de Rei ao Ás com cartas de luxo em 5 a 8 montes.',
-    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isPopular: true,
+    rulesBullets: [
+      'Toque em uma seta para fazê-la sair na direção apontada.',
+      'Ela só escapa se o caminho até a borda estiver livre.',
+      'Você tem 3 vidas e pode usar Dica, Guias e Grade (#) de 5s.',
+    ],
   },
   {
     id: 'soccer',
     title: 'Futebol de Botão',
     subtitle: 'Seleções & Física',
     category: 'Mesa & Estilingue',
+    filterGroup: 'action_cards',
     coverUrl: '/covers/soccer.webp',
     accentGradient: 'from-emerald-500 to-teal-600',
-    badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-    description: 'Escolha sua seleção, use lendas históricas, aplique efeito e marque gols.',
+    badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Escolha sua seleção, vença o campeonato e marque gols com efeito.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isPopular: true,
+    rulesBullets: [
+      'Arraste um botão para trás e solte para chutar em direção à bola.',
+      'Ative ou desative Bola Curva e Setas de mira direto na partida.',
+      'No Campeonato, vença as 9 outras seleções para ganhar bônus de estrelas.',
+    ],
+  },
+  {
+    id: 'battleship',
+    title: 'Batalha Naval',
+    subtitle: 'Estratégia & Dedução',
+    category: 'Tática Naval',
+    filterGroup: 'board',
+    coverUrl: '/covers/battleship.webp',
+    accentGradient: 'from-sky-500 to-blue-600',
+    badgeColor: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-200',
+    description: 'Posicione sua frota e afunde os navios da IA adaptativa.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    rulesBullets: [
+      'Posicione todos os navios na grade (ou toque em Aleatório).',
+      'Acerte tiros na frota inimiga para ganhar jogada extra.',
+      'Afunde toda a esquadra adversária antes que ela destrua a sua.',
+    ],
+  },
+  {
+    id: 'spider',
+    title: 'Paciência Spider',
+    subtitle: 'Cartas Cassino',
+    category: 'Baralho Rápido',
+    filterGroup: 'action_cards',
+    coverUrl: '/covers/spider.webp',
+    accentGradient: 'from-amber-500 to-orange-600',
+    badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Monte 4 sequências de Rei ao Ás com cartas de luxo em 5 a 8 montes.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    rulesBullets: [
+      'Empilhe cartas em ordem decrescente (Rei até Ás).',
+      'Apenas sequências do mesmo naipe podem ser movidas em bloco.',
+      'Complete 4 sequências K→Ás para limpar todas as cartas da mesa.',
+    ],
+  },
+  {
+    id: 'chess',
+    title: 'Xadrez',
+    subtitle: 'Regras FIDE & IA',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/chess.webp',
+    accentGradient: 'from-slate-700 to-amber-600',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Estratégia real completa com roque, en passant, promoção e IA tática.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Toque em uma peça para ver todas as casas legais e capturas.',
+      'Inclui roque, captura en passant e promoção de peão.',
+      'Dê xeque-mate no Rei adversário ou enfrente um amigo no modo 2P.',
+    ],
+  },
+  {
+    id: 'checkers',
+    title: 'Damas',
+    subtitle: 'BR 🇧🇷 ou US 🇺🇸',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/checkers.webp',
+    accentGradient: 'from-rose-600 to-orange-600',
+    badgeColor: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-200',
+    description: 'Escolha Damas Brasileiras (Dama voadora) ou Americanas, vs IA ou 2P.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Captura é obrigatória quando disponível, inclusive em cadeia.',
+      'Damas Brasileiras: captura também para trás e a Dama voa pela diagonal.',
+      'Damas Americanas: pedra captura só para frente e Dama anda 1 casa.',
+    ],
+  },
+  {
+    id: 'sudoku',
+    title: 'Sudoku',
+    subtitle: 'Lógica 9×9 Única',
+    category: 'Puzzle Numérico',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/sudoku.webp',
+    accentGradient: 'from-cyan-500 to-blue-600',
+    badgeColor: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-200',
+    description: 'Grade 9×9 de solução única garantida, modo lápis e destaque inteligente.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Preencha todas as casas de 1 a 9 sem repetir na linha, coluna ou bloco 3×3.',
+      'Use o modo Lápis para anotar candidatos antes de confirmar.',
+      'Cuidado: você tem no máximo 3 erros permitidos por partida.',
+    ],
+  },
+  {
+    id: 'colorsort',
+    title: 'Ordene as Cores',
+    subtitle: 'Tubos de Ensaio',
+    category: 'Puzzle Líquido',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/colorsort.webp',
+    accentGradient: 'from-fuchsia-500 to-violet-600',
+    badgeColor: 'bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-950/70 dark:text-fuchsia-200',
+    description: 'Organize líquidos coloridos nos vidrinhos até separar cada cor.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque em um tubo para pegar o líquido do topo e em outro para despejar.',
+      'Só é possível despejar sobre a mesma cor ou em um tubo vazio com espaço.',
+      'Use Desfazer, Dica ou +1 Tubo Extra se precisar abrir caminho.',
+    ],
+  },
+  {
+    id: 'ludo',
+    title: 'Ludo',
+    subtitle: '1P+Bots ou 2–4P',
+    category: 'Tabuleiro & Dado',
+    filterGroup: 'board',
+    coverUrl: '/covers/ludo.webp',
+    accentGradient: 'from-yellow-500 to-rose-500',
+    badgeColor: 'bg-yellow-100 text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-200',
+    description: 'Role o dado, proteja seus peões nas estrelas e chegue ao centro!',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    supportsMultiLocal: true,
+    isNew: true,
+    rulesBullets: [
+      'Tire 6 no dado para colocar um peão na pista e ganhar jogada extra.',
+      'Casas com estrela (⭐) protegem contra captura dos adversários.',
+      'Capture peões rivais pelo caminho e leve os 4 seus até o centro exato.',
+    ],
+  },
+  {
+    id: 'backgammon',
+    title: 'Gamão',
+    subtitle: 'Dados & Estratégia',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/backgammon.webp',
+    accentGradient: 'from-amber-600 to-stone-700',
+    badgeColor: 'bg-orange-100 text-orange-900 dark:bg-orange-950/70 dark:text-orange-200',
+    description: 'Mova suas 15 pedras pelos triângulos, capture isoladas e faça o bear-off.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Role os 2 dados (duplas valem 4 movimentos) e avance todas as 15 pedras.',
+      'Pedra sozinha pode ser capturada e vai para a barra central.',
+      'Com todas as pedras no quadrante final, retire-as do tabuleiro para vencer.',
+    ],
   },
 ];

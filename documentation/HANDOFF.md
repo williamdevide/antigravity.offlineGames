@@ -1,0 +1,19 @@
+# HANDOFF.md — Offline Arcade Games
+
+## Estado Atual e Versão
+- **Versão:** `v3.0.0` (branch `feature/v3-hub-six-games`, commit + tag anotada locais).
+- **Status:** 10 jogos jogáveis 100% offline em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), QA (`run_full_qa.mjs`) e revisão visual mobile (`390x844`) aprovados.
+
+## Concluído nesta Sessão
+1. Instaladas skills de `awesome-gamedev-agent-skills` (`router` + disciplinas) e `impeccable`; criada regra `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
+2. Redesign completo das 4 telas (Splash, Configurações, Hub de 10 jogos com filtros e Seleção de Dificuldade) em **Bege Conforto** (Claro) e **Dark Milkfed** (Escuro) com tipografia mobile ampliada.
+3. Melhorias nos jogos existentes: bolinha azul sensível à pressão em `ArrowsGame.tsx`; botão `Curva ON/OFF` na partida + sistema de Campeonato (9 rivais, bônus `+6/+8/+10/+15 ⭐`, temporadas) em `SoccerGame.tsx`.
+4. Implementados 6 novos jogos com motores puros, IA, trilha chiptune, capas/fundos `.webp` e testes Vitest: `chess`, `checkers` (seletor 🇧🇷 BR / 🇺🇸 US), `sudoku`, `colorsort`, `ludo` e `backgammon`.
+5. Atualizada versão para `v3.0.0`, `CHANGELOG.md` e `README.md`.
+
+## Decisões Técnicas Relevantes
+- `useGameStore.ts` inclui `bonusStars`, `checkersVariant` persistido e `soccerChampionship` com migração retrocompatível da v2.
+- `run_full_qa.mjs` valida 12 arquivos de teste (43 testes Vitest), 100 níveis de solvabilidade Setas, typecheck e artefatos PWA.
+
+## Próximos Passos Imediatos
+- Aguardando comando `/publique` do usuário para merge/push ao GitHub (`origin`) e sincronização/paridade na `vmoracle`.
