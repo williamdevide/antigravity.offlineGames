@@ -693,9 +693,36 @@ class ProceduralAudioEngine {
     this.tone(1046, 1174, 0.28, 'sine', 0.15, 0.27);
   }
 
-  public playPour(): void {
-    this.tone(440, 760, 0.16, 'sine', 0.1, 0);
-    this.tone(660, 920, 0.12, 'triangle', 0.07, 0.06);
+  public playPour(movedCount = 1): void {
+    const count = Math.max(1, Math.min(4, movedCount));
+    const jitter = 0.94 + Math.random() * 0.12;
+
+    // Fluxo contínuo de líquido caindo no vidro com frequência ascendente conforme enche
+    const flowSlices = [
+      { delay: 0.0, freq: 680 * jitter, dur: 0.16, vol: 0.055 },
+      { delay: 0.12, freq: 900 * jitter, dur: 0.17, vol: 0.075 },
+      { delay: 0.25, freq: 1180 * jitter, dur: 0.16, vol: 0.08 },
+      { delay: 0.38, freq: 1460 * jitter, dur: 0.15, vol: 0.06 },
+    ];
+    for (const s of flowSlices) {
+      this.noiseBurst(s.dur, s.freq, 2.2, s.vol, s.delay);
+    }
+
+    // Borbulhas ("glug-glug") subindo em tom à medida que a coluna líquida sobe
+    const bubbleCount = 4 + count;
+    for (let i = 0; i < bubbleCount; i += 1) {
+      const progress = i / Math.max(1, bubbleCount - 1);
+      const t = 0.04 + progress * 0.42 + (Math.random() - 0.5) * 0.015;
+      const fStart = (300 + progress * 460) * jitter;
+      const fEnd = fStart * 1.48;
+      this.tone(fStart, fEnd, 0.042, 'sine', 0.075 + progress * 0.035, Math.max(0, t));
+    }
+  }
+
+  public playUnlockSpecial(): void {
+    this.noiseBurst(0.045, 3400, 3.0, 0.065, 0.01);
+    this.tone(660, 990, 0.09, 'triangle', 0.1, 0);
+    this.tone(990, 1320, 0.15, 'sine', 0.11, 0.07);
   }
 
   public playDice(): void {

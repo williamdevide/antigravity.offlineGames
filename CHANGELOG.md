@@ -1,5 +1,14 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.2] - 2026-12-17
+
+### Added & Changed
+- **Ordene as Cores — Fases Dinâmicas, 5 Mecânicas Especiais, Líquidos & Animação de Despejo (`ColorSortGame` + `ColorSortVisuals` + `colorsort/engine`):**
+  - **Disposições e quantidades variáveis:** catálogo ampliado para 12 cores contrastantes com 5 layouts de bancada (`single-shelf`, `double-shelf`, `pyramid`, `v-arc`, `lab-triple`) variando progressivamente por fase e dificuldade.
+  - **5 mecânicas especiais progressivas (sem soft-lock):** **Blocos Ocultos (`?`)** revelados ao chegar no topo, **Pano Protetor** liberado após concluir X tubos, **Tubo Congelado** que derrete após X despejos, **Cor Exclusiva** que aceita apenas uma cor específica e **Cadeado por Chave de Cor** destrancado ao completar a cor-chave.
+  - **Visual de líquido e inclinação animada:** tubos de ensaio realistas com borda de vidro, menisco ondulado SVG animado, reflexos especulares, bolhas e animação do tubo voando/inclinando com jato contínuo de tinta e gotículas ao despejar.
+  - **Áudio procedural de líquido (`audioEngine.playPour` + `playUnlockSpecial`):** fluxo contínuo filtrado em subida de frequência com borbulhas orgânicas ao encher o vidro e chime cristalino ao liberar tubos especiais.
+
 ## [3.0.1] - 2026-12-16
 
 ### Added & Changed
