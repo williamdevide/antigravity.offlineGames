@@ -241,9 +241,9 @@ export const GAMES_CATALOG: GameMetadata[] = [
     supportsMultiLocal: true,
     isNew: true,
     rulesBullets: [
-      'Tire 6 no dado para colocar um peão na pista e ganhar jogada extra.',
-      'Casas com estrela (⭐) protegem contra captura dos adversários.',
-      'Capture peões rivais pelo caminho e leve os 4 seus até o centro exato.',
+      'Tire 1 ou 6 no dado para sair do castelo (somente o 6 dá jogada extra).',
+      'Casas com estrela (⭐) e duplas de 2 peças iguais (🛡️) protegem contra captura.',
+      'No fim da trilha, se passar do centro, a peça bate e volta a diferença de casas.',
     ],
   },
   {

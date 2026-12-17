@@ -1,5 +1,13 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.3] - 2026-12-17
+
+### Added & Changed
+- **Ludo — Peças Ampliadas, Círculos no Castelo, Duplas Protegidas, 1/6 e Bate-e-Volta (`LudoGame` + `LudoVisuals` + `ludo/engine` + `ludo/ai` + `DifficultyModal`):**
+  - **Visual ampliado e castelos simétricos:** peças redimensionadas para preencher ~85% do bloco no tabuleiro, posicionadas no centro de círculos simétricos coloridos dentro dos 4 castelos; células ocupadas agrupam por cor (lado a lado / grade 2×2) com selo `×N` e escudo protetor `🛡️`.
+  - **Regras oficiais solicitadas:** saída do castelo ao tirar **1 ou 6** (somente o 6 concede jogada extra), **duplas protegidas** (2+ peças iguais adversárias na mesma casa não voltam ao castelo) e **bate-e-volta** ao ultrapassar o centro no final da trilha (avança até o centro e volta a diferença de casas com animação passo a passo).
+  - **Melhorias modernas de UX:** estrelas SVG nítidas nas 4 casas seguras, setas direcionais nas entradas, prévia de destino e arco de bate-e-volta, auto-mover inteligente quando há apenas 1 opção efetiva, controle de velocidade **1× / 2×**, banners de eventos especiais e **Modo Rápido** opcional na tela pré-jogo (inicia com 1 peça já fora).
+
 ## [3.0.2] - 2026-12-17
 
 ### Added & Changed

@@ -31,6 +31,7 @@ type ActiveRoute =
       mode: '1p' | '2p';
       ludoHumans: 1 | 2 | 3 | 4;
       ludoBots: 0 | 1 | 2 | 3;
+      ludoQuickMode: boolean;
     };
 
 export function App() {
@@ -93,7 +94,11 @@ export function App() {
     gameId: GameId,
     difficulty: Difficulty,
     mode: '1p' | '2p' = '1p',
-    ludoConfig: { humans: 1 | 2 | 3 | 4; bots: 0 | 1 | 2 | 3 } = { humans: 1, bots: 3 },
+    ludoConfig: { humans: 1 | 2 | 3 | 4; bots: 0 | 1 | 2 | 3; quickMode: boolean } = {
+      humans: 1,
+      bots: 3,
+      quickMode: false,
+    },
   ) => {
     setModalGameId(null);
     setRoute({
@@ -103,6 +108,7 @@ export function App() {
       mode,
       ludoHumans: ludoConfig.humans,
       ludoBots: ludoConfig.bots,
+      ludoQuickMode: ludoConfig.quickMode,
     });
   };
 
@@ -128,7 +134,7 @@ export function App() {
           </motion.div>
         ) : (
           <motion.div
-            key={`${route.gameId}-${route.difficulty}-${route.mode}-${route.ludoHumans}-${route.ludoBots}`}
+            key={`${route.gameId}-${route.difficulty}-${route.mode}-${route.ludoHumans}-${route.ludoBots}-${route.ludoQuickMode ? 'q' : 'c'}`}
             initial={{ opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -18 }}
@@ -191,6 +197,7 @@ export function App() {
                 difficulty={route.difficulty}
                 humans={route.ludoHumans}
                 bots={route.ludoBots}
+                quickMode={route.ludoQuickMode}
                 onBack={() => setRoute({ screen: 'hub' })}
               />
             )}

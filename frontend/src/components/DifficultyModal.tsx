@@ -37,7 +37,7 @@ interface DifficultyModalProps {
     gameId: GameId,
     difficulty: Difficulty,
     mode?: '1p' | '2p',
-    ludoConfig?: { humans: 1 | 2 | 3 | 4; bots: 0 | 1 | 2 | 3 },
+    ludoConfig?: { humans: 1 | 2 | 3 | 4; bots: 0 | 1 | 2 | 3; quickMode: boolean },
   ) => void;
 }
 
@@ -252,6 +252,8 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     ludoHumans,
     ludoBots,
     setLudoMatchCounts,
+    ludoQuickMode,
+    setLudoQuickMode,
     favoriteGames,
     toggleFavoriteGame,
   } = useGameStore();
@@ -275,7 +277,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
   const ludoHasBots = ludoBots > 0;
   const sessionVariant =
     gameId === 'ludo'
-      ? `h${ludoHumans}-b${ludoBots}-${ludoHasBots ? selectedDiff : 'local'}`
+      ? `h${ludoHumans}-b${ludoBots}-${ludoHasBots ? selectedDiff : 'local'}-${ludoQuickMode ? 'quick' : 'classic'}`
       : supportsGridFormat
         ? `${selectedDiff}-${gridFormatMode}`
         : selectedDiff;
@@ -696,6 +698,44 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                     })}
                   </div>
                 </div>
+
+                <div>
+                  <p className="mb-1 text-[11px] font-bold text-[#5F524C] dark:text-slate-400">
+                    Ritmo de Partida
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      data-ludo-mode-btn="classic"
+                      onClick={() => {
+                        audioEngine.playTap();
+                        setLudoQuickMode(false);
+                      }}
+                      className={`min-h-[42px] rounded-xl border px-2 text-xs font-extrabold transition-all active:scale-95 ${
+                        !ludoQuickMode
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                          : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                      }`}
+                    >
+                      Clássico (no castelo)
+                    </button>
+                    <button
+                      type="button"
+                      data-ludo-mode-btn="quick"
+                      onClick={() => {
+                        audioEngine.playTap();
+                        setLudoQuickMode(true);
+                      }}
+                      className={`min-h-[42px] rounded-xl border px-2 text-xs font-extrabold transition-all active:scale-95 ${
+                        ludoQuickMode
+                          ? 'border-amber-600 bg-amber-50 text-amber-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                          : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                      }`}
+                    >
+                      Rápido (1 peça fora)
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -723,6 +763,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                   onStart(gameId, selectedDiff, ludoBots > 0 ? '1p' : '2p', {
                     humans: ludoHumans,
                     bots: ludoBots,
+                    quickMode: ludoQuickMode,
                   });
                 } else {
                   onStart(gameId, selectedDiff, '1p');

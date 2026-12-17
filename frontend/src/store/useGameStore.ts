@@ -92,6 +92,8 @@ interface GameStoreState {
   ludoPieceStyle: LudoPieceStyle;
   ludoHumans: 1 | 2 | 3 | 4;
   ludoBots: 0 | 1 | 2 | 3;
+  ludoQuickMode: boolean;
+  ludoFastMode: boolean;
   favoriteGames: GameId[];
   progress: ProgressMap;
   bonusStars: number;
@@ -121,6 +123,8 @@ interface GameStoreState {
   setGridFormatMode: (mode: GridFormatMode) => void;
   setLudoPieceStyle: (style: LudoPieceStyle) => void;
   setLudoMatchCounts: (humans: number, bots: number) => void;
+  setLudoQuickMode: (enabled: boolean) => void;
+  setLudoFastMode: (enabled: boolean) => void;
   toggleFavoriteGame: (gameId: GameId) => void;
   completeLevel: (gameId: GameId, difficulty: Difficulty, earnedStars: number, score?: number) => number;
   awardBonusStars: (amount: number) => number;
@@ -264,6 +268,8 @@ export const useGameStore = create<GameStoreState>()(
       ludoPieceStyle: 'human',
       ludoHumans: 1,
       ludoBots: 3,
+      ludoQuickMode: false,
+      ludoFastMode: false,
       favoriteGames: [],
       progress: createInitialProgressMap(),
       bonusStars: 0,
@@ -330,6 +336,8 @@ export const useGameStore = create<GameStoreState>()(
           ludoBots: b as 0 | 1 | 2 | 3,
         });
       },
+      setLudoQuickMode: (enabled) => set({ ludoQuickMode: enabled }),
+      setLudoFastMode: (enabled) => set({ ludoFastMode: enabled }),
       toggleFavoriteGame: (gameId) =>
         set((state) => {
           const exists = state.favoriteGames.includes(gameId);
@@ -611,6 +619,8 @@ export const useGameStore = create<GameStoreState>()(
             typed.ludoBots <= 3
               ? (Math.round(typed.ludoBots) as 0 | 1 | 2 | 3)
               : 3,
+          ludoQuickMode: Boolean(typed?.ludoQuickMode),
+          ludoFastMode: Boolean(typed?.ludoFastMode),
           favoriteGames: validFavorites,
           progress: mergedProgress,
           bonusStars: validBonusStars,
