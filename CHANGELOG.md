@@ -1,5 +1,15 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.4] - 2026-12-17
+
+### Changed
+- **Seleção de Dificuldade (`DifficultyModal.tsx` + `index.css`):**
+  - Card principal ajustado com altura fixa (`h-[26rem]`) e slot reservado para o selo *"Partida salva em andamento"*, eliminando variação de altura entre dificuldades.
+  - Barra do slider de dificuldade ampliada (`24px` de altura e thumb `38px`), botões com cantos mais arredondados (`rounded-2xl`) e tipografia ampliada em toda a tela.
+- **Setas (`ArrowsGame.tsx` + `types/game.ts`):**
+  - Jogo renomeado de *"Remova as Setas"* para **"Setas"** no catálogo, título em jogo, manifesto Vite, testes, diretivas e documentação ativa.
+  - Barra superior ampliada com corações de vidas (`32px`), controles de zoom (`40px`) e contador de setas em fonte maior para melhor legibilidade e toque.
+
 ## [3.0.3] - 2026-12-17
 
 ### Added & Changed

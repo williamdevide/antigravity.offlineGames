@@ -1,5 +1,5 @@
 /**
- * Camada 3 (/execution) — Validação Determinística de Solvabilidade do Jogo 1 (Remova as Setas v2).
+ * Camada 3 (/execution) — Validação Determinística de Solvabilidade do Jogo 1 (Setas v2).
  * Testa 100 níveis (25 Fácil 10x10, 25 Médio 15x15, 25 Difícil 20x20, 25 Extra-Difícil 25x25)
  * garantindo 100% de cobertura da grade, linhas pretas e 100% de solvabilidade.
  */
@@ -39,7 +39,7 @@ let totalChecked = 0;
 let totalPassed = 0;
 const startTime = performance.now();
 
-console.log('=== Verificação de Solvabilidade & Cobertura 100%: Remova as Setas v2 (100 Níveis) ===');
+console.log('=== Verificação de Solvabilidade & Cobertura 100%: Setas v2 (100 Níveis) ===');
 
 for (const diff of difficulties) {
   const expectedSize = getGridSizeForDifficulty(diff);

@@ -23,7 +23,7 @@ Desenvolvido integralmente com **Google Antigravity** seguindo Arquitetura de 3 
 
 ### 🕹️ Os 10 Jogos Incluídos
 
-1. **➡️ Remova as Setas**: Grades Retrato (`10×15+`) e Quadrada (`10×10`–`25×25`) 100% solucionáveis, indicador tátil azul sensível à pressão ao tocar nas setas, Zoom & Pan, 3 vidas, Dica, Guias e Grade (`#`) de 5s.
+1. **➡️ Setas**: Grades Retrato (`10×15+`) e Quadrada (`10×10`–`25×25`) 100% solucionáveis, indicador tátil azul sensível à pressão ao tocar nas setas, Zoom & Pan, 3 vidas, Dica, Guias e Grade (`#`) de 5s.
 2. **⚽ Futebol de Botão**: 10 seleções históricas, **Campeonato** contra os 9 rivais com bônus escalonado de estrelas (`+6/+8/+10/+15 ⭐`) e temporadas contínuas, botão **Curva ON/OFF** na partida, Modo Assistente, 4 formações táticas e modo 2P local.
 3. **⚓ Batalha Naval**: Grades Retrato e Quadrada, posicionamento tátil por bandeja, ghost único centralizado, IA em 4 níveis (Recruta → Almirante) e tempo configurável.
 4. **♠️ Paciência Spider**: 52 cartas ilustradas em WebP offline, 1 a 4 naipes, distribuição em cascata, Tap-to-Move, Drag-and-Drop e Desfazer ilimitado.

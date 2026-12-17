@@ -108,7 +108,7 @@ const TRACKS: Record<MusicTrackId, ChiptuneTrack> = {
     ],
   },
 
-  // Remova as Setas: groove puzzle saltitante (estilo Tetris / Dr. Mario)
+  // Setas: groove puzzle saltitante (estilo Tetris / Dr. Mario)
   arrows: {
     stepMs: 135,
     leadWave: 'square',

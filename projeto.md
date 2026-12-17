@@ -15,7 +15,7 @@ Você é um Arquiteto de Software Sênior e Engenheiro de Jogos Web Mobile-First
 # 2. FLUXO DE NAVEGAÇÃO & UX (MOBILE-FIRST)
 1. **Home / Hub de Jogos:**
    - Grid limpo com cards grandes (fáceis de tocar com o polegar) para os 4 jogos:
-     1. *Remova as Setas* (Puzzle Lógico)
+     1. *Setas* (Puzzle Lógico)
      2. *Batalha Naval* (Estratégia & Dedução)
      3. *Paciência Spider* (Cartas)
      4. *Futebol de Botão 3x3* (Física & Turnos)
@@ -31,7 +31,7 @@ Você é um Arquiteto de Software Sênior e Engenheiro de Jogos Web Mobile-First
 
 # 3. ESPECIFICAÇÃO DETALHADA DOS 4 JOGOS
 
-## JOGO 1: Remova as Setas (Arrow Escape Puzzle)
+## JOGO 1: Setas (Arrow Escape Puzzle)
 - **Referência Visual & Mecânica:** Inspirado em puzzles de deslize/desbloqueio de setas em grid.
 - **Como funciona:**
   - Um tabuleiro contendo várias setas poligonais (linhas com curvas em 90° e uma ponta indicando a direção de saída).
@@ -86,7 +86,7 @@ Execute o desenvolvimento seguindo estritamente estas fases:
 
 1. **Fase 1 - Setup & Shell Mobile-First:**
    - Inicialize o projeto, configure o viewport mobile (`user-scalable=no`, `overscroll-behavior: none`), crie o tema visual (cores vibrantes, tipografia legível, sombras suaves), o roteamento entre Hub -> Seletor de Dificuldade -> Arena do Jogo, e o gerenciador de estado persistente (`localStorage`).
-2. **Fase 2 - Implementação do Jogo 1 (Remova as Setas):**
+2. **Fase 2 - Implementação do Jogo 1 (Setas):**
    - Desenvolva o gerador procedural reverso de setas, renderização via SVG/Canvas responsivo, lógica de raycast/colisão em grid, sistema de 3 corações e botão de Dica. Valide que nenhum nível gerado é insolúvel.
 3. **Fase 3 - Implementação do Jogo 2 (Batalha Naval):**
    - Crie o tabuleiro duplo responsivo, sistema de drag/tap para posicionar frota e a máquina de estados da IA (Aleatório -> Caça Adjacente -> Mapa de Calor).

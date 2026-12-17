@@ -20,7 +20,7 @@ try {
   runStep('Backend TypeScript Check', 'npm run typecheck', backendDir);
   runStep('Frontend TypeScript Check', 'npm run typecheck', frontendDir);
   runStep('Testes Unitários (Vitest)', 'npm run test', frontendDir);
-  runStep('Solvabilidade Remova as Setas (100 níveis 10x10-25x25)', 'node execution/verify_arrows_solvability.mjs', rootDir);
+  runStep('Solvabilidade Setas (100 níveis 10x10-25x25)', 'node execution/verify_arrows_solvability.mjs', rootDir);
   runStep('Build de Produção PWA (Vite)', 'npm run build', frontendDir);
 
   const distDir = path.join(frontendDir, 'dist');

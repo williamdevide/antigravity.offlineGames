@@ -1,6 +1,6 @@
 # Diretiva 02 — Regras e Contratos dos Motores de Jogo
 
-## Jogo 1: Remova as Setas (Arrow Escape Puzzle v2)
+## Jogo 1: Setas (Arrow Escape Puzzle v2)
 - **Formatos & Progressão (4 Dificuldades)**: Seletor persistido em `DifficultyModal` (`gridFormatMode`):
   - **Retrato Mobile (Padrão, proporcional ao celular):** `easy` **`10×15`** (`150` células), `normal` **`12×18`** (`216`), `hard` **`15×22`** (`330`), `extraHard` **`18×26`** (`468`).
   - **Quadrada Clássica:** `10×10` (`100`), `15×15` (`225`), `20×20` (`400`), `25×25` (`625`).

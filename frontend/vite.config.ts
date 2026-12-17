@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'Offline Arcade Games',
         short_name: 'Offline Arcade',
-        description: 'Suíte PWA 60fps da Milkfed Devs: Remova as Setas, Batalha Naval, Paciência Spider e Futebol de Botão.',
+        description: 'Suíte PWA 60fps da Milkfed Devs: Setas, Batalha Naval, Paciência Spider e Futebol de Botão.',
         theme_color: '#F8FAFC',
         background_color: '#F8FAFC',
         display: 'standalone',

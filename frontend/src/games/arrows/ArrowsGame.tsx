@@ -729,7 +729,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
       overlayClassName="bg-slate-50/30 dark:bg-slate-950/60"
     >
       <GameHud
-        title="Remova as Setas"
+        title="Setas"
         levelLabel={`Nível ${levelData.level} • ${levelData.cols}×${levelData.rows}`}
         difficulty={difficulty}
         difficultyLabelOverride={getDifficultyLabelForGame('arrows', difficulty)}
@@ -741,8 +741,8 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
       />
 
       {/* Barra de status superior */}
-      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-2.5 pt-1.5 sm:px-3">
-        <div className="flex items-center gap-1" aria-label={`Vidas restantes: ${lives}`}>
+      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2.5 sm:px-3">
+        <div className="flex items-center gap-1.5" aria-label={`Vidas restantes: ${lives}`}>
           {Array.from({ length: MAX_LIVES }).map((_, idx) => {
             const alive = idx < lives;
             return (
@@ -761,21 +761,21 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             aria-label="Diminuir zoom"
             onClick={() => applyZoom(zoom - 0.45)}
             disabled={zoom <= MIN_ZOOM}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
           >
-            <ZoomOut className="h-4 w-4" />
+            <ZoomOut className="h-6 w-6" />
           </button>
           <button
             type="button"
             aria-label="Resetar zoom"
             onClick={resetCamera}
-            className="px-1 text-xs font-extrabold text-slate-700 dark:text-slate-200"
+            className="px-1 text-base font-extrabold text-slate-700 dark:text-slate-200"
           >
             {zoom.toFixed(1)}×
           </button>
@@ -784,13 +784,13 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
             aria-label="Aumentar zoom"
             onClick={() => applyZoom(zoom + 0.45)}
             disabled={zoom >= MAX_ZOOM}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300 dark:active:bg-slate-800"
           >
-            <ZoomIn className="h-4 w-4" />
+            <ZoomIn className="h-6 w-6" />
           </button>
         </div>
 
-        <div className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-slate-700 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800">
+        <div className="rounded-full bg-white px-4 py-2 text-base font-extrabold text-slate-700 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-800">
           {activeArrows.length} {activeArrows.length === 1 ? 'seta' : 'setas'}
         </div>
       </div>
@@ -1005,7 +1005,7 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
 
       <GamePauseModal
         mode={pauseOverlay}
-        gameTitle="Remova as Setas"
+        gameTitle="Setas"
         onResume={() => setPauseOverlay('none')}
         onRestart={() => resetLevel(levelData.level)}
         onRequestSurrender={() => setPauseOverlay('confirm_surrender')}

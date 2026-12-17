@@ -13,7 +13,7 @@ import {
 } from '../arrows/engine';
 import { getArrowRaySegment, getArrowTrack, sampleTrackSlice } from '../arrows/pathAnimation';
 
-describe('Remova as Setas — Engine v2 (10x10 a 25x25, 100% preenchido, linhas pretas)', () => {
+describe('Setas — Engine v2 (10x10 a 25x25, 100% preenchido, linhas pretas)', () => {
   it('gera grades exatas 10x10, 15x15, 20x20 e 25x25 com 100% de ocupação e solvabilidade', () => {
     const expectedSizes = {
       easy: 10,

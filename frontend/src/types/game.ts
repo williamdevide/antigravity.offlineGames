@@ -83,7 +83,7 @@ export function sortGamesWithFavorites(
 export const GAMES_CATALOG: GameMetadata[] = [
   {
     id: 'arrows',
-    title: 'Remova as Setas',
+    title: 'Setas',
     subtitle: 'Puzzle Lógico',
     category: 'Lógica Espacial',
     filterGroup: 'puzzle',

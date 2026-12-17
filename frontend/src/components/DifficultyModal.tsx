@@ -326,7 +326,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                 <ChevronLeft className="h-6 w-6" />
               </button>
 
-              <h2 className="truncate text-xl font-black tracking-tight uppercase">
+              <h2 className="truncate text-2xl font-black tracking-tight uppercase">
                 {game.title}
               </h2>
 
@@ -348,14 +348,14 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                 >
                   <Heart className={`h-4.5 w-4.5 ${isFavorite ? 'fill-white' : ''}`} />
                 </button>
-                <div className="flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-sm font-black">
+                <div className="flex items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1.5 text-base font-black">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                   <span>{totalGameStars}</span>
                 </div>
               </div>
             </div>
 
-            <p className="mt-2.5 text-center text-sm font-semibold leading-snug text-slate-100">
+            <p className="mt-2.5 text-center text-base font-semibold leading-snug text-slate-100">
               {game.description}
             </p>
           </div>
@@ -364,7 +364,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
         {/* Corpo principal rolável */}
         <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
           {/* Card Mascote + Slider de Dificuldade */}
-          <div className="milkfed-card relative flex flex-col items-center rounded-3xl border px-4 pt-5 pb-4 shadow-sm">
+          <div className="milkfed-card relative flex h-[26rem] shrink-0 flex-col items-center overflow-hidden rounded-3xl border px-4 pt-5 pb-4 shadow-sm">
             <button
               type="button"
               data-difficulty-rules-btn="true"
@@ -373,7 +373,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                 audioEngine.playTap();
                 setShowRules((r) => !r);
               }}
-              className="absolute top-3.5 right-3.5 flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-sm active:scale-95 dark:bg-[#FF6B00] dark:text-slate-950"
+              className="absolute top-3.5 right-3.5 z-10 flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-sm active:scale-95 dark:bg-[#FF6B00] dark:text-slate-950"
             >
               {showRules ? <X className="h-5 w-5" /> : <HelpCircle className="h-5 w-5" />}
             </button>
@@ -381,12 +381,12 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
             {showRules ? (
               <div
                 data-difficulty-rules-panel="true"
-                className="w-full py-1 text-left"
+                className="h-full w-full overflow-y-auto py-1 pr-12 text-left"
               >
-                <p className="text-sm font-black uppercase text-violet-700 dark:text-[#FFE600]">
+                <p className="text-base font-black uppercase text-violet-700 dark:text-[#FFE600]">
                   Regras Rápidas
                 </p>
-                <ul className="mt-2.5 space-y-2 text-sm font-semibold leading-snug">
+                <ul className="mt-2.5 space-y-2 text-base font-semibold leading-snug">
                   {game.rulesBullets.map((rule, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#FF6B00]" />
@@ -399,10 +399,10 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
               <>
                 {gameId === 'ludo' && ludoBots === 0 ? (
                   <div className="w-full py-1 text-center">
-                    <h3 className="text-lg font-black uppercase text-violet-700 dark:text-[#FFE600]">
+                    <h3 className="text-xl font-black uppercase text-violet-700 dark:text-[#FFE600]">
                       Mesa Local ({ludoHumans} Amigos)
                     </h3>
-                    <p className="mt-1 text-xs font-bold text-[#5F524C] dark:text-slate-300">
+                    <p className="mt-1 text-sm font-bold text-[#5F524C] dark:text-slate-300">
                       Sem robôs na partida • adicione robôs abaixo se quiser IA
                     </p>
                   </div>
@@ -417,25 +417,28 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                       <DifficultyMascot difficulty={selectedDiff} />
                     </motion.div>
 
-                    <h3 className={`mt-2 text-2xl font-black tracking-tight uppercase ${visual.titleClass}`}>
+                    <h3 className={`mt-2 text-3xl font-black tracking-tight uppercase ${visual.titleClass}`}>
                       {getDifficultyLabelForGame(gameId, selectedDiff)}
                     </h3>
 
-                    <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-                      <span className={`rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.badgeBg}`}>
+                    <div className="mt-1 flex min-h-[3.25rem] flex-wrap content-center items-center justify-center gap-2">
+                      <span className={`rounded-xl px-3 py-0.5 text-sm font-extrabold ${visual.badgeBg}`}>
                         Nível {record.level}
                       </span>
-                      <span className="text-xs font-bold text-[#5F524C] dark:text-slate-300">
+                      <span className="text-sm font-bold text-[#5F524C] dark:text-slate-300">
                         {getDiffSubtitle(gameId, selectedDiff, gridFormatMode)}
                       </span>
                     </div>
 
-                    {inProgress1P && (
-                      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">
-                        <Play className="h-3 w-3 fill-current" />
-                        Partida salva em andamento
-                      </span>
-                    )}
+                    {/* Slot de altura fixa: evita o card mudar de tamanho com/sem partida salva */}
+                    <div className="mt-2 flex h-9 items-center justify-center">
+                      {inProgress1P && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-sm font-black text-emerald-800 dark:text-emerald-300">
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                          Partida salva em andamento
+                        </span>
+                      )}
+                    </div>
 
                     {/* Slider Tátil de 4 posições */}
                     <div className="mt-4 w-full px-1">
@@ -470,7 +473,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                                 audioEngine.playTap();
                                 setSelectedDiff(d);
                               }}
-                              className={`min-h-[38px] rounded-xl px-1 py-1 text-xs font-extrabold transition-all active:scale-95 ${
+                              className={`min-h-[46px] rounded-2xl px-1 py-1 text-sm font-extrabold transition-all active:scale-95 ${
                                 active
                                   ? 'bg-[#2C2420] text-white shadow-xs dark:bg-[#FFE600] dark:text-slate-950'
                                   : 'text-[#5F524C] hover:bg-black/5 dark:text-slate-400'
@@ -491,7 +494,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
           {/* Controles contextuais */}
           {supportsGridFormat && (
             <div className="milkfed-card rounded-3xl border p-3.5">
-              <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+              <p className="mb-2 text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
                 Formato da Grade
               </p>
               <div data-grid-format-picker="true" className="grid grid-cols-2 gap-2">
@@ -502,7 +505,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                     audioEngine.playTap();
                     setGridFormatMode('portrait');
                   }}
-                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-base font-extrabold transition-all active:scale-95 ${
                     gridFormatMode === 'portrait'
                       ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                       : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -518,7 +521,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                     audioEngine.playTap();
                     setGridFormatMode('square');
                   }}
-                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-base font-extrabold transition-all active:scale-95 ${
                     gridFormatMode === 'square'
                       ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                       : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -533,7 +536,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
 
           {gameId === 'checkers' && (
             <div className="milkfed-card rounded-3xl border p-3.5">
-              <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+              <p className="mb-2 text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
                 Regra das Damas (salva automaticamente)
               </p>
               <div data-checkers-variant-picker="true" className="grid grid-cols-2 gap-2">
@@ -544,7 +547,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                     audioEngine.playTap();
                     setCheckersVariant('br');
                   }}
-                  className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                  className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-base font-extrabold transition-all active:scale-95 ${
                     checkersVariant === 'br'
                       ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/40 dark:border-emerald-400 dark:bg-emerald-950/70 dark:text-emerald-200'
                       : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -560,7 +563,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                     audioEngine.playTap();
                     setCheckersVariant('us');
                   }}
-                  className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                  className={`flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-base font-extrabold transition-all active:scale-95 ${
                     checkersVariant === 'us'
                       ? 'border-sky-600 bg-sky-50 text-sky-900 ring-2 ring-sky-400/40 dark:border-sky-400 dark:bg-sky-950/70 dark:text-sky-200'
                       : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -577,7 +580,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
             <div className="flex flex-col gap-3">
               {/* Tipo de Peça (vale para todos na partida) */}
               <div className="milkfed-card rounded-3xl border p-3.5">
-                <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                <p className="mb-2 text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
                   Estilo das Peças
                 </p>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -616,7 +619,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
               {/* Mesa: Você sempre Vermelho + Amigos + Robôs (total 2..4) */}
               <div className="milkfed-card flex flex-col gap-2.5 rounded-3xl border p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                  <p className="text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
                     Mesa do Ludo ({ludoHumans + ludoBots}/4 jogadores)
                   </p>
                   <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-black text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
@@ -645,7 +648,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                             const clampedBots = Math.max(minBots, Math.min(maxBots, ludoBots));
                             setLudoMatchCounts(nextHumans, clampedBots);
                           }}
-                          className={`min-h-[40px] rounded-xl border text-xs font-extrabold transition-all active:scale-95 ${
+                          className={`min-h-[40px] rounded-2xl border text-sm font-extrabold transition-all active:scale-95 ${
                             active
                               ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                               : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -684,7 +687,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                             }
                             setLudoMatchCounts(nextHumans, botsCount);
                           }}
-                          className={`min-h-[40px] rounded-xl border text-xs font-extrabold transition-all active:scale-95 ${
+                          className={`min-h-[40px] rounded-2xl border text-sm font-extrabold transition-all active:scale-95 ${
                             active
                               ? 'border-[#FF6B00] bg-amber-50 text-[#C2410C] dark:border-[#FF6B00] dark:bg-[#1E222D] dark:text-[#FFE600]'
                               : allowed
@@ -711,7 +714,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                         audioEngine.playTap();
                         setLudoQuickMode(false);
                       }}
-                      className={`min-h-[42px] rounded-xl border px-2 text-xs font-extrabold transition-all active:scale-95 ${
+                      className={`min-h-[42px] rounded-2xl border px-2 text-sm font-extrabold transition-all active:scale-95 ${
                         !ludoQuickMode
                           ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                           : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -726,7 +729,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                         audioEngine.playTap();
                         setLudoQuickMode(true);
                       }}
-                      className={`min-h-[42px] rounded-xl border px-2 text-xs font-extrabold transition-all active:scale-95 ${
+                      className={`min-h-[42px] rounded-2xl border px-2 text-sm font-extrabold transition-all active:scale-95 ${
                         ludoQuickMode
                           ? 'border-amber-600 bg-amber-50 text-amber-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                           : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -741,7 +744,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
           )}
 
           {gameId === 'soccer' && (
-            <label className="milkfed-card flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border px-4 py-2.5 text-sm font-bold">
+            <label className="milkfed-card flex min-h-[48px] cursor-pointer items-center justify-between rounded-2xl border px-4 py-2.5 text-base font-bold">
               <span>Tacada extra ao acertar a bola</span>
               <input
                 type="checkbox"
@@ -769,7 +772,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                   onStart(gameId, selectedDiff, '1p');
                 }
               }}
-              className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-[#FF6B00] px-5 py-3 text-base font-black text-white uppercase shadow-lg active:scale-[0.98]"
+              className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-[#FF6B00] px-5 py-3 text-lg font-black text-white uppercase shadow-lg active:scale-[0.98]"
             >
               {gameId === 'ludo' ? (
                 ludoBots > 0 ? <Bot className="h-6 w-6" /> : <Users className="h-6 w-6" />
@@ -805,7 +808,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                   audioEngine.playTap();
                   onStart(gameId, selectedDiff, '2p');
                 }}
-                className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-violet-600 px-5 py-3 text-base font-black text-white uppercase shadow-lg active:scale-[0.98]"
+                className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-violet-600 px-5 py-3 text-lg font-black text-white uppercase shadow-lg active:scale-[0.98]"
               >
                 <Users className="h-6 w-6" />
                 <span>{inProgress2P ? 'Continuar vs. Amigo' : 'Jogue vs. Amigo'}</span>

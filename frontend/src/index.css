@@ -87,7 +87,7 @@
 input[type='range'].arcade-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 14px;
+  height: 24px;
   border-radius: 9999px;
   outline: none;
 }
@@ -95,18 +95,18 @@ input[type='range'].arcade-slider {
 input[type='range'].arcade-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 4px solid #7C3AED;
+  border: 5px solid #7C3AED;
   box-shadow: 0 4px 10px rgba(44, 36, 32, 0.25);
   cursor: pointer;
 }
 
 input[type='range'].arcade-slider::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
   border-radius: 9999px;
   background: #ffffff;
   border: 4px solid #7C3AED;
