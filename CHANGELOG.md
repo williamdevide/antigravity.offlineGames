@@ -1,5 +1,21 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.1] - 2026-12-16
+
+### Added & Changed
+- **Avatares de Corpo Inteiro & Caminhada Fluida (`AvatarCanvas` + `HouseShopModal`):**
+  - 6 personagens completos cabeça-aos-pés (`320×400` RGBA, CC0 `pzuh / GameArt2D`) com folhas horizontais de caminhada/corrida de 4 quadros (`1280×400`) e caminhada animada para Gato e Cachorro (`1024×256`).
+  - Movimentação por clique em **Minha Casa**: toque no Avatar ou Pet e depois em qualquer ponto da sala para marcar o destino no chão e caminhar com passos fluidos até lá.
+- **Gamão — Cliques Facilitados, Combos de 2/3/4 Dados, Bear-Off Direto & 6 Estrelas:**
+  - Pontas maiores e mais fáceis de clicar, exibição de destinos simples e combinados (soma de 2 dados ou `2×`/`3×`/`4×` em duplas), *bear-off* direto ao tocar na peça, arco de passagem com rastro dourado e prêmio em dobro (**6 estrelas**) no Gamão perfeito.
+- **Ludo — Vermelho Inferior Esquerdo, Amigos + Robôs & Peças Temáticas:**
+  - Tabuleiro rotacionado colocando **Você (Vermelho)** sempre no canto inferior esquerdo.
+  - Seleção flexível de **Amigos + Robôs**, 4 estilos de peça (**Humano**, **Carro**, **Avião**, **Bicicleta**), dado 3D animado e avanço casa a casa.
+- **Botões e Tipografia Ampliados nos Modais de Fim de Fase e Pausa (`GameResultModal` + `GamePauseModal`):** botões maiores (`50px–54px`), textos ampliados e palco de resultado exibindo o avatar de corpo inteiro.
+
+### Fixed
+- **Configurações (`SettingsModal`):** removidos os botões redundantes de tema abaixo do bloco de toggles, mantendo exclusivamente o switch tátil **Modo Escuro** (`Bege Conforto` / `Dark Milkfed`).
+
 ## [3.0.0] - 2026-12-16
 
 ### Added
