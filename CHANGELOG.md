@@ -14,9 +14,14 @@
 - **Favoritos no Hub e Tela de Dificuldade:** botão de favoritar (`Heart`) com persistência local; jogos favoritados sobem automaticamente para o topo em **ordem alfabética** antes dos jogos normais.
 - **Nova Capa do Sudoku com Números:** ilustração `.webp` exibindo a grade 9×9 com dígitos nítidos de Sudoku.
 - **Remova as Setas — Indicador Tátil de Pressão:** bolinha azul sensível à pressão ao posicionar/clicar sobre o tabuleiro.
-- **Gamão — Rolagem 3D, Voo de Peças & Áudio Procedural (`BackgammonGame` + `BackgammonVisuals`):**
+- **Gamão — Cliques Facilitados, Combos de 2/3/4 Dados, Bear-Off Direto & 6 Estrelas (`BackgammonGame` + `BackgammonVisuals`):**
   - Som procedural em WebAudio (`playDice()` com 7 quiques em madeira e `playPieceMove()` com deslize/batida e impacto de captura).
-  - Fichas torneadas em marfim/ébano com anéis concêntricos, dados 3D com pintas (`1..6`), palco animado de rolagem sobre o tabuleiro (`DiceRollStage`) e voo ponto a ponto das peças movidas e capturadas.
+  - Fichas torneadas em marfim/ébano com anéis concêntricos, dados 3D com pintas (`1..6`), palco animado de rolagem sobre o tabuleiro (`DiceRollStage`) e voo em arco parabólico com rastro dourado.
+  - Seleção facilitada com barra tátil nas pontas, pré-visualização de destinos únicos e combinados (soma de 2 dados ou `2×`/`3×`/`4×` em duplas), retirada (*bear-off*) direta ao tocar na peça e recompensa em dobro (**6 estrelas**) ao vencer sem o adversário retirar nenhuma peça.
+- **Ludo — Mesa Customizável, Vermelho Inferior Esquerdo & Peças Temáticas (`LudoGame` + `LudoVisuals`):**
+  - Tabuleiro rotacionado colocando **Você (Vermelho)** sempre no canto inferior esquerdo.
+  - Configuração livre de **Amigos + Robôs** (`2 a 4` jogadores no total) e seletor de estilo das peças (**Humano**, **Carro**, **Avião**, **Bicicleta**).
+  - Palco animado de rolagem do dado (`LudoDiceOverlay`) e movimento passo a passo das peças casa por casa.
 - **Overhaul Anime de Avatares, Equipamentos, Pets e Casa (`HouseShopModal` + `AvatarCanvas`):**
   - 6 personagens anime com sprites `.webp` de alta definição (`pennomi` LPC Anime), 8 equipamentos/auras ilustrados (`Ravenmore`), 6 pets ilustrados (`GameArt2D`, `Bucci.O`, OpenGameArt) e selos de raridade (`COMUM`, `RARO`, `ÉPICO`, `LENDÁRIO`).
   - 4 cenários de sala trocáveis estilo Visual Novel (`Spiral Atlas`: Quarto Dia, Quarto Noite, Cozinha e Jardim) com moldura em textura de madeira (`Polyhaven`), manifesto de proveniência (`documentation/asset-manifest.json`) e créditos Open Art no `DeveloperModal`.
@@ -31,5 +36,6 @@
 - Melhorias de tipografia e contraste mobile em botões, labels e HUD (`GameHud`, `HouseShopModal`, `SoccerGame`).
 
 ### Fixed
+- **Configurações:** removidos os botões redundantes de tema abaixo do bloco de toggles, mantendo exclusivamente o switch tátil de Modo Escuro (`Bege Conforto` / `Dark Milkfed`).
 - Ajuste de contraste da bolinha animada `60 FPS` no modo claro e eliminação de barra de rolagem horizontal nas pílulas de filtro do Hub.
 - Inclusão de `bonusStars` no cálculo de saldo da `HouseShopModal`.

@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Bike,
   Bot,
+  Car,
   ChevronLeft,
   Heart,
   HelpCircle,
   Maximize2,
+  Plane,
   Play,
   Smartphone,
   Star,
+  User,
   Users,
   X,
 } from 'lucide-react';
@@ -19,6 +23,7 @@ import {
   type Difficulty,
   type GameId,
 } from '../types/game';
+import type { LudoPieceStyle } from '../games/ludo/engine';
 import { useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { buildSessionKey, hasGameSession } from '../utils/sessionStorage';
@@ -32,7 +37,7 @@ interface DifficultyModalProps {
     gameId: GameId,
     difficulty: Difficulty,
     mode?: '1p' | '2p',
-    ludoPlayers?: 2 | 3 | 4,
+    ludoConfig?: { humans: 1 | 2 | 3 | 4; bots: 0 | 1 | 2 | 3 },
   ) => void;
 }
 
@@ -242,13 +247,17 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     toggleSoccerExtraTurn,
     checkersVariant,
     setCheckersVariant,
+    ludoPieceStyle,
+    setLudoPieceStyle,
+    ludoHumans,
+    ludoBots,
+    setLudoMatchCounts,
     favoriteGames,
     toggleFavoriteGame,
   } = useGameStore();
 
   const [selectedDiff, setSelectedDiff] = useState<Difficulty>('normal');
   const [showRules, setShowRules] = useState(false);
-  const [ludoLocalPlayers, setLudoLocalPlayers] = useState<2 | 3 | 4>(2);
 
   const game = GAMES_CATALOG.find((g) => g.id === gameId);
 
@@ -263,11 +272,18 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
   const visual = DIFF_VISUAL[selectedDiff];
   const record = progress[gameId][selectedDiff];
   const supportsGridFormat = gameId === 'arrows' || gameId === 'battleship';
-  const sessionVariant = supportsGridFormat ? `${selectedDiff}-${gridFormatMode}` : selectedDiff;
+  const ludoHasBots = ludoBots > 0;
+  const sessionVariant =
+    gameId === 'ludo'
+      ? `h${ludoHumans}-b${ludoBots}-${ludoHasBots ? selectedDiff : 'local'}`
+      : supportsGridFormat
+        ? `${selectedDiff}-${gridFormatMode}`
+        : selectedDiff;
   const inProgress1P = hasGameSession(buildSessionKey(gameId, sessionVariant));
-  const inProgress2P = game.supportsLocal2P
-    ? hasGameSession(buildSessionKey(gameId, '2p'))
-    : false;
+  const inProgress2P =
+    game.supportsLocal2P && gameId !== 'ludo'
+      ? hasGameSession(buildSessionKey(gameId, '2p'))
+      : false;
   const isFavorite = favoriteGames.includes(gameId);
   const totalGameStars =
     progress[gameId].easy.stars +
@@ -379,80 +395,93 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
               </div>
             ) : (
               <>
-                <motion.div
-                  key={selectedDiff}
-                  initial={{ scale: 0.88, opacity: 0.7 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                >
-                  <DifficultyMascot difficulty={selectedDiff} />
-                </motion.div>
-
-                <h3 className={`mt-2 text-2xl font-black tracking-tight uppercase ${visual.titleClass}`}>
-                  {getDifficultyLabelForGame(gameId, selectedDiff)}
-                </h3>
-
-                <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-                  <span className={`rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.badgeBg}`}>
-                    Nível {record.level}
-                  </span>
-                  <span className="text-xs font-bold text-[#5F524C] dark:text-slate-300">
-                    {getDiffSubtitle(gameId, selectedDiff, gridFormatMode)}
-                  </span>
-                </div>
-
-                {inProgress1P && (
-                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">
-                    <Play className="h-3 w-3 fill-current" />
-                    Partida salva em andamento
-                  </span>
-                )}
-
-                {/* Slider Tátil de 4 posições */}
-                <div className="mt-4 w-full px-1">
-                  <input
-                    type="range"
-                    data-difficulty-slider="true"
-                    aria-label="Selecionar nível de dificuldade"
-                    min={0}
-                    max={3}
-                    step={1}
-                    value={diffIndex}
-                    onChange={(e) => {
-                      const next = DIFF_ORDER[Number(e.target.value)] ?? 'normal';
-                      audioEngine.playTap();
-                      setSelectedDiff(next);
-                    }}
-                    style={{
-                      background: `linear-gradient(90deg, ${visual.trackFill} ${(diffIndex / 3) * 100}%, #D4C5B6 ${(diffIndex / 3) * 100}%)`,
-                    }}
-                    className="arcade-slider w-full cursor-pointer"
-                  />
-
-                  <div className="mt-2.5 grid grid-cols-4 gap-1">
-                    {DIFF_ORDER.map((d) => {
-                      const active = d === selectedDiff;
-                      return (
-                        <button
-                          key={d}
-                          type="button"
-                          data-diff-btn={d}
-                          onClick={() => {
-                            audioEngine.playTap();
-                            setSelectedDiff(d);
-                          }}
-                          className={`min-h-[38px] rounded-xl px-1 py-1 text-xs font-extrabold transition-all active:scale-95 ${
-                            active
-                              ? 'bg-[#2C2420] text-white shadow-xs dark:bg-[#FFE600] dark:text-slate-950'
-                              : 'text-[#5F524C] hover:bg-black/5 dark:text-slate-400'
-                          }`}
-                        >
-                          {getDifficultyLabelForGame(gameId, d)}
-                        </button>
-                      );
-                    })}
+                {gameId === 'ludo' && ludoBots === 0 ? (
+                  <div className="w-full py-1 text-center">
+                    <h3 className="text-lg font-black uppercase text-violet-700 dark:text-[#FFE600]">
+                      Mesa Local ({ludoHumans} Amigos)
+                    </h3>
+                    <p className="mt-1 text-xs font-bold text-[#5F524C] dark:text-slate-300">
+                      Sem robôs na partida • adicione robôs abaixo se quiser IA
+                    </p>
                   </div>
-                </div>
+                ) : (
+                  <>
+                    <motion.div
+                      key={selectedDiff}
+                      initial={{ scale: 0.88, opacity: 0.7 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+                    >
+                      <DifficultyMascot difficulty={selectedDiff} />
+                    </motion.div>
+
+                    <h3 className={`mt-2 text-2xl font-black tracking-tight uppercase ${visual.titleClass}`}>
+                      {getDifficultyLabelForGame(gameId, selectedDiff)}
+                    </h3>
+
+                    <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                      <span className={`rounded-lg px-2.5 py-0.5 text-xs font-extrabold ${visual.badgeBg}`}>
+                        Nível {record.level}
+                      </span>
+                      <span className="text-xs font-bold text-[#5F524C] dark:text-slate-300">
+                        {getDiffSubtitle(gameId, selectedDiff, gridFormatMode)}
+                      </span>
+                    </div>
+
+                    {inProgress1P && (
+                      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">
+                        <Play className="h-3 w-3 fill-current" />
+                        Partida salva em andamento
+                      </span>
+                    )}
+
+                    {/* Slider Tátil de 4 posições */}
+                    <div className="mt-4 w-full px-1">
+                      <input
+                        type="range"
+                        data-difficulty-slider="true"
+                        aria-label="Selecionar nível de dificuldade"
+                        min={0}
+                        max={3}
+                        step={1}
+                        value={diffIndex}
+                        onChange={(e) => {
+                          const next = DIFF_ORDER[Number(e.target.value)] ?? 'normal';
+                          audioEngine.playTap();
+                          setSelectedDiff(next);
+                        }}
+                        style={{
+                          background: `linear-gradient(90deg, ${visual.trackFill} ${(diffIndex / 3) * 100}%, #D4C5B6 ${(diffIndex / 3) * 100}%)`,
+                        }}
+                        className="arcade-slider w-full cursor-pointer"
+                      />
+
+                      <div className="mt-2.5 grid grid-cols-4 gap-1">
+                        {DIFF_ORDER.map((d) => {
+                          const active = d === selectedDiff;
+                          return (
+                            <button
+                              key={d}
+                              type="button"
+                              data-diff-btn={d}
+                              onClick={() => {
+                                audioEngine.playTap();
+                                setSelectedDiff(d);
+                              }}
+                              className={`min-h-[38px] rounded-xl px-1 py-1 text-xs font-extrabold transition-all active:scale-95 ${
+                                active
+                                  ? 'bg-[#2C2420] text-white shadow-xs dark:bg-[#FFE600] dark:text-slate-950'
+                                  : 'text-[#5F524C] hover:bg-black/5 dark:text-slate-400'
+                              }`}
+                            >
+                              {getDifficultyLabelForGame(gameId, d)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -543,29 +572,130 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
           )}
 
           {gameId === 'ludo' && (
-            <div className="milkfed-card rounded-3xl border p-3.5">
-              <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
-                Jogadores no Modo Local (vs. Amigo)
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {([2, 3, 4] as const).map((count) => (
-                  <button
-                    key={count}
-                    type="button"
-                    data-ludo-players-btn={count}
-                    onClick={() => {
-                      audioEngine.playTap();
-                      setLudoLocalPlayers(count);
-                    }}
-                    className={`min-h-[44px] rounded-2xl border px-2 py-2 text-sm font-extrabold transition-all active:scale-95 ${
-                      ludoLocalPlayers === count
-                        ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
-                        : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
-                    }`}
-                  >
-                    {count} Amigos
-                  </button>
-                ))}
+            <div className="flex flex-col gap-3">
+              {/* Tipo de Peça (vale para todos na partida) */}
+              <div className="milkfed-card rounded-3xl border p-3.5">
+                <p className="mb-2 text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                  Estilo das Peças
+                </p>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      { id: 'human', label: 'Humano', Icon: User },
+                      { id: 'car', label: 'Carro', Icon: Car },
+                      { id: 'plane', label: 'Avião', Icon: Plane },
+                      { id: 'bike', label: 'Bicicleta', Icon: Bike },
+                    ] as { id: LudoPieceStyle; label: string; Icon: typeof User }[]
+                  ).map(({ id, label, Icon }) => {
+                    const active = ludoPieceStyle === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        data-ludo-piece-style={id}
+                        onClick={() => {
+                          audioEngine.playTap();
+                          setLudoPieceStyle(id);
+                        }}
+                        className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-1.5 text-[11px] font-extrabold transition-all active:scale-95 ${
+                          active
+                            ? 'border-[#FF6B00] bg-amber-50 text-[#2C2420] ring-2 ring-[#FF6B00]/40 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                            : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                        }`}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Mesa: Você sempre Vermelho + Amigos + Robôs (total 2..4) */}
+              <div className="milkfed-card flex flex-col gap-2.5 rounded-3xl border p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-black uppercase text-[#5F524C] dark:text-slate-300">
+                    Mesa do Ludo ({ludoHumans + ludoBots}/4 jogadores)
+                  </p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-black text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                    <span className="h-2 w-2 rounded-full bg-rose-500" />
+                    Você: Vermelho (inf. esq.)
+                  </span>
+                </div>
+
+                <div>
+                  <p className="mb-1 text-[11px] font-bold text-[#5F524C] dark:text-slate-400">
+                    Amigos adicionais
+                  </p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {([0, 1, 2, 3] as const).map((friends) => {
+                      const active = ludoHumans - 1 === friends;
+                      return (
+                        <button
+                          key={friends}
+                          type="button"
+                          data-ludo-friends-btn={friends}
+                          onClick={() => {
+                            audioEngine.playTap();
+                            const nextHumans = friends + 1;
+                            const maxBots = Math.min(3, 4 - nextHumans);
+                            const minBots = nextHumans === 1 ? 1 : 0;
+                            const clampedBots = Math.max(minBots, Math.min(maxBots, ludoBots));
+                            setLudoMatchCounts(nextHumans, clampedBots);
+                          }}
+                          className={`min-h-[40px] rounded-xl border text-xs font-extrabold transition-all active:scale-95 ${
+                            active
+                              ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                              : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                          }`}
+                        >
+                          {friends === 0 ? 'Só você' : `+${friends} ${friends === 1 ? 'Amigo' : 'Amigos'}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-1 text-[11px] font-bold text-[#5F524C] dark:text-slate-400">
+                    Robôs (IA)
+                  </p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {([0, 1, 2, 3] as const).map((botsCount) => {
+                      const maxBotsForHumans = 4 - ludoHumans;
+                      const minBotsForHumans = ludoHumans === 1 ? 1 : 0;
+                      const allowed = botsCount >= minBotsForHumans && botsCount <= maxBotsForHumans;
+                      const active = ludoBots === botsCount;
+                      return (
+                        <button
+                          key={botsCount}
+                          type="button"
+                          data-ludo-bots-btn={botsCount}
+                          onClick={() => {
+                            audioEngine.playTap();
+                            let nextHumans = ludoHumans;
+                            if (nextHumans + botsCount > 4) {
+                              nextHumans = Math.max(1, 4 - botsCount) as 1 | 2 | 3 | 4;
+                            }
+                            if (nextHumans + botsCount < 2) {
+                              nextHumans = 2;
+                            }
+                            setLudoMatchCounts(nextHumans, botsCount);
+                          }}
+                          className={`min-h-[40px] rounded-xl border text-xs font-extrabold transition-all active:scale-95 ${
+                            active
+                              ? 'border-[#FF6B00] bg-amber-50 text-[#C2410C] dark:border-[#FF6B00] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                              : allowed
+                                ? 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+                                : 'milkfed-elevated text-[#5F524C]/55 opacity-70 dark:text-slate-500'
+                          }`}
+                        >
+                          {botsCount === 0 ? '0 Robô' : `${botsCount} ${botsCount === 1 ? 'Robô' : 'Robôs'}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -589,51 +719,55 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
               data-start-1p-btn="true"
               onClick={() => {
                 audioEngine.playTap();
-                onStart(gameId, selectedDiff, '1p');
+                if (gameId === 'ludo') {
+                  onStart(gameId, selectedDiff, ludoBots > 0 ? '1p' : '2p', {
+                    humans: ludoHumans,
+                    bots: ludoBots,
+                  });
+                } else {
+                  onStart(gameId, selectedDiff, '1p');
+                }
               }}
               className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-[#FF6B00] px-5 py-3 text-base font-black text-white uppercase shadow-lg active:scale-[0.98]"
             >
-              {game.supportsLocal2P ? <Bot className="h-6 w-6" /> : <Play className="h-5 w-5 fill-white" />}
+              {gameId === 'ludo' ? (
+                ludoBots > 0 ? <Bot className="h-6 w-6" /> : <Users className="h-6 w-6" />
+              ) : game.supportsLocal2P ? (
+                <Bot className="h-6 w-6" />
+              ) : (
+                <Play className="h-5 w-5 fill-white" />
+              )}
               <span>
-                {game.supportsLocal2P
-                  ? gameId === 'ludo'
+                {gameId === 'ludo'
+                  ? inProgress1P
+                    ? `Continuar (${ludoHumans}H + ${ludoBots}B)`
+                    : ludoBots === 0
+                      ? `Jogar com ${ludoHumans} Amigos`
+                      : ludoHumans === 1
+                        ? `Jogar vs. ${ludoBots} ${ludoBots === 1 ? 'Robô' : 'Robôs'}`
+                        : `Jogar (${ludoHumans} Amigos + ${ludoBots} ${ludoBots === 1 ? 'Robô' : 'Robôs'})`
+                  : game.supportsLocal2P
                     ? inProgress1P
-                      ? 'Continuar vs. 3 Bots'
-                      : 'Jogue vs. 3 Robôs'
-                    : inProgress1P
                       ? 'Continuar vs. Robô'
                       : 'Jogue vs. Robô'
-                  : inProgress1P
-                    ? 'Continuar Partida'
-                    : 'Jogar Agora'}
+                    : inProgress1P
+                      ? 'Continuar Partida'
+                      : 'Jogar Agora'}
               </span>
             </button>
 
-            {game.supportsLocal2P && (
+            {game.supportsLocal2P && gameId !== 'ludo' && (
               <button
                 type="button"
                 data-start-2p-btn="true"
                 onClick={() => {
                   audioEngine.playTap();
-                  onStart(
-                    gameId,
-                    selectedDiff,
-                    '2p',
-                    gameId === 'ludo' ? ludoLocalPlayers : undefined,
-                  );
+                  onStart(gameId, selectedDiff, '2p');
                 }}
                 className="flex min-h-[56px] w-full items-center justify-center gap-3 rounded-2xl bg-violet-600 px-5 py-3 text-base font-black text-white uppercase shadow-lg active:scale-[0.98]"
               >
                 <Users className="h-6 w-6" />
-                <span>
-                  {gameId === 'ludo'
-                    ? inProgress2P
-                      ? 'Continuar vs. Amigos'
-                      : `Jogue com ${ludoLocalPlayers} Amigos`
-                    : inProgress2P
-                      ? 'Continuar vs. Amigo'
-                      : 'Jogue vs. Amigo'}
-                </span>
+                <span>{inProgress2P ? 'Continuar vs. Amigo' : 'Jogue vs. Amigo'}</span>
               </button>
             )}
           </div>

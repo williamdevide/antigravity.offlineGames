@@ -1,13 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BASE_YARD_COORDS,
+  createCustomLudoState,
   createInitialLudoState,
   getMovableTokenIndices,
+  HOME_STRETCH_COORDS,
+  MAIN_TRACK_COORDS,
   moveLudoToken,
   rollLudoDiceState,
 } from '../ludo/engine';
 import { chooseLudoAiToken } from '../ludo/ai';
 
-describe('Ludo — Regras Clássicas e Bots', () => {
+describe('Ludo — Regras Clássicas, Mesa Customizada e Vermelho Inferior Esquerdo', () => {
+  it('posiciona sempre Vermelho (Você) no quadrante inferior esquerdo com trilha contínua', () => {
+    // Base do Vermelho fica em y > 9 e x < 6 (inferior esquerdo da grade 15x15)
+    for (const [x, y] of BASE_YARD_COORDS.red) {
+      expect(x).toBeLessThan(6);
+      expect(y).toBeGreaterThan(9);
+    }
+    // Saída do Vermelho começa em [6, 13] e entra na reta final pelo sul [7, 13..8]
+    expect(MAIN_TRACK_COORDS[0]).toEqual([6, 13]);
+    expect(HOME_STRETCH_COORDS.red[0]).toEqual([7, 13]);
+    expect(HOME_STRETCH_COORDS.red[5]).toEqual([7, 8]);
+  });
+
+  it('configura livremente combinação de Amigos + Robôs mantendo Você (Vermelho) humano', () => {
+    const duoBots = createCustomLudoState(2, 2);
+    expect(duoBots.activePlayers).toEqual(['red', 'green', 'yellow', 'blue']);
+    expect(duoBots.bots).toEqual({ red: false, green: false, yellow: true, blue: true });
+
+    const duel = createCustomLudoState(1, 1);
+    expect(duel.activePlayers).toEqual(['red', 'yellow']);
+    expect(duel.bots.red).toBe(false);
+    expect(duel.bots.yellow).toBe(true);
+  });
+
   it('permite sair da base apenas com 6 e anula jogada ao tirar três 6 seguidos', () => {
     let state = createInitialLudoState('1p');
     state = rollLudoDiceState(state, 4);

@@ -251,6 +251,121 @@ export function applyBackgammonMove(
   return { state: draft, hitOpponent };
 }
 
+export interface BackgammonCompoundMove {
+  from: number | 'bar';
+  to: number | 'off';
+  steps: BackgammonMove[];
+  totalPips: number;
+  hitsCount: number;
+}
+
+/**
+ * Calcula todos os destinos alcançáveis pela MESMA peça a partir de `source`:
+ * lance único (1 dado), soma de 2 dados (qualquer ordem válida no tabuleiro)
+ * e cadeias de 2, 3 ou 4 dados iguais nas duplas, sempre validando casas bloqueadas.
+ */
+export function getCompoundBackgammonMovesFrom(
+  state: BackgammonState,
+  source: number | 'bar',
+): BackgammonCompoundMove[] {
+  if (state.phase !== 'move' || state.dice.length === 0) return [];
+  const player = state.turn;
+  const bestByDest = new Map<string, BackgammonCompoundMove>();
+
+  const recordCandidate = (
+    dest: number | 'off',
+    steps: BackgammonMove[],
+    hitsCount: number,
+  ) => {
+    const key = String(dest);
+    const totalPips = steps.reduce((acc, s) => acc + s.die, 0);
+    const cand: BackgammonCompoundMove = {
+      from: source,
+      to: dest,
+      steps,
+      totalPips,
+      hitsCount,
+    };
+
+    const existing = bestByDest.get(key);
+    if (!existing) {
+      bestByDest.set(key, cand);
+      return;
+    }
+
+    // Para Bear-Off, prioriza a sequência que consome menos dados (mais econômica)
+    if (dest === 'off') {
+      if (
+        cand.steps.length < existing.steps.length ||
+        (cand.steps.length === existing.steps.length && cand.hitsCount > existing.hitsCount)
+      ) {
+        bestByDest.set(key, cand);
+      }
+      return;
+    }
+
+    // No tabuleiro, prefere o menor número de passos ou rota que capture mais blots intermediários
+    if (
+      cand.steps.length < existing.steps.length ||
+      (cand.steps.length === existing.steps.length && cand.hitsCount > existing.hitsCount)
+    ) {
+      bestByDest.set(key, cand);
+    }
+  };
+
+  const dfs = (
+    curState: BackgammonState,
+    curLoc: number | 'bar',
+    steps: BackgammonMove[],
+    hitsCount: number,
+  ) => {
+    const seenDice = new Set<number>();
+    for (const die of curState.dice) {
+      if (seenDice.has(die)) continue;
+      seenDice.add(die);
+
+      const move: BackgammonMove = {
+        from: curLoc,
+        to:
+          curLoc === 'bar'
+            ? player === 'w'
+              ? 24 - die
+              : die - 1
+            : (() => {
+                const target = player === 'w' ? curLoc - die : curLoc + die;
+                return target >= 0 && target <= 23 ? target : 'off';
+              })(),
+        die,
+      };
+
+      // Valida se este passo específico é legal no estado atual
+      const legalForDie = getLegalMovesForSingleDie(curState, die);
+      const isLegal = legalForDie.some((m) => m.from === move.from && m.to === move.to);
+      if (!isLegal) continue;
+
+      const { state: nextState, hitOpponent } = applyBackgammonMove(curState, move);
+      const nextSteps = [...steps, move];
+      const nextHits = hitsCount + (hitOpponent ? 1 : 0);
+
+      recordCandidate(move.to, nextSteps, nextHits);
+
+      // Só continua empurrando a mesma pedra se ela ainda está no tabuleiro e se o estado não passou a vez / terminou
+      if (
+        move.to !== 'off' &&
+        nextState.phase === 'move' &&
+        nextState.turn === player &&
+        nextState.bar[player] === 0 &&
+        nextState.dice.length > 0
+      ) {
+        dfs(nextState, move.to, nextSteps, nextHits);
+      }
+    }
+  };
+
+  dfs(state, source, [], 0);
+  return Array.from(bestByDest.values());
+}
+
 export function getPipCount(state: BackgammonState, player: BackgammonPlayer): number {
   let pips = state.bar[player] * 25;
   for (let i = 0; i < 24; i += 1) {

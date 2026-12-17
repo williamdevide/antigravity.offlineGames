@@ -29,7 +29,8 @@ type ActiveRoute =
       gameId: GameId;
       difficulty: Difficulty;
       mode: '1p' | '2p';
-      ludoPlayers: 2 | 3 | 4;
+      ludoHumans: 1 | 2 | 3 | 4;
+      ludoBots: 0 | 1 | 2 | 3;
     };
 
 export function App() {
@@ -92,10 +93,17 @@ export function App() {
     gameId: GameId,
     difficulty: Difficulty,
     mode: '1p' | '2p' = '1p',
-    ludoPlayers: 2 | 3 | 4 = 4,
+    ludoConfig: { humans: 1 | 2 | 3 | 4; bots: 0 | 1 | 2 | 3 } = { humans: 1, bots: 3 },
   ) => {
     setModalGameId(null);
-    setRoute({ screen: 'game', gameId, difficulty, mode, ludoPlayers });
+    setRoute({
+      screen: 'game',
+      gameId,
+      difficulty,
+      mode,
+      ludoHumans: ludoConfig.humans,
+      ludoBots: ludoConfig.bots,
+    });
   };
 
   return (
@@ -120,7 +128,7 @@ export function App() {
           </motion.div>
         ) : (
           <motion.div
-            key={`${route.gameId}-${route.difficulty}-${route.mode}-${route.ludoPlayers}`}
+            key={`${route.gameId}-${route.difficulty}-${route.mode}-${route.ludoHumans}-${route.ludoBots}`}
             initial={{ opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -18 }}
@@ -181,8 +189,8 @@ export function App() {
             {route.gameId === 'ludo' && (
               <LudoGame
                 difficulty={route.difficulty}
-                mode={route.mode}
-                localPlayers={route.ludoPlayers}
+                humans={route.ludoHumans}
+                bots={route.ludoBots}
                 onBack={() => setRoute({ screen: 'hub' })}
               />
             )}

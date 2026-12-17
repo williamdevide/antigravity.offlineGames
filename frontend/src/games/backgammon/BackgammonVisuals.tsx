@@ -12,8 +12,8 @@ interface BackgammonCheckerProps {
 
 const CHECKER_SIZE_CLASSES = {
   sm: 'h-3.5 w-3.5 text-[8px]',
-  md: 'h-5 w-5 sm:h-6 sm:w-6 text-[9px]',
-  lg: 'h-7 w-7 text-[10px]',
+  md: 'h-6 w-6 sm:h-7 sm:w-7 text-[10px]',
+  lg: 'h-8 w-8 text-[11px]',
 } as const;
 
 /**

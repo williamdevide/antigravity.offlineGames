@@ -19,6 +19,8 @@ import {
 } from '../data/cosmetics';
 import { NATIONAL_TEAMS } from '../games/soccer/teams';
 
+import type { LudoPieceStyle } from '../games/ludo/engine';
+
 export type ProgressMap = Record<GameId, Record<Difficulty, DifficultyProgress>>;
 
 export type SoccerMatchFormat = '3goals' | '5goals' | '3min';
@@ -87,6 +89,9 @@ interface GameStoreState {
   checkersVariant: CheckersVariant;
   battleshipAiTurnSeconds: number;
   gridFormatMode: GridFormatMode;
+  ludoPieceStyle: LudoPieceStyle;
+  ludoHumans: 1 | 2 | 3 | 4;
+  ludoBots: 0 | 1 | 2 | 3;
   favoriteGames: GameId[];
   progress: ProgressMap;
   bonusStars: number;
@@ -114,6 +119,8 @@ interface GameStoreState {
   setCheckersVariant: (variant: CheckersVariant) => void;
   setBattleshipAiTurnSeconds: (seconds: number) => void;
   setGridFormatMode: (mode: GridFormatMode) => void;
+  setLudoPieceStyle: (style: LudoPieceStyle) => void;
+  setLudoMatchCounts: (humans: number, bots: number) => void;
   toggleFavoriteGame: (gameId: GameId) => void;
   completeLevel: (gameId: GameId, difficulty: Difficulty, earnedStars: number, score?: number) => number;
   awardBonusStars: (amount: number) => number;
@@ -254,6 +261,9 @@ export const useGameStore = create<GameStoreState>()(
       checkersVariant: 'br',
       battleshipAiTurnSeconds: 3,
       gridFormatMode: 'portrait',
+      ludoPieceStyle: 'human',
+      ludoHumans: 1,
+      ludoBots: 3,
       favoriteGames: [],
       progress: createInitialProgressMap(),
       bonusStars: 0,
@@ -309,6 +319,17 @@ export const useGameStore = create<GameStoreState>()(
           battleshipAiTurnSeconds: Math.max(1, Math.min(5, Math.round(seconds))),
         }),
       setGridFormatMode: (mode) => set({ gridFormatMode: mode }),
+      setLudoPieceStyle: (style) => set({ ludoPieceStyle: style }),
+      setLudoMatchCounts: (humans, bots) => {
+        const h = Math.max(1, Math.min(4, Math.round(humans)));
+        const maxBots = Math.min(3, 4 - h);
+        const minBots = h === 1 ? 1 : 0;
+        const b = Math.max(minBots, Math.min(maxBots, Math.round(bots)));
+        set({
+          ludoHumans: h as 1 | 2 | 3 | 4,
+          ludoBots: b as 0 | 1 | 2 | 3,
+        });
+      },
       toggleFavoriteGame: (gameId) =>
         set((state) => {
           const exists = state.favoriteGames.includes(gameId);
@@ -330,7 +351,7 @@ export const useGameStore = create<GameStoreState>()(
               [difficulty]: {
                 level: nextLevel,
                 wins: current.wins + 1,
-                stars: current.stars + Math.max(1, Math.min(3, earnedStars)),
+                stars: current.stars + Math.max(1, Math.min(6, earnedStars)),
                 bestScore: Math.max(current.bestScore, score),
               },
             },
@@ -574,6 +595,22 @@ export const useGameStore = create<GameStoreState>()(
           checkersVariant: validCheckersVariant,
           battleshipAiTurnSeconds: validAiSeconds,
           gridFormatMode: validGridFormat,
+          ludoPieceStyle:
+            typed?.ludoPieceStyle === 'car' ||
+            typed?.ludoPieceStyle === 'plane' ||
+            typed?.ludoPieceStyle === 'bike'
+              ? typed.ludoPieceStyle
+              : 'human',
+          ludoHumans:
+            typeof typed?.ludoHumans === 'number' && typed.ludoHumans >= 1 && typed.ludoHumans <= 4
+              ? (Math.round(typed.ludoHumans) as 1 | 2 | 3 | 4)
+              : 1,
+          ludoBots:
+            typeof typed?.ludoBots === 'number' &&
+            typed.ludoBots >= 0 &&
+            typed.ludoBots <= 3
+              ? (Math.round(typed.ludoBots) as 0 | 1 | 2 | 3)
+              : 3,
           favoriteGames: validFavorites,
           progress: mergedProgress,
           bonusStars: validBonusStars,

@@ -277,40 +277,6 @@ export function SettingsModal({
               </div>
             </div>
 
-            {/* Botões explícitos de tema para compatibilidade rápida e acessibilidade */}
-            <div className="milkfed-card grid grid-cols-2 gap-2.5 rounded-3xl border p-3 shadow-xs">
-              <button
-                type="button"
-                data-theme-option="light"
-                onClick={() => {
-                  audioEngine.playTap();
-                  setTheme('light');
-                }}
-                className={`min-h-[44px] rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
-                  theme === 'light'
-                    ? 'border-[#C2410C] bg-[#EDE4DC] text-[#2C2420] ring-2 ring-[#FF6B00]/40'
-                    : 'border-transparent bg-transparent text-[#5F524C] dark:text-slate-400'
-                }`}
-              >
-                Bege Conforto (Claro)
-              </button>
-              <button
-                type="button"
-                data-theme-option="dark"
-                onClick={() => {
-                  audioEngine.playTap();
-                  setTheme('dark');
-                }}
-                className={`min-h-[44px] rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
-                  theme === 'dark'
-                    ? 'border-[#FF6B00] bg-[#1E222D] text-[#F0F4F8] ring-2 ring-[#FF6B00]/40'
-                    : 'border-transparent bg-transparent text-[#5F524C] dark:text-slate-400'
-                }`}
-              >
-                Dark Milkfed
-              </button>
-            </div>
-
             {/* Atalhos institucionais grandes */}
             <div className="mt-auto flex flex-col gap-2.5 pt-2">
               <div className="grid grid-cols-2 gap-3">

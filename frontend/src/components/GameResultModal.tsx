@@ -177,16 +177,16 @@ export function GameResultModal({
 
             {won && stars > 0 && (
               <div className="mt-3 flex flex-col items-center gap-1.5">
-                <div className="flex items-center justify-center gap-2">
-                  {[1, 2, 3].map((idx) => (
+                <div className={`flex flex-wrap items-center justify-center ${stars > 3 ? 'gap-1.5' : 'gap-2'}`}>
+                  {Array.from({ length: Math.max(3, stars) }, (_, i) => i + 1).map((idx) => (
                     <motion.div
                       key={idx}
                       initial={{ scale: 0, rotate: -30 }}
                       animate={{ scale: [0, 1.25, 1], rotate: 0 }}
-                      transition={{ delay: idx * 0.11, type: 'spring' }}
+                      transition={{ delay: idx * 0.08, type: 'spring' }}
                     >
                       <Star
-                        className={`h-8 w-8 ${
+                        className={`${stars > 3 ? 'h-6 w-6' : 'h-8 w-8'} ${
                           idx <= stars
                             ? 'fill-amber-400 text-amber-400 drop-shadow-xs'
                             : 'text-slate-200 dark:text-slate-700'

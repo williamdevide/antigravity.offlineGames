@@ -1,25 +1,27 @@
 export type LudoColor = 'red' | 'green' | 'yellow' | 'blue';
+export type LudoPieceStyle = 'human' | 'car' | 'plane' | 'bike';
 
 export const LUDO_COLORS: LudoColor[] = ['red', 'green', 'yellow', 'blue'];
 
 // 52 casas principais no sentido horário em grade 15x15 (col, row)
+// Rotacionado para Vermelho (Você) ficar SEMPRE no canto inferior esquerdo!
 export const MAIN_TRACK_COORDS: [number, number][] = [
-  // Saída Vermelho (bottom-left -> direita até col 5, sobe col 6)
-  [1, 6], [2, 6], [3, 6], [4, 6], [5, 6],
-  [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0],
-  [7, 0], [8, 0],
-  // Desce col 8 (zona Verde)
-  [8, 1], [8, 2], [8, 3], [8, 4], [8, 5],
-  [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [14, 6],
-  [14, 7], [14, 8],
-  // Esquerda row 8 (zona Amarela)
-  [13, 8], [12, 8], [11, 8], [10, 8], [9, 8],
-  [8, 9], [8, 10], [8, 11], [8, 12], [8, 13], [8, 14],
-  [7, 14], [6, 14],
-  // Sobe col 6 (zona Azul)
+  // Saída Vermelho (inferior esquerdo -> sobe col 6, dobra à esquerda na row 8)
   [6, 13], [6, 12], [6, 11], [6, 10], [6, 9],
   [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
   [0, 7], [0, 6],
+  // Zona Verde (superior esquerdo -> direita row 6, sobe col 6)
+  [1, 6], [2, 6], [3, 6], [4, 6], [5, 6],
+  [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0],
+  [7, 0], [8, 0],
+  // Zona Amarela (superior direito -> desce col 8, direita row 6)
+  [8, 1], [8, 2], [8, 3], [8, 4], [8, 5],
+  [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [14, 6],
+  [14, 7], [14, 8],
+  // Zona Azul (inferior direito -> esquerda row 8, desce col 8 até row 14)
+  [13, 8], [12, 8], [11, 8], [10, 8], [9, 8],
+  [8, 9], [8, 10], [8, 11], [8, 12], [8, 13], [8, 14],
+  [7, 14], [6, 14],
 ];
 
 export const START_TRACK_INDEX: Record<LudoColor, number> = {
@@ -33,17 +35,17 @@ export const START_TRACK_INDEX: Record<LudoColor, number> = {
 export const SAFE_TRACK_INDICES = new Set<number>([0, 8, 13, 21, 26, 34, 39, 47]);
 
 export const HOME_STRETCH_COORDS: Record<LudoColor, [number, number][]> = {
-  red: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
-  green: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
-  yellow: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
-  blue: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+  red: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+  green: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
+  yellow: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+  blue: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
 };
 
 export const BASE_YARD_COORDS: Record<LudoColor, [number, number][]> = {
-  red: [[1.8, 1.8], [3.5, 1.8], [1.8, 3.5], [3.5, 3.5]],
-  green: [[10.8, 1.8], [12.5, 1.8], [10.8, 3.5], [12.5, 3.5]],
-  yellow: [[10.8, 10.8], [12.5, 10.8], [10.8, 12.5], [12.5, 12.5]],
-  blue: [[1.8, 10.8], [3.5, 10.8], [1.8, 12.5], [3.5, 12.5]],
+  red: [[1.8, 10.8], [3.5, 10.8], [1.8, 12.5], [3.5, 12.5]],
+  green: [[1.8, 1.8], [3.5, 1.8], [1.8, 3.5], [3.5, 3.5]],
+  yellow: [[10.8, 1.8], [12.5, 1.8], [10.8, 3.5], [12.5, 3.5]],
+  blue: [[10.8, 10.8], [12.5, 10.8], [10.8, 12.5], [12.5, 12.5]],
 };
 
 export interface LudoState {
@@ -58,29 +60,37 @@ export interface LudoState {
   statusText: string;
 }
 
-export function createInitialLudoState(
-  mode: '1p' | '2p',
-  playerCount: 2 | 3 | 4 = 4,
+export function createCustomLudoState(
+  humans: number = 1,
+  bots: number = 3,
 ): LudoState {
-  const activePlayers: LudoColor[] =
-    mode === '1p'
-      ? ['red', 'green', 'yellow', 'blue']
-      : playerCount === 2
-        ? ['red', 'yellow']
-        : playerCount === 3
-          ? ['red', 'green', 'yellow']
-          : ['red', 'green', 'yellow', 'blue'];
+  const h = Math.max(1, Math.min(4, Math.round(humans)));
+  const maxB = Math.min(3, 4 - h);
+  const minB = h === 1 ? 1 : 0;
+  const b = Math.max(minB, Math.min(maxB, Math.round(bots)));
+  const total = h + b;
 
-  const bots: Record<LudoColor, boolean> = {
+  const activePlayers: LudoColor[] =
+    total === 2
+      ? ['red', 'yellow']
+      : total === 3
+        ? ['red', 'green', 'yellow']
+        : ['red', 'green', 'yellow', 'blue'];
+
+  const botsMap: Record<LudoColor, boolean> = {
     red: false,
-    green: mode === '1p',
-    yellow: mode === '1p',
-    blue: mode === '1p',
+    green: false,
+    yellow: false,
+    blue: false,
   };
+
+  activePlayers.forEach((color, idx) => {
+    botsMap[color] = idx >= h;
+  });
 
   return {
     activePlayers,
-    bots,
+    bots: botsMap,
     tokens: {
       red: [-1, -1, -1, -1],
       green: [-1, -1, -1, -1],
@@ -94,6 +104,16 @@ export function createInitialLudoState(
     winner: null,
     statusText: 'Role o dado!',
   };
+}
+
+export function createInitialLudoState(
+  mode: '1p' | '2p',
+  playerCount: 2 | 3 | 4 = 4,
+): LudoState {
+  if (mode === '1p') {
+    return createCustomLudoState(1, 3);
+  }
+  return createCustomLudoState(playerCount, 0);
 }
 
 export function getAbsoluteTrackIndex(color: LudoColor, steps: number): number | null {

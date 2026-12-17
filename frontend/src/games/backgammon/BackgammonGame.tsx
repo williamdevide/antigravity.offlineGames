@@ -19,8 +19,10 @@ import {
   applyBackgammonMove,
   createInitialBackgammonState,
   getAllLegalBackgammonMoves,
+  getCompoundBackgammonMovesFrom,
   getPipCount,
   rollBackgammonDice,
+  type BackgammonCompoundMove,
   type BackgammonMove,
   type BackgammonPlayer,
   type BackgammonState,
@@ -41,6 +43,8 @@ interface FlyingCheckerAnim {
   fromY: number;
   toX: number;
   toY: number;
+  arcMidX: number;
+  arcMidY: number;
   hideDestinationPoint: number | 'off';
   captured?: {
     owner: BackgammonPlayer;
@@ -57,8 +61,17 @@ const BOTTOM_POINTS = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 
 const ROLL_DURATION_MS = 560;
 const ROLL_SETTLE_OVERLAY_MS = 650;
-const MOVE_FLIGHT_MS = 290;
-const LAND_PULSE_MS = 340;
+const MOVE_FLIGHT_MS = 380;
+const LAND_PULSE_MS = 420;
+
+function formatStepLabel(steps: BackgammonMove[]): string {
+  if (steps.length === 1) return String(steps[0].die);
+  const first = steps[0].die;
+  if (steps.every((s) => s.die === first)) {
+    return `${first}×${steps.length}`;
+  }
+  return steps.map((s) => s.die).join('+');
+}
 
 export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps) {
   const { progress, completeLevel, recordDefeat } = useGameStore();
@@ -80,6 +93,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
   const [showDiceOverlay, setShowDiceOverlay] = useState(false);
   const [previewDice, setPreviewDice] = useState<[number, number]>([3, 5]);
   const [movingAnim, setMovingAnim] = useState<FlyingCheckerAnim | null>(null);
+  const [isChainedFlight, setIsChainedFlight] = useState(false);
   const [lastMove, setLastMove] = useState<{ from: number | 'bar'; to: number | 'off' } | null>(null);
   const [lastLandedPoint, setLastLandedPoint] = useState<number | 'off' | null>(null);
   const [pauseOverlay, setPauseOverlay] = useState<PauseOverlayMode>('none');
@@ -94,7 +108,13 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
   const boardRef = useRef<HTMLDivElement | null>(null);
   const pointRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const barRef = useRef<HTMLButtonElement | null>(null);
-  const offRef = useRef<HTMLDivElement | null>(null);
+  const whiteOffRef = useRef<HTMLDivElement | null>(null);
+  const blackOffRef = useRef<HTMLDivElement | null>(null);
+
+  // Fila de passos para lances combinados (ex: soma de 2, 3 ou 4 dados)
+  const pendingStepsRef = useRef<BackgammonMove[]>([]);
+  const gameStateRef = useRef<BackgammonState>(gameState);
+  gameStateRef.current = gameState;
 
   // Timers gerenciados para limpeza segura no unmount / reinício / desfazer
   const rollTimerRef = useRef<number | null>(null);
@@ -105,6 +125,8 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
   const animCounterRef = useRef(0);
 
   const clearAllTimers = useCallback(() => {
+    pendingStepsRef.current = [];
+    setIsChainedFlight(false);
     if (rollTimerRef.current !== null) {
       window.clearTimeout(rollTimerRef.current);
       rollTimerRef.current = null;
@@ -130,9 +152,25 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
   useEffect(() => () => clearAllTimers(), [clearAllTimers]);
 
   const legalMoves = useMemo(() => getAllLegalBackgammonMoves(gameState), [gameState]);
-  const movesFromSelected = useMemo(
-    () => (selectedSource !== null ? legalMoves.filter((m) => m.from === selectedSource) : []),
-    [legalMoves, selectedSource],
+  const compoundMovesFromSelected = useMemo(
+    () =>
+      selectedSource !== null
+        ? getCompoundBackgammonMovesFrom(gameState, selectedSource)
+        : [],
+    [gameState, selectedSource],
+  );
+  const compoundByTarget = useMemo(() => {
+    const map = new Map<number, BackgammonCompoundMove>();
+    for (const cm of compoundMovesFromSelected) {
+      if (typeof cm.to === 'number') {
+        map.set(cm.to, cm);
+      }
+    }
+    return map;
+  }, [compoundMovesFromSelected]);
+  const offCompoundMove = useMemo(
+    () => compoundMovesFromSelected.find((cm) => cm.to === 'off') ?? null,
+    [compoundMovesFromSelected],
   );
   const movableSources = useMemo(
     () => new Set(legalMoves.map((m) => m.from)),
@@ -141,7 +179,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
 
   // Mede o centro de uma peça ou pilha relativo ao container do tabuleiro
   const measureSlotCenter = useCallback(
-    (loc: number | 'bar' | 'off', stackIndex: number): { x: number; y: number } => {
+    (loc: number | 'bar' | 'off', stackIndex: number, owner: BackgammonPlayer): { x: number; y: number } => {
       const boardEl = boardRef.current;
       if (!boardEl) return { x: 160, y: 180 };
       const br = boardEl.getBoundingClientRect();
@@ -154,19 +192,21 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
       }
 
       if (loc === 'off') {
-        const el = offRef.current;
-        if (!el) return { x: br.width - 36, y: br.height / 2 };
-        const r = el.getBoundingClientRect();
-        return { x: r.left - br.left + r.width / 2, y: r.top - br.top + r.height / 2 };
+        const trayEl = owner === 'w' ? whiteOffRef.current : blackOffRef.current;
+        if (trayEl) {
+          const r = trayEl.getBoundingClientRect();
+          return { x: r.left - br.left + r.width / 2, y: r.top - br.top + r.height / 2 };
+        }
+        return { x: owner === 'w' ? 56 : br.width - 56, y: -16 };
       }
 
       const ptEl = pointRefs.current[loc];
       if (!ptEl) return { x: br.width / 2, y: br.height / 2 };
       const r = ptEl.getBoundingClientRect();
       const isTop = loc >= 12;
-      const stepPx = br.height >= 390 ? 24 : 21;
+      const stepPx = br.height >= 400 ? 27 : 24;
       const visualSlot = Math.max(0, Math.min(4, stackIndex));
-      const offsetFromEdge = 15 + visualSlot * stepPx;
+      const offsetFromEdge = 17 + visualSlot * stepPx;
 
       return {
         x: r.left - br.left + r.width / 2,
@@ -187,19 +227,22 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
   }, [gameState, result, sessionKey]);
 
   useEffect(() => {
-    if (result || movingAnim || rollingAnim || gameState.phase !== 'finished' || !gameState.winner) return;
+    if (result || movingAnim || isChainedFlight || rollingAnim || gameState.phase !== 'finished' || !gameState.winner) {
+      return;
+    }
     if (mode === '1p') {
       if (gameState.winner === 'w') {
         const isGammon = gameState.off.b === 0;
-        const stars = isGammon || difficulty === 'hard' || difficulty === 'extraHard' ? 3 : 2;
-        completeLevel('backgammon', difficulty, stars, 600);
+        const baseStars = difficulty === 'hard' || difficulty === 'extraHard' ? 3 : 2;
+        const stars = isGammon ? 6 : baseStars;
+        completeLevel('backgammon', difficulty, stars, isGammon ? 1200 : 600);
         audioEngine.playVictory();
         triggerHaptic([20, 40, 25]);
         setResult({
           won: true,
           stars,
           subtitle: isGammon
-            ? 'Gamão perfeito! Você retirou todas as 15 pedras antes da IA!'
+            ? 'Gamão perfeito! Adversário não retirou nenhuma peça — 6 estrelas em dobro!'
             : 'Todas as suas 15 pedras saíram do tabuleiro primeiro!',
         });
       } else {
@@ -213,17 +256,42 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         });
       }
     } else {
+      const isGammon =
+        (gameState.winner === 'w' && gameState.off.b === 0) ||
+        (gameState.winner === 'b' && gameState.off.w === 0);
       audioEngine.playVictory();
       setResult({
         won: true,
-        stars: 3,
+        stars: isGammon ? 6 : 3,
         subtitle: gameState.winner === 'w' ? 'Pedras Claras (J1) venceram!' : 'Pedras Escuras (J2) venceram!',
       });
     }
-  }, [completeLevel, difficulty, gameState.off.b, gameState.phase, gameState.winner, mode, movingAnim, recordDefeat, result, rollingAnim]);
+  }, [
+    completeLevel,
+    difficulty,
+    gameState.off.b,
+    gameState.off.w,
+    gameState.phase,
+    gameState.winner,
+    isChainedFlight,
+    mode,
+    movingAnim,
+    recordDefeat,
+    result,
+    rollingAnim,
+  ]);
 
   const handleRollDice = useCallback(() => {
-    if (gameState.phase !== 'roll' || rollingAnim || movingAnim || pauseOverlay !== 'none' || result) return;
+    if (
+      gameState.phase !== 'roll' ||
+      rollingAnim ||
+      movingAnim ||
+      isChainedFlight ||
+      pauseOverlay !== 'none' ||
+      result
+    ) {
+      return;
+    }
 
     if (rollTimerRef.current !== null) window.clearTimeout(rollTimerRef.current);
     if (rollTickRef.current !== null) window.clearInterval(rollTickRef.current);
@@ -264,27 +332,29 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         rollOverlayTimerRef.current = null;
       }, ROLL_SETTLE_OVERLAY_MS);
     }, ROLL_DURATION_MS);
-  }, [gameState.phase, movingAnim, pauseOverlay, result, rollingAnim]);
+  }, [gameState.phase, isChainedFlight, movingAnim, pauseOverlay, result, rollingAnim]);
 
-  const executeMove = useCallback(
-    (move: BackgammonMove) => {
-      if (movingAnim || rollingAnim) return;
-
-      const mover = gameState.turn;
+  // Executa um passo com animação de voo parabólico e dispara próximo passo da fila se houver
+  const runSingleAnimatedStep = useCallback(
+    (step: BackgammonMove, baseState: BackgammonState) => {
+      const mover = baseState.turn;
+      const opp: BackgammonPlayer = mover === 'w' ? 'b' : 'w';
       const fromStackCount =
-        move.from === 'bar' ? gameState.bar[mover] : Math.abs(gameState.points[move.from]);
-      const { state: next, hitOpponent } = applyBackgammonMove(gameState, move);
+        step.from === 'bar' ? baseState.bar[mover] : Math.abs(baseState.points[step.from]);
+      const { state: next, hitOpponent } = applyBackgammonMove(baseState, step);
       const toStackCount =
-        move.to === 'off' ? next.off[mover] : Math.abs(next.points[move.to]);
+        step.to === 'off' ? next.off[mover] : Math.abs(next.points[step.to]);
 
-      const fromPos = measureSlotCenter(move.from, Math.max(0, fromStackCount - 1));
-      const toPos = measureSlotCenter(move.to, Math.max(0, toStackCount - 1));
+      const fromPos = measureSlotCenter(step.from, Math.max(0, fromStackCount - 1), mover);
+      const toPos = measureSlotCenter(step.to, Math.max(0, toStackCount - 1), mover);
+      const midX = (fromPos.x + toPos.x) / 2;
+      const dist = Math.hypot(toPos.x - fromPos.x, toPos.y - fromPos.y);
+      const midY = Math.min(fromPos.y, toPos.y) - Math.min(48, Math.max(22, dist * 0.24));
 
       let capturedFlight: FlyingCheckerAnim['captured'];
-      if (hitOpponent && move.to !== 'off') {
-        const opp: BackgammonPlayer = mover === 'w' ? 'b' : 'w';
-        const hitStart = measureSlotCenter(move.to, 0);
-        const barTarget = measureSlotCenter('bar', 0);
+      if (hitOpponent && step.to !== 'off') {
+        const hitStart = measureSlotCenter(step.to, 0, opp);
+        const barTarget = measureSlotCenter('bar', 0, opp);
         capturedFlight = {
           owner: opp,
           fromX: hitStart.x,
@@ -300,10 +370,9 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
       animCounterRef.current += 1;
       const animKey = animCounterRef.current;
 
-      setTurnHistory((prev) => (next.turn === gameState.turn ? [...prev, gameState] : []));
-      setLastMove({ from: move.from, to: move.to });
+      gameStateRef.current = next;
+      setLastMove({ from: step.from, to: step.to });
       setGameState(next);
-      setSelectedSource(null);
       setMovingAnim({
         key: animKey,
         owner: mover,
@@ -311,7 +380,9 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         fromY: fromPos.y,
         toX: toPos.x,
         toY: toPos.y,
-        hideDestinationPoint: move.to,
+        arcMidX: midX,
+        arcMidY: midY,
+        hideDestinationPoint: step.to,
         captured: capturedFlight,
       });
 
@@ -321,14 +392,42 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
       moveTimerRef.current = window.setTimeout(() => {
         moveTimerRef.current = null;
         setMovingAnim(null);
-        setLastLandedPoint(move.to);
+        setLastLandedPoint(step.to);
         landTimerRef.current = window.setTimeout(() => {
           landTimerRef.current = null;
           setLastLandedPoint(null);
         }, LAND_PULSE_MS);
+
+        const nextInQueue = pendingStepsRef.current.shift();
+        if (nextInQueue) {
+          runSingleAnimatedStep(nextInQueue, gameStateRef.current);
+        } else {
+          setIsChainedFlight(false);
+        }
       }, MOVE_FLIGHT_MS);
     },
-    [gameState, measureSlotCenter, movingAnim, rollingAnim],
+    [measureSlotCenter],
+  );
+
+  const executeStepsSequence = useCallback(
+    (steps: BackgammonMove[]) => {
+      if (steps.length === 0 || movingAnim || isChainedFlight || rollingAnim) return;
+
+      const snapshotBefore = gameStateRef.current;
+      // Determina o turno final após aplicar todos os passos para manter Desfazer coerente no turno do jogador
+      let sim = snapshotBefore;
+      for (const s of steps) {
+        sim = applyBackgammonMove(sim, s).state;
+      }
+      setTurnHistory((prev) => (sim.turn === snapshotBefore.turn ? [...prev, snapshotBefore] : []));
+      setSelectedSource(null);
+
+      const [first, ...rest] = steps;
+      pendingStepsRef.current = rest;
+      setIsChainedFlight(rest.length > 0);
+      runSingleAnimatedStep(first, snapshotBefore);
+    },
+    [isChainedFlight, movingAnim, rollingAnim, runSingleAnimatedStep],
   );
 
   // IA automática para Pretas no 1P (aguarda rolagem e voo de peças concluírem)
@@ -341,6 +440,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
       result ||
       rollingAnim ||
       movingAnim ||
+      isChainedFlight ||
       showDiceOverlay
     ) {
       return;
@@ -352,16 +452,17 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
     if (gameState.phase === 'move') {
       const t = window.setTimeout(() => {
         const move = chooseBackgammonAiMove(gameState, difficulty);
-        if (move) executeMove(move);
+        if (move) executeStepsSequence([move]);
       }, 340);
       return () => window.clearTimeout(t);
     }
   }, [
     difficulty,
-    executeMove,
+    executeStepsSequence,
     gameState,
     handleRollDice,
     isAiTurn,
+    isChainedFlight,
     movingAnim,
     pauseOverlay,
     result,
@@ -370,40 +471,81 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
   ]);
 
   const handlePointTap = (pointIdx: number) => {
-    if (isAiTurn || gameState.phase !== 'move' || rollingAnim || movingAnim || pauseOverlay !== 'none' || result) {
+    if (
+      isAiTurn ||
+      gameState.phase !== 'move' ||
+      rollingAnim ||
+      movingAnim ||
+      isChainedFlight ||
+      pauseOverlay !== 'none' ||
+      result
+    ) {
       return;
     }
 
-    const matchingMove = movesFromSelected.find((m) => m.to === pointIdx);
-    if (matchingMove) {
-      executeMove(matchingMove);
+    // 1. Se o ponto tocado é destino direto ou combinado da peça selecionada, executa o voo
+    const matchedCompound = compoundByTarget.get(pointIdx);
+    if (matchedCompound) {
+      executeStepsSequence(matchedCompound.steps);
       return;
     }
 
+    // 2. Se tocou novamente na própria peça selecionada e ela pode sair (bear-off), retira direto
+    if (selectedSource === pointIdx) {
+      if (offCompoundMove) {
+        executeStepsSequence(offCompoundMove.steps);
+        return;
+      }
+      setSelectedSource(null);
+      return;
+    }
+
+    // 3. Se tocou numa peça movível
     if (movableSources.has(pointIdx)) {
+      const movesFromPoint = getCompoundBackgammonMovesFrom(gameState, pointIdx);
+      const onlyOff = movesFromPoint.find((m) => m.to === 'off');
+      const boardTargets = movesFromPoint.filter((m) => typeof m.to === 'number');
+
+      // Retira direto no 1º toque quando sair do tabuleiro é o único destino da peça
+      if (onlyOff && boardTargets.length === 0) {
+        executeStepsSequence(onlyOff.steps);
+        return;
+      }
+
       audioEngine.playTap();
-      setSelectedSource(selectedSource === pointIdx ? null : pointIdx);
+      setSelectedSource(pointIdx);
       return;
     }
+
     setSelectedSource(null);
   };
 
   const handleBarTap = () => {
-    if (isAiTurn || gameState.phase !== 'move' || rollingAnim || movingAnim || !movableSources.has('bar')) {
+    if (
+      isAiTurn ||
+      gameState.phase !== 'move' ||
+      rollingAnim ||
+      movingAnim ||
+      isChainedFlight ||
+      !movableSources.has('bar')
+    ) {
       return;
     }
     audioEngine.playTap();
     setSelectedSource(selectedSource === 'bar' ? null : 'bar');
   };
 
-  const handleBearOffTap = () => {
-    if (isAiTurn || gameState.phase !== 'move' || rollingAnim || movingAnim) return;
-    const offMove = movesFromSelected.find((m) => m.to === 'off');
-    if (offMove) executeMove(offMove);
+  const handleBearOffTrayTap = () => {
+    if (isAiTurn || gameState.phase !== 'move' || rollingAnim || movingAnim || isChainedFlight) return;
+    if (offCompoundMove) {
+      executeStepsSequence(offCompoundMove.steps);
+    }
   };
 
   const handleUndo = () => {
-    if (turnHistory.length === 0 || isAiTurn || movingAnim || rollingAnim || result) return;
+    if (turnHistory.length === 0 || isAiTurn || movingAnim || isChainedFlight || rollingAnim || result) {
+      return;
+    }
     clearAllTimers();
     audioEngine.playTap();
     setGameState(turnHistory[turnHistory.length - 1]);
@@ -477,8 +619,10 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
     const visibleCheckers = Math.min(5, displayCount);
 
     const isSelected = selectedSource === idx;
-    const isTarget = movesFromSelected.some((m) => m.to === idx);
-    const canPick = !isAiTurn && !movingAnim && !rollingAnim && movableSources.has(idx);
+    const targetCompound = compoundByTarget.get(idx);
+    const isTarget = Boolean(targetCompound);
+    const canPick =
+      !isAiTurn && !movingAnim && !isChainedFlight && !rollingAnim && movableSources.has(idx);
     const isDarkTri = idx % 2 === 0;
     const isRecentTrail = lastMove?.from === idx || lastMove?.to === idx;
     const isLandedNow = lastLandedPoint === idx;
@@ -492,16 +636,18 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         type="button"
         data-backgammon-point={idx}
         onClick={() => handlePointTap(idx)}
-        className={`relative flex h-full flex-1 flex-col items-center transition-colors ${
-          isTop ? 'justify-start pt-1' : 'justify-end pb-1'
+        className={`relative flex h-full flex-1 flex-col items-center transition-colors active:bg-amber-400/25 ${
+          isTop ? 'justify-start pt-1.5' : 'justify-end pb-1.5'
         } ${
           isSelected
-            ? 'bg-sky-500/25'
+            ? 'bg-sky-500/28 ring-2 ring-inset ring-sky-400/80'
             : isTarget
-              ? 'bg-emerald-500/25'
-              : isRecentTrail
+              ? 'bg-emerald-500/28 ring-2 ring-inset ring-emerald-400/75'
+              : canPick
                 ? 'bg-amber-400/12'
-                : ''
+                : isRecentTrail
+                  ? 'bg-amber-400/10'
+                  : ''
         }`}
       >
         {/* Triângulo em marchetaria com borda sutil */}
@@ -511,7 +657,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
           className="pointer-events-none absolute inset-0 h-full w-full"
         >
           <polygon
-            points={isTop ? '0.6,0 19.4,0 10,74' : '0.6,80 19.4,80 10,6'}
+            points={isTop ? '0.6,0 19.4,0 10,76' : '0.6,80 19.4,80 10,4'}
             fill={isDarkTri ? '#8B2E12' : '#EAD9C3'}
             stroke={isDarkTri ? '#5C1B08' : '#C4A882'}
             strokeWidth="0.6"
@@ -519,13 +665,22 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
           />
         </svg>
 
-        {/* Pulso dourado ao pousar peça */}
+        {/* Barra de toque superior/inferior nos pontos selecionáveis */}
+        {canPick && !isSelected && (
+          <span
+            className={`pointer-events-none absolute inset-x-1 z-20 h-1 rounded-full bg-[#FFE600] shadow-[0_0_6px_rgba(255,230,0,0.9)] ${
+              isTop ? 'top-0.5' : 'bottom-0.5'
+            }`}
+          />
+        )}
+
+        {/* Anel pulsante dourado ao pousar peça */}
         {isLandedNow && (
           <motion.span
-            initial={{ scale: 0.7, opacity: 0.9 }}
-            animate={{ scale: 1.55, opacity: 0 }}
-            transition={{ duration: 0.34, ease: 'easeOut' }}
-            className={`pointer-events-none absolute z-20 h-6 w-6 rounded-full border-2 border-[#FFE600] ${
+            initial={{ scale: 0.7, opacity: 0.95 }}
+            animate={{ scale: 1.75, opacity: 0 }}
+            transition={{ duration: 0.42, ease: 'easeOut' }}
+            className={`pointer-events-none absolute z-20 h-7 w-7 rounded-full border-2 border-[#FFE600] shadow-[0_0_12px_rgba(255,230,0,0.9)] ${
               isTop ? 'top-2' : 'bottom-2'
             }`}
           />
@@ -552,14 +707,34 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
             })}
         </div>
 
-        {isTarget && (
-          <motion.span
-            animate={{ scale: [1, 1.25, 1] }}
-            transition={{ duration: 0.9, repeat: Infinity }}
-            className={`relative z-20 h-3 w-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] ring-2 ring-white ${
+        {/* Selo explícito para retirar quando a peça selecionada tem saída E jogada no tabuleiro */}
+        {isSelected && offCompoundMove && (
+          <span
+            data-backgammon-direct-off-hint="true"
+            className={`relative z-30 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-black text-slate-950 uppercase shadow-md ${
               isTop ? 'mt-1' : 'mb-1'
             }`}
-          />
+          >
+            Retirar
+          </span>
+        )}
+
+        {/* Indicador de destino com valor do dado único ou soma combinada */}
+        {isTarget && targetCompound && (
+          <motion.span
+            data-backgammon-target-badge={idx}
+            initial={{ scale: 0.7, opacity: 0 }}
+            animate={{ scale: [1, 1.12, 1], opacity: 1 }}
+            transition={{
+              scale: { duration: 1.05, repeat: Infinity, ease: 'easeInOut' },
+              opacity: { duration: 0.14 },
+            }}
+            className={`relative z-20 flex min-w-[20px] items-center justify-center rounded-full border border-white bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black leading-none text-slate-950 shadow-[0_2px_8px_rgba(16,185,129,0.75)] ${
+              isTop ? 'mt-1' : 'mb-1'
+            }`}
+          >
+            {formatStepLabel(targetCompound.steps)}
+          </motion.span>
         )}
       </button>
     );
@@ -567,7 +742,6 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
 
   const wPips = getPipCount(gameState, 'w');
   const bPips = getPipCount(gameState, 'b');
-  const canBearOffNow = movesFromSelected.some((m) => m.to === 'off');
 
   const visibleBarW =
     movingAnim?.captured?.owner === 'w' ? Math.max(0, gameState.bar.w - 1) : gameState.bar.w;
@@ -596,13 +770,17 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         onRestart={restartMatch}
       />
 
-      {/* Placar Pip-count e Saídas */}
-      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-1.5">
+      {/* Placar Pip-count e Bandejas de Saída clicáveis para Bear-Off direto */}
+      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-1">
         <div
+          ref={whiteOffRef}
+          onClick={gameState.turn === 'w' ? handleBearOffTrayTap : undefined}
           className={`flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-black transition-all ${
-            gameState.turn === 'w'
-              ? 'border-[#FF6B00] bg-white text-[#2C2420] shadow-md'
-              : 'border-slate-300 bg-white/85 text-slate-600'
+            gameState.turn === 'w' && offCompoundMove
+              ? 'cursor-pointer border-emerald-400 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-400 shadow-md'
+              : gameState.turn === 'w'
+                ? 'border-[#FF6B00] bg-white text-[#2C2420] shadow-md'
+                : 'border-slate-300 bg-white/85 text-slate-600'
           }`}
         >
           <BackgammonChecker owner="w" size="sm" />
@@ -611,11 +789,14 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         </div>
 
         <div
-          ref={offRef}
+          ref={blackOffRef}
+          onClick={gameState.turn === 'b' && mode === '2p' ? handleBearOffTrayTap : undefined}
           className={`flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-black transition-all ${
-            gameState.turn === 'b'
-              ? 'border-[#FF6B00] bg-slate-900 text-white shadow-md'
-              : 'border-slate-700 bg-slate-900/80 text-slate-300'
+            gameState.turn === 'b' && offCompoundMove && mode === '2p'
+              ? 'cursor-pointer border-emerald-400 bg-emerald-950 text-emerald-100 ring-2 ring-emerald-400 shadow-md'
+              : gameState.turn === 'b'
+                ? 'border-[#FF6B00] bg-slate-900 text-white shadow-md'
+                : 'border-slate-700 bg-slate-900/80 text-slate-300'
           }`}
         >
           <BackgammonChecker owner="b" size="sm" />
@@ -625,7 +806,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
       </div>
 
       {/* Tabuleiro artesanal de Gamão */}
-      <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-center gap-2 px-2.5 py-1.5">
+      <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col justify-center gap-1.5 px-2.5 py-1">
         <div
           ref={boardRef}
           data-backgammon-board="true"
@@ -634,7 +815,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
             backgroundSize: 'cover',
             backgroundBlendMode: 'multiply',
           }}
-          className="arcade-card-shadow relative flex h-[360px] w-full flex-col overflow-hidden rounded-3xl border-[5px] border-[#381302] p-1.5 shadow-[0_14px_28px_rgba(15,23,42,0.45),inset_0_1px_2px_rgba(255,214,153,0.25)] sm:h-[400px]"
+          className="arcade-card-shadow relative flex h-[388px] w-full flex-col overflow-hidden rounded-3xl border-[5px] border-[#381302] p-1.5 shadow-[0_14px_28px_rgba(15,23,42,0.45),inset_0_1px_2px_rgba(255,214,153,0.25)] sm:h-[428px]"
         >
           {/* Metade superior (12..17 | Barra | 18..23) */}
           <div className="flex min-h-0 flex-1 overflow-hidden rounded-t-2xl bg-[#F6EBDC] shadow-inner">
@@ -670,7 +851,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
             <div className="flex flex-1">{TOP_POINTS.slice(6).map((idx) => renderPoint(idx, true))}</div>
           </div>
 
-          {/* Faixa central com dados 3D + Bear-off */}
+          {/* Faixa central com dados 3D */}
           <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-y border-[#3E1604] bg-gradient-to-r from-[#3B1504] via-[#4E1D07] to-[#3B1504] px-3 text-xs font-black text-amber-100">
             <span className="truncate">{gameState.statusText}</span>
             <div className="flex shrink-0 items-center gap-1.5" data-backgammon-active-dice="true">
@@ -683,16 +864,6 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
                   size="sm"
                 />
               ))}
-              {canBearOffNow && (
-                <button
-                  type="button"
-                  data-backgammon-bearoff-btn="true"
-                  onClick={handleBearOffTap}
-                  className="rounded-lg bg-emerald-400 px-2.5 py-1 text-xs font-black text-slate-950 shadow-sm active:scale-95"
-                >
-                  Retirar
-                </button>
-              )}
             </div>
           </div>
 
@@ -714,21 +885,53 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
             isDoubles={isDoublesNow}
           />
 
-          {/* Camada de voo das peças (peça movida + eventual peça capturada indo à barra) */}
+          {/* Rastro visual dourado em arco durante a passagem da peça */}
+          {movingAnim && (
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible"
+            >
+              <motion.path
+                key={`trail-${movingAnim.key}`}
+                d={`M ${movingAnim.fromX} ${movingAnim.fromY} Q ${movingAnim.arcMidX} ${movingAnim.arcMidY} ${movingAnim.toX} ${movingAnim.toY}`}
+                fill="none"
+                stroke="#FFE600"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray="6 5"
+                initial={{ pathLength: 0, opacity: 0.95 }}
+                animate={{ pathLength: 1, opacity: [0.95, 0.85, 0.2] }}
+                transition={{ duration: MOVE_FLIGHT_MS / 1000, ease: 'easeOut' }}
+              />
+              <motion.circle
+                cx={movingAnim.fromX}
+                cy={movingAnim.fromY}
+                r="10"
+                fill="none"
+                stroke="#FFE600"
+                strokeWidth="2.5"
+                initial={{ scale: 0.7, opacity: 0.8 }}
+                animate={{ scale: 1.5, opacity: 0 }}
+                transition={{ duration: 0.28 }}
+              />
+            </svg>
+          )}
+
+          {/* Camada de voo em arco parabólico das peças (peça movida + eventual peça capturada) */}
           {movingAnim && (
             <>
               <motion.div
                 key={`fly-${movingAnim.key}`}
                 data-backgammon-flying-piece="true"
                 initial={{
-                  x: movingAnim.fromX - 14,
-                  y: movingAnim.fromY - 14,
+                  x: movingAnim.fromX - 16,
+                  y: movingAnim.fromY - 16,
                   scale: 1,
                 }}
                 animate={{
-                  x: movingAnim.toX - 14,
-                  y: movingAnim.toY - 14,
-                  scale: [1, 1.24, 1.04, 1],
+                  x: [movingAnim.fromX - 16, movingAnim.arcMidX - 16, movingAnim.toX - 16],
+                  y: [movingAnim.fromY - 16, movingAnim.arcMidY - 16, movingAnim.toY - 16],
+                  scale: [1, 1.4, 1.04],
                 }}
                 transition={{
                   duration: MOVE_FLIGHT_MS / 1000,
@@ -744,14 +947,14 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
                   key={`cap-${movingAnim.key}`}
                   data-backgammon-captured-piece="true"
                   initial={{
-                    x: movingAnim.captured.fromX - 12,
-                    y: movingAnim.captured.fromY - 12,
+                    x: movingAnim.captured.fromX - 14,
+                    y: movingAnim.captured.fromY - 14,
                     scale: 1,
                   }}
                   animate={{
-                    x: movingAnim.captured.toX - 12,
-                    y: movingAnim.captured.toY - 12,
-                    scale: [1, 1.18, 0.96, 1],
+                    x: movingAnim.captured.toX - 14,
+                    y: movingAnim.captured.toY - 14,
+                    scale: [1, 1.28, 0.96],
                   }}
                   transition={{
                     duration: MOVE_FLIGHT_MS / 1000,
@@ -773,7 +976,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         <button
           type="button"
           onClick={handleUndo}
-          disabled={turnHistory.length === 0 || isAiTurn || Boolean(movingAnim) || rollingAnim}
+          disabled={turnHistory.length === 0 || isAiTurn || Boolean(movingAnim) || isChainedFlight || rollingAnim || Boolean(result)}
           className="milkfed-elevated flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold shadow-xs active:scale-95 disabled:opacity-40"
         >
           <RotateCcw className="h-4.5 w-4.5" />
@@ -783,7 +986,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         <button
           type="button"
           data-backgammon-roll-btn="true"
-          disabled={isAiTurn || gameState.phase !== 'roll' || rollingAnim || Boolean(movingAnim)}
+          disabled={isAiTurn || gameState.phase !== 'roll' || rollingAnim || Boolean(movingAnim) || isChainedFlight}
           onClick={handleRollDice}
           className="flex min-h-[50px] flex-[1.4] items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-4 py-2 text-base font-black text-white shadow-lg active:scale-95 disabled:opacity-45"
         >
