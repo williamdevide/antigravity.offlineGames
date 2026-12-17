@@ -129,27 +129,27 @@ export function GameResultModal({
               </div>
             )}
 
-            {/* Palco compacto com Avatar + Pet reagindo à Vitória/Derrota */}
+            {/* Palco compacto com Avatar de corpo inteiro + Pet reagindo à Vitória/Derrota */}
             <div
-              className={`relative mx-auto flex h-24 w-full items-center justify-center overflow-hidden rounded-2xl ${
+              className={`relative mx-auto flex h-28 w-full items-end justify-center overflow-hidden rounded-2xl pb-2 ${
                 won
                   ? 'bg-gradient-to-br from-amber-100 via-yellow-50 to-emerald-100 dark:from-amber-950/60 dark:via-slate-800 dark:to-emerald-950/60'
                   : 'bg-gradient-to-br from-rose-100/90 via-slate-100 to-slate-200 dark:from-rose-950/50 dark:via-slate-800 dark:to-slate-900'
               }`}
             >
-              <div className="relative z-10 flex items-end justify-center gap-1">
+              <div className="relative z-10 flex items-end justify-center gap-1.5">
                 <AvatarCharacter
                   avatarId={equippedAvatarId}
                   outfitId={equippedOutfitId}
                   mood={won ? 'happy' : 'sad'}
-                  size={66}
+                  size={62}
                 />
                 {equippedPetId && (
                   <PetCompanion
                     petId={equippedPetId}
                     mood={won ? 'happy' : 'sad'}
                     size={42}
-                    className="-ml-1 mb-0.5"
+                    className="-ml-1"
                   />
                 )}
               </div>
@@ -168,10 +168,10 @@ export function GameResultModal({
               </motion.div>
             </div>
 
-            <h2 className="mt-3 text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
               {title}
             </h2>
-            <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">
               {subtitle}
             </p>
 
@@ -201,9 +201,9 @@ export function GameResultModal({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35 }}
-                  className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-black text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-black text-amber-900 sm:text-sm dark:bg-amber-950/70 dark:text-amber-300"
                 >
-                  <Sparkles className="h-3 w-3" />
+                  <Sparkles className="h-3.5 w-3.5" />
                   <span>+{stars} Estrelas acumuladas para Brindes</span>
                 </motion.div>
               </div>
@@ -213,13 +213,13 @@ export function GameResultModal({
               <div className="mt-3 flex justify-center">
                 <div
                   data-lost-stars-badge="true"
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-black ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black sm:text-sm ${
                     lostStars > 0
                       ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                   }`}
                 >
-                  <Star className="h-3 w-3 fill-current" />
+                  <Star className="h-3.5 w-3.5 fill-current" />
                   <span>
                     {lostStars > 0
                       ? `-${lostStars} Estrela perdida no saldo`
@@ -234,12 +234,12 @@ export function GameResultModal({
                 {stats.map((st) => (
                   <div
                     key={st.label}
-                    className="rounded-2xl bg-slate-50 p-2 dark:bg-slate-800/70"
+                    className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-800/70"
                   >
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
                       {st.label}
                     </div>
-                    <div className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 text-base font-black text-slate-900 dark:text-white">
                       {st.value}
                     </div>
                   </div>
@@ -247,46 +247,79 @@ export function GameResultModal({
               </div>
             )}
 
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="mt-4 flex flex-col gap-2.5">
               {won && onNextLevel && (
                 <button
                   type="button"
+                  data-result-next-btn="true"
                   onClick={() => {
                     audioEngine.playTap();
                     onNextLevel();
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 py-3 text-sm font-extrabold text-white shadow-md active:scale-[0.98]"
+                  className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-5 py-3.5 text-base font-black tracking-wide text-white shadow-lg active:scale-[0.98]"
                 >
                   <span>Próximo Nível</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-5 w-5" />
                 </button>
               )}
 
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioEngine.playTap();
-                    onBackToMenu();
-                  }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-bold text-slate-700 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <Home className="h-4 w-4" />
-                  <span>Menu</span>
-                </button>
+              {!won ? (
+                <>
+                  <button
+                    type="button"
+                    data-result-retry-btn="true"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      onRetry();
+                    }}
+                    className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-5 py-3.5 text-base font-black tracking-wide text-white shadow-lg active:scale-[0.98]"
+                  >
+                    <RotateCcw className="h-5 w-5" />
+                    <span>Tentar Novamente</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioEngine.playTap();
-                    onRetry();
-                  }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-slate-900 py-2.5 text-xs font-bold text-white active:scale-[0.98] dark:bg-slate-100 dark:text-slate-900"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>{won ? 'Rejogar' : 'Tentar Novamente'}</span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    data-result-menu-btn="true"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      onBackToMenu();
+                    }}
+                    className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-black text-slate-800 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <Home className="h-5 w-5" />
+                    <span>Voltar ao Menu</span>
+                  </button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-result-menu-btn="true"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      onBackToMenu();
+                    }}
+                    className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-black text-slate-800 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <Home className="h-5 w-5" />
+                    <span>Menu</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-result-retry-btn="true"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      onRetry();
+                    }}
+                    className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-3 text-base font-black text-white active:scale-[0.98] dark:bg-slate-100 dark:text-slate-900"
+                  >
+                    <RotateCcw className="h-5 w-5" />
+                    <span>Rejogar</span>
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>

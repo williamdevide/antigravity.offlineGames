@@ -114,7 +114,24 @@ input[type='range'].arcade-slider::-moz-range-thumb {
   cursor: pointer;
 }
 
+/* Animação fluida de 4 quadros em spritesheet horizontal de caminhada */
+@keyframes sprite-walk-4 {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.animate-sprite-walk-4 {
+  animation: sprite-walk-4 0.42s steps(4, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-sprite-walk-4 {
+    animation: none;
+  }
   *,
   *::before,
   *::after {

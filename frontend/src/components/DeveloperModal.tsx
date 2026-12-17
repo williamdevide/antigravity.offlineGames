@@ -120,9 +120,10 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                   Arte Aberta &amp; Texturas (CC0 / CC-BY 3.0)
                 </p>
                 <p className="mt-1 leading-relaxed">
-                  Retratos Anime por <strong>pennomi</strong> • Cenários VN por{' '}
-                  <strong>Spiral Atlas</strong> • Ícones RPG por <strong>Ravenmore</strong> •
-                  Sprites de Pets (GameArt2D / Bucci.O) • Texturas CC0 por <strong>Polyhaven</strong>.
+                  Avatares &amp; Pets animados por <strong>pzuh / GameArt2D</strong> (CC0) •
+                  Cenários VN por <strong>Spiral Atlas</strong> • Ícones RPG por{' '}
+                  <strong>Ravenmore</strong> • Pets extras (OGA / Bucci.O) • Texturas CC0 por{' '}
+                  <strong>Polyhaven</strong>.
                 </p>
               </div>
 

@@ -32,6 +32,11 @@ describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
     for (const item of ALL_COSMETICS) {
       expect(item.imageUrl.startsWith('/cosmetics/')).toBe(true);
     }
+    for (const av of AVATAR_ITEMS) {
+      expect(av.walkImageUrl?.endsWith('-walk.webp')).toBe(true);
+    }
+    expect(PET_ITEMS.find((p) => p.id === 'pet-cat')?.walkImageUrl).toBe('/cosmetics/pets/pet-cat-walk.webp');
+    expect(PET_ITEMS.find((p) => p.id === 'pet-dog')?.walkImageUrl).toBe('/cosmetics/pets/pet-dog-walk.webp');
     expect(HOUSE_ROOM_THEMES.length).toBe(4);
   });
 

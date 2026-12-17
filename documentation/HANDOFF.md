@@ -8,6 +8,7 @@
 1. **Configurações (`SettingsModal.tsx`):** removidos os botões redundantes de tema, mantendo apenas o toggle `Modo Escuro`.
 2. **Gamão (`engine.ts`, `BackgammonGame.tsx`, `GameResultModal.tsx`, `useGameStore.ts`):** cliques maiores nas pontas, destinos combinados (soma de 2 dados e `2×`/`3×`/`4×` em duplas), bear-off direto ao tocar, rastro dourado + arco de voo parabólico e **6 estrelas** em dobro ao vencer Gamão perfeito.
 3. **Ludo (`ludo/engine.ts`, `LudoVisuals.tsx`, `LudoGame.tsx`, `DifficultyModal.tsx`):** **Vermelho (Você)** sempre inferior esquerdo, escolha de **Amigos + Robôs**, estilos de peça (**Humano**, **Carro**, **Avião**, **Bicicleta**), dado 3D rolando e movimento casa a casa.
+4. **Avatares Corpo Inteiro, Caminhada & Fim de Fase (`AvatarCanvas.tsx`, `HouseShopModal.tsx`, `GameResultModal.tsx`):** 6 avatares corpo inteiro + spritesheets de 4 quadros (`pzuh` CC0) e caminhada do Gato/Cão com clique para mover na Casa, além de botões `50–54px` e textos ampliados ao concluir/pausar fases.
 
 ## Decisões Técnicas Relevantes
 - `useGameStore.ts` persiste `ludoPieceStyle`, `ludoHumans`, `ludoBots` e eleva o limite de `completeLevel` até `6` estrelas.

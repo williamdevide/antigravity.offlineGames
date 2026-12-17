@@ -161,8 +161,8 @@ export function HubScreen({
             <div className="relative z-10 h-full w-22 shrink-0 sm:w-28">
               <div
                 style={{
-                  left: `${18 + ((houseAvatarPos.x - 12) / 76) * 56}%`,
-                  top: `${78 + ((houseAvatarPos.y - 54) / 38) * 18}%`,
+                  left: `${20 + ((houseAvatarPos.x - 12) / 76) * 56}%`,
+                  top: `${82 + ((houseAvatarPos.y - 54) / 38) * 14}%`,
                   zIndex: Math.round(houseAvatarPos.y),
                 }}
                 className="absolute -translate-x-1/2 -translate-y-full"
@@ -172,15 +172,15 @@ export function HubScreen({
                   outfitId={equippedOutfitId}
                   mood="idle"
                   flipX={houseAvatarPos.flipX}
-                  size={54}
+                  size={50}
                 />
               </div>
 
               {equippedPetId && (
                 <div
                   style={{
-                    left: `${22 + ((housePetPos.x - 12) / 76) * 58}%`,
-                    top: `${80 + ((housePetPos.y - 54) / 38) * 18}%`,
+                    left: `${24 + ((housePetPos.x - 12) / 76) * 56}%`,
+                    top: `${84 + ((housePetPos.y - 54) / 38) * 14}%`,
                     zIndex: Math.round(housePetPos.y),
                   }}
                   className="absolute -translate-x-1/2 -translate-y-full"
@@ -189,7 +189,7 @@ export function HubScreen({
                     petId={equippedPetId}
                     mood="idle"
                     flipX={housePetPos.flipX}
-                    size={36}
+                    size={34}
                   />
                 </div>
               )}

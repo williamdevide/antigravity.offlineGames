@@ -81,8 +81,27 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
   const [selectedActor, setSelectedActor] = useState<'avatar' | 'pet'>('avatar');
   const [stageHappy, setStageHappy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [avatarWalk, setAvatarWalk] = useState<{ active: boolean; duration: number }>({
+    active: false,
+    duration: 0.55,
+  });
+  const [petWalk, setPetWalk] = useState<{ active: boolean; duration: number }>({
+    active: false,
+    duration: 0.55,
+  });
+  const [isDraggingActor, setIsDraggingActor] = useState(false);
+  const [waypoint, setWaypoint] = useState<{
+    id: number;
+    x: number;
+    y: number;
+    actor: 'avatar' | 'pet';
+  } | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const avatarWalkTimerRef = useRef<number | null>(null);
+  const petWalkTimerRef = useRef<number | null>(null);
+  const waypointTimerRef = useRef<number | null>(null);
+  const waypointSeqRef = useRef(0);
   const dragActorRef = useRef<{
     actor: 'avatar' | 'pet';
     startClientX: number;
@@ -91,10 +110,33 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
   } | null>(null);
   const suppressStageClickRef = useRef(0);
 
+  const clearMotionTimers = () => {
+    if (avatarWalkTimerRef.current !== null) {
+      window.clearTimeout(avatarWalkTimerRef.current);
+      avatarWalkTimerRef.current = null;
+    }
+    if (petWalkTimerRef.current !== null) {
+      window.clearTimeout(petWalkTimerRef.current);
+      petWalkTimerRef.current = null;
+    }
+    if (waypointTimerRef.current !== null) {
+      window.clearTimeout(waypointTimerRef.current);
+      waypointTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearMotionTimers(), []);
+
   useEffect(() => {
     if (open) {
       setActiveTab(initialTab);
       setFeedback(null);
+    } else {
+      clearMotionTimers();
+      setAvatarWalk((w) => ({ ...w, active: false }));
+      setPetWalk((w) => ({ ...w, active: false }));
+      setWaypoint(null);
+      setIsDraggingActor(false);
     }
   }, [open, initialTab]);
 
@@ -141,15 +183,50 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
     if (performance.now() < suppressStageClickRef.current) return;
     const coords = toStageCoords(e.clientX, e.clientY);
     if (!coords) return;
+
     const activeTarget: 'avatar' | 'pet' =
       selectedActor === 'pet' && equippedPetId ? 'pet' : 'avatar';
     const currentPos = activeTarget === 'avatar' ? houseAvatarPos : housePetPos;
     const dx = coords.x - currentPos.x;
-    const nextFlip = Math.abs(dx) > 4 ? dx < 0 : currentPos.flipX;
+    const dy = coords.y - currentPos.y;
+    const dist = Math.hypot(dx, dy);
+    const durationSec = Math.max(0.38, Math.min(1.35, dist / 38));
+    const nextFlip = Math.abs(dx) > 2.5 ? dx < 0 : currentPos.flipX;
+
+    waypointSeqRef.current += 1;
+    setWaypoint({
+      id: waypointSeqRef.current,
+      x: coords.x,
+      y: coords.y,
+      actor: activeTarget,
+    });
+    if (waypointTimerRef.current !== null) window.clearTimeout(waypointTimerRef.current);
+    waypointTimerRef.current = window.setTimeout(() => {
+      waypointTimerRef.current = null;
+      setWaypoint(null);
+    }, Math.round(durationSec * 1000) + 180);
+
+    if (activeTarget === 'avatar') {
+      if (avatarWalkTimerRef.current !== null) window.clearTimeout(avatarWalkTimerRef.current);
+      setAvatarWalk({ active: dist >= 1.5, duration: durationSec });
+      avatarWalkTimerRef.current = window.setTimeout(() => {
+        avatarWalkTimerRef.current = null;
+        setAvatarWalk((prev) => ({ ...prev, active: false }));
+        setStageHappy(true);
+      }, Math.round(durationSec * 1000));
+    } else {
+      if (petWalkTimerRef.current !== null) window.clearTimeout(petWalkTimerRef.current);
+      setPetWalk({ active: dist >= 1.5, duration: durationSec });
+      petWalkTimerRef.current = window.setTimeout(() => {
+        petWalkTimerRef.current = null;
+        setPetWalk((prev) => ({ ...prev, active: false }));
+        setStageHappy(true);
+      }, Math.round(durationSec * 1000));
+    }
+
     moveActorTo(activeTarget, coords.x, coords.y, nextFlip);
-    audioEngine.playEquip();
+    audioEngine.playSlide();
     triggerHaptic(12);
-    setStageHappy(true);
   };
 
   const handleActorPointerDown = (
@@ -173,6 +250,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
     const dist = Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY);
     if (!drag.hasMoved && dist < 6) return;
     drag.hasMoved = true;
+    setIsDraggingActor(true);
 
     const coords = toStageCoords(e.clientX, e.clientY);
     if (!coords) return;
@@ -184,6 +262,7 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
   const handleStagePointerUp = () => {
     const drag = dragActorRef.current;
     dragActorRef.current = null;
+    setIsDraggingActor(false);
     if (!drag) return;
     suppressStageClickRef.current = performance.now() + 140;
     if (drag.hasMoved) {
@@ -193,6 +272,11 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
     } else {
       audioEngine.playTap();
       setStageHappy(true);
+      setFeedback(
+        drag.actor === 'pet'
+          ? 'Pet selecionado — toque em um ponto da casa!'
+          : 'Avatar selecionado — toque em um ponto da casa!',
+      );
     }
   };
 
@@ -349,64 +433,101 @@ export function HouseShopModal({ open, initialTab, onClose }: HouseShopModalProp
                       onPointerMove={handleStagePointerMove}
                       onPointerUp={handleStagePointerUp}
                       onPointerCancel={handleStagePointerUp}
-                      className="relative h-56 w-full touch-none overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900 select-none sm:h-60"
+                      className="relative h-64 w-full touch-none overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900 select-none sm:h-72"
                     >
                       <HomeSceneBackdrop roomTheme={houseRoomTheme} />
 
-                      <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-slate-950/70 px-2.5 py-0.5 text-xs font-extrabold text-amber-300 backdrop-blur-xs">
-                        <Sparkles className="h-3 w-3" />
-                        <span>Arraste ou toque para mover</span>
+                      <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold text-amber-300 backdrop-blur-xs">
+                        <Sparkles className="h-3 w-3 shrink-0" />
+                        <span>
+                          {selectedActor === 'pet' && equippedPetId
+                            ? 'Pet ativo • toque no chão para andar'
+                            : 'Avatar ativo • toque no chão para andar'}
+                        </span>
                       </div>
 
-                      {/* Avatar Anime posicionável */}
+                      {/* Marcador animado no chão indicando o ponto de destino */}
+                      {waypoint && (
+                        <motion.div
+                          key={waypoint.id}
+                          data-house-waypoint="true"
+                          style={{ left: `${waypoint.x}%`, top: `${waypoint.y}%` }}
+                          initial={{ scale: 0.4, opacity: 0.95 }}
+                          animate={{ scale: [0.6, 1.35, 1.05], opacity: [0.95, 0.85, 0] }}
+                          transition={{ duration: 0.65, ease: 'easeOut' }}
+                          className={`pointer-events-none absolute z-15 h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ${
+                            waypoint.actor === 'pet'
+                              ? 'border-sky-300 bg-sky-400/25'
+                              : 'border-amber-300 bg-amber-400/25'
+                          }`}
+                        />
+                      )}
+
+                      {/* Avatar de corpo inteiro com caminhada fluida */}
                       <motion.div
                         data-house-actor="avatar"
                         animate={{
                           left: `${houseAvatarPos.x}%`,
                           top: `${houseAvatarPos.y}%`,
-                          scale: 0.88 + ((houseAvatarPos.y - 54) / 38) * 0.16,
+                          scale: 0.86 + ((houseAvatarPos.y - 54) / 38) * 0.18,
                         }}
-                        transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                        transition={
+                          isDraggingActor
+                            ? { duration: 0.05 }
+                            : {
+                                type: 'tween',
+                                duration: avatarWalk.duration,
+                                ease: [0.22, 1, 0.36, 1],
+                              }
+                        }
                         style={{ zIndex: Math.round(houseAvatarPos.y) }}
                         onPointerDown={(e) => handleActorPointerDown(e, 'avatar')}
-                        className={`absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing ${
-                          selectedActor === 'avatar'
-                            ? 'drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]'
-                            : ''
-                        }`}
+                        className="absolute -translate-x-1/2 -translate-y-full cursor-pointer active:cursor-grabbing"
                       >
+                        {selectedActor === 'avatar' && (
+                          <span className="pointer-events-none absolute -bottom-1 left-1/2 h-3.5 w-14 -translate-x-1/2 rounded-full border-2 border-[#FFE600] bg-amber-400/20 shadow-[0_0_10px_rgba(255,230,0,0.85)]" />
+                        )}
                         <AvatarCharacter
                           avatarId={equippedAvatarId}
                           outfitId={equippedOutfitId}
                           mood={stageHappy ? 'happy' : 'idle'}
                           flipX={houseAvatarPos.flipX}
-                          size={88}
+                          walking={avatarWalk.active}
+                          size={84}
                         />
                       </motion.div>
 
-                      {/* Pet posicionável */}
+                      {/* Pet posicionável com caminhada/trote fluido */}
                       {equippedPetId ? (
                         <motion.div
                           data-house-actor="pet"
                           animate={{
                             left: `${housePetPos.x}%`,
                             top: `${housePetPos.y}%`,
-                            scale: 0.86 + ((housePetPos.y - 54) / 38) * 0.16,
+                            scale: 0.84 + ((housePetPos.y - 54) / 38) * 0.18,
                           }}
-                          transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                          transition={
+                            isDraggingActor
+                              ? { duration: 0.05 }
+                              : {
+                                  type: 'tween',
+                                  duration: petWalk.duration,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }
+                          }
                           style={{ zIndex: Math.round(housePetPos.y) }}
                           onPointerDown={(e) => handleActorPointerDown(e, 'pet')}
-                          className={`absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing ${
-                            selectedActor === 'pet'
-                              ? 'drop-shadow-[0_0_10px_rgba(56,189,248,0.85)]'
-                              : ''
-                          }`}
+                          className="absolute -translate-x-1/2 -translate-y-full cursor-pointer active:cursor-grabbing"
                         >
+                          {selectedActor === 'pet' && (
+                            <span className="pointer-events-none absolute -bottom-1 left-1/2 h-3 w-11 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-sky-400/20 shadow-[0_0_10px_rgba(56,189,248,0.85)]" />
+                          )}
                           <PetCompanion
                             petId={equippedPetId}
                             mood={stageHappy ? 'happy' : 'idle'}
                             flipX={housePetPos.flipX}
-                            size={60}
+                            walking={petWalk.active}
+                            size={58}
                           />
                         </motion.div>
                       ) : (

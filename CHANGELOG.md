@@ -22,8 +22,11 @@
   - Tabuleiro rotacionado colocando **Você (Vermelho)** sempre no canto inferior esquerdo.
   - Configuração livre de **Amigos + Robôs** (`2 a 4` jogadores no total) e seletor de estilo das peças (**Humano**, **Carro**, **Avião**, **Bicicleta**).
   - Palco animado de rolagem do dado (`LudoDiceOverlay`) e movimento passo a passo das peças casa por casa.
+- **Avatares de Corpo Inteiro & Caminhada Fluida (`AvatarCanvas` + `HouseShopModal`):**
+  - 6 personagens completos cabeça-aos-pés (`320×400` RGBA, CC0 `pzuh / GameArt2D`) com folhas horizontais de caminhada/corrida de 4 quadros (`1280×400`) e spritesheets animadas de caminhada para Gato e Cachorro (`1024×256`).
+  - Movimentação fluida por clique em **Minha Casa**: toque no Avatar ou Pet e depois em qualquer ponto da sala para vê-lo girar, marcar o destino no chão (`data-house-waypoint`) e caminhar com passos animados até o ponto escolhido.
 - **Overhaul Anime de Avatares, Equipamentos, Pets e Casa (`HouseShopModal` + `AvatarCanvas`):**
-  - 6 personagens anime com sprites `.webp` de alta definição (`pennomi` LPC Anime), 8 equipamentos/auras ilustrados (`Ravenmore`), 6 pets ilustrados (`GameArt2D`, `Bucci.O`, OpenGameArt) e selos de raridade (`COMUM`, `RARO`, `ÉPICO`, `LENDÁRIO`).
+  - 8 equipamentos/auras ilustrados (`Ravenmore`), 6 pets ilustrados (`GameArt2D`, `Bucci.O`, OpenGameArt) e selos de raridade (`COMUM`, `RARO`, `ÉPICO`, `LENDÁRIO`).
   - 4 cenários de sala trocáveis estilo Visual Novel (`Spiral Atlas`: Quarto Dia, Quarto Noite, Cozinha e Jardim) com moldura em textura de madeira (`Polyhaven`), manifesto de proveniência (`documentation/asset-manifest.json`) e créditos Open Art no `DeveloperModal`.
 - **Skills e Regra de Desenvolvimento:** instalação de `awesome-gamedev-agent-skills` e `impeccable`, além da regra permanente `.agents/rules/gamedev-router.md` e `documentation/DESIGN.md`.
 
@@ -33,6 +36,7 @@
   - `SettingsModal`: tela cheia com sliders grossos, toggles `✓`/`×` (Música, Modo Escuro, Vibração) e widget `60 FPS`.
   - `HubScreen`: top bar fixa, Minha Casa no topo, filtros (`Todos`, `Tabuleiro`, `Puzzle`, `Ação/Cartas`) e grade rolável de 10 capas `.webp`.
   - `DifficultyModal`: tela cheia com mascote reativo ao nível, slider de 4 paradas, botão `?` de regras rápidas, botões `Jogue vs. Robô` / `Jogue vs. Amigo`.
+- **Botões e Tipografia Ampliados nos Modais de Fim de Fase e Pausa (`GameResultModal` + `GamePauseModal`):** botões maiores (`50px–54px` de altura) com fonte `text-base` de alto contraste e palco ampliado exibindo o avatar de corpo inteiro.
 - Melhorias de tipografia e contraste mobile em botões, labels e HUD (`GameHud`, `HouseShopModal`, `SoccerGame`).
 
 ### Fixed
