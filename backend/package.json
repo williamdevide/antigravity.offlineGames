@@ -6,6 +6,8 @@
   "description": "Camada extensível de API e contrato de sincronização futura (Firebase Auth/Firestore) para a suíte Offline Arcade.",
   "scripts": {
     "dev": "node --watch --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "start:prod": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "build": "tsc"
   },

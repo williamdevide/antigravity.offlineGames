@@ -1,22 +1,26 @@
 # HANDOFF.md — Offline Arcade Games
 
-## Estado Atual e Versão
-- **Versão:** `v3.0.4` (bump concluído; publicação GitHub/vmoracle conforme status da sessão).
-- **Status:** 10 jogos jogáveis 100% offline em PWA (Vite + React 19 + TS + Zustand + Tailwind v4). Typecheck `backend` e `frontend` aprovados (`0`).
+## Estado Atual e Branch
+- **Branch ativa:** `feat/phase1-modular-foundation` (baseada em `main`, versão atual `v3.0.4`, aguardando validação final/merge).
+- **Status:** Fase 1 (Fundação Modular para 50 Jogos) concluída e auditada. Typecheck `backend` (`npm run typecheck` + `npm run build`) e `frontend` (`tsc --noEmit` + `tsc -b --noEmit`) aprovados com saída `0`, além de smoke tests reais via Node 22 (`--experimental-strip-types`).
 
-## Concluído nesta Sessão
-1. **Seleção de Dificuldade (`DifficultyModal.tsx`, `index.css`):**
-   - Card principal com altura fixa (`h-[26rem]`) e slot reservado para *"Partida salva em andamento"*, evitando oscilação vertical.
-   - Slider ampliado (`24px` de altura, thumb `38px`), botões `rounded-2xl` e tipografia aumentada.
-2. **Setas (`ArrowsGame.tsx`, `types/game.ts`, `vite.config.ts`, `arrows.test.ts`):**
-   - Renomeado de *"Remova as Setas"* para **"Setas"** no catálogo, UI, manifesto, testes, diretivas e scripts.
-   - HUD superior ampliado: corações (`32px`), controles de zoom (`40px`) e contador de setas em fonte maior.
+## Concluído na Fase 1 (`feat/phase1-modular-foundation`)
+1. **Plugin Registry & Lazy Loading (`frontend/src/games/registry.ts`, `App.tsx`, `DifficultyModal.tsx`, `GameConfigPanels.tsx`, `HubScreen.tsx`):**
+   - Criado `GAME_REGISTRY` / `getGamePlugin` / `preloadGame` com `React.lazy` + `<Suspense>` para os 10 jogos (zero imports estáticos em `App.tsx`).
+   - Painéis específicos extraídos para `components/difficulty/GameConfigPanels.tsx`; `DifficultyModal.tsx` refatorado preservando 100% do layout (`h-[26rem]`, slider, fontes e 16/16 atributos `data-*`).
+   - Teste unitário `frontend/src/games/__tests__/registry.test.ts` adicionado.
+2. **Sessões em IndexedDB + Preferências Escaláveis (`sessionStorage.ts`, `useGameStore.ts`):**
+   - `sessionStorage.ts`: cache síncrono em memória + persistência assíncrona em IndexedDB (`offline-arcade-sessions-db`, v1), migração silenciosa e idempotente do `localStorage` legado, fallback automático sem `indexedDB` e `hydrateGameSessions` / `subscribeSessionsChange` / `resetSessionsCacheForTests`.
+   - `useGameStore.ts`: camada `gamePrefs` (`getGamePref`, `setGamePref`, `patchGamePrefs`) sanitizada no `persist.merge`, preservada em `resetProgress`, mantendo 100% de retrocompatibilidade das ações legadas.
+   - Testes `sessionStorage.test.ts` (expandido) e `gamePrefs.test.ts` (novo).
+3. **PWA em 2 Camadas & Backend Pronto para 50 Jogos (`vite.config.ts`, `index.html`, `icons/*.png`, `backend/`):**
+   - 4 ícones PNG reais gerados em `frontend/public/icons/` (`192`, `512`, `maskable-512` em `#F5EFEB`, `apple-touch-icon` `180`); manifest e `index.html` atualizados.
+   - Workbox configurado em 2 camadas: precache enxuto do App Shell/capas/ícones (`globIgnores` para assets pesados) + `runtimeCaching` `CacheFirst` (`game-assets-cache` e `local-fonts-cache`).
+   - `backend/package.json` ganhou `"start"` (`node --experimental-strip-types src/index.ts`) e `"start:prod"`; `syncService.ts` generalizou `GameId = string` com `schemaVersion`, `gamePrefs` e `favoriteGames` + validação defensiva em `POST /api/sync`.
 
-## Decisões Técnicas Relevantes
-- `bump_version.mjs patch` sincronizou `frontend/package.json`, `backend/package.json` e `frontend/src/version.ts` para `3.0.4`.
-- Neste ambiente Windows, `esbuild` pode falhar com `spawn EPERM` ao executar Vitest/Vite e `~/.ssh/config` pode não estar presente para `vmoracle`.
+## Nota de Ambiente (Sandbox Windows)
+- `npx vitest run` e `vite build` falham neste sandbox Windows com `Error: spawn EPERM` no `esbuild`. O código foi validado por `tsc -b --noEmit`, `backend` build e smoke tests reais em Node 22.
 
 ## Próximos Passos Imediatos
-- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v3.0.4`).
-- Produção online: `https://arcade.147.15.2.73.sslip.io` (`vmoracle:/var/www/projects/arcade`).
-- Caso `run_full_qa.mjs`, `git push` ou `ssh vmoracle` falhem neste ambiente, rodar QA/push/deploy na máquina principal com `esbuild` e SSH configurados.
+- Executar `node execution/run_full_qa.mjs` (Vitest + Vite build) fora do sandbox Windows.
+- Após aprovação do QA completo, fazer merge de `feat/phase1-modular-foundation` em `main`, aplicar o bump/publicação conforme `publish-protocol.md` e subir para GitHub (`origin`) e `vmoracle`.

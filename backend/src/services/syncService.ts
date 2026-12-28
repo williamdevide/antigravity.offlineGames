@@ -3,7 +3,7 @@
  * Permite plugar credenciais reais futuramente sem alterar a arquitetura offline-first do frontend.
  */
 
-export type GameId = 'arrows' | 'battleship' | 'spider' | 'soccer';
+export type GameId = string;
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'extraHard';
 
 export interface GameProgressRecord {
@@ -16,7 +16,10 @@ export interface GameProgressRecord {
 export interface PlayerProfileSnapshot {
   playerId: string;
   updatedAt: string;
+  schemaVersion?: number;
   progress: Record<GameId, Record<Difficulty, GameProgressRecord>>;
+  gamePrefs?: Record<string, Record<string, unknown>>;
+  favoriteGames?: string[];
 }
 
 export interface ISyncService {

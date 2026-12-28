@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Difficulty, GameId } from './types/game';
 import { useGameStore } from './store/useGameStore';
 import { audioEngine } from './utils/audio';
 import { setHapticsEnabled } from './utils/haptics';
+import { hydrateGameSessions } from './utils/sessionStorage';
+import { getGamePlugin } from './games/registry';
 import { SplashScreen } from './components/SplashScreen';
 import { HubScreen } from './components/HubScreen';
 import { DifficultyModal } from './components/DifficultyModal';
@@ -11,16 +13,6 @@ import { SettingsModal } from './components/SettingsModal';
 import { DeveloperModal } from './components/DeveloperModal';
 import { TermsModal } from './components/TermsModal';
 import { HouseShopModal } from './components/HouseShopModal';
-import { ArrowsGame } from './games/arrows/ArrowsGame';
-import { BattleshipGame } from './games/battleship/BattleshipGame';
-import { SpiderGame } from './games/spider/SpiderGame';
-import { SoccerGame } from './games/soccer/SoccerGame';
-import { ChessGame } from './games/chess/ChessGame';
-import { CheckersGame } from './games/checkers/CheckersGame';
-import { SudokuGame } from './games/sudoku/SudokuGame';
-import { ColorSortGame } from './games/colorsort/ColorSortGame';
-import { LudoGame } from './games/ludo/LudoGame';
-import { BackgammonGame } from './games/backgammon/BackgammonGame';
 
 type ActiveRoute =
   | { screen: 'hub' }
@@ -34,6 +26,20 @@ type ActiveRoute =
       ludoQuickMode: boolean;
     };
 
+function GameLoadingFallback() {
+  return (
+    <div
+      data-game-loading-fallback="true"
+      className="milkfed-bg flex h-full w-full items-center justify-center p-6"
+    >
+      <div className="milkfed-card flex flex-col items-center gap-3 rounded-3xl border px-7 py-6 text-center shadow-sm">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#FF6B00]/25 border-t-[#FF6B00] dark:border-[#FFE600]/25 dark:border-t-[#FFE600]" />
+        <p className="text-sm font-black tracking-wide uppercase">Carregando jogo...</p>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const { theme, soundEnabled, sfxVolume, musicVolume, hapticsEnabled } = useGameStore();
   const [route, setRoute] = useState<ActiveRoute>({ screen: 'hub' });
@@ -46,6 +52,11 @@ export function App() {
     open: false,
     tab: 'house',
   });
+
+  // Hidrata sessões salvas do IndexedDB (com migração silenciosa do localStorage legado)
+  useEffect(() => {
+    void hydrateGameSessions();
+  }, []);
 
   // Sincroniza configurações persistidas de áudio, música e vibração
   useEffect(() => {
@@ -112,6 +123,8 @@ export function App() {
     });
   };
 
+  const ActiveGame = route.screen === 'game' ? getGamePlugin(route.gameId).Component : null;
+
   return (
     <div className="milkfed-bg h-[100dvh] w-full overflow-hidden">
       <AnimatePresence mode="wait">
@@ -141,73 +154,18 @@ export function App() {
             transition={{ duration: 0.2 }}
             className="h-full w-full"
           >
-            {route.gameId === 'arrows' && (
-              <ArrowsGame
-                difficulty={route.difficulty}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'battleship' && (
-              <BattleshipGame
-                difficulty={route.difficulty}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'spider' && (
-              <SpiderGame
-                difficulty={route.difficulty}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'soccer' && (
-              <SoccerGame
-                difficulty={route.difficulty}
-                mode={route.mode}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'chess' && (
-              <ChessGame
-                difficulty={route.difficulty}
-                mode={route.mode}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'checkers' && (
-              <CheckersGame
-                difficulty={route.difficulty}
-                mode={route.mode}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'sudoku' && (
-              <SudokuGame
-                difficulty={route.difficulty}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'colorsort' && (
-              <ColorSortGame
-                difficulty={route.difficulty}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'ludo' && (
-              <LudoGame
-                difficulty={route.difficulty}
-                humans={route.ludoHumans}
-                bots={route.ludoBots}
-                quickMode={route.ludoQuickMode}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
-            {route.gameId === 'backgammon' && (
-              <BackgammonGame
-                difficulty={route.difficulty}
-                mode={route.mode}
-                onBack={() => setRoute({ screen: 'hub' })}
-              />
-            )}
+            <Suspense fallback={<GameLoadingFallback />}>
+              {ActiveGame && (
+                <ActiveGame
+                  difficulty={route.difficulty}
+                  mode={route.mode}
+                  ludoHumans={route.ludoHumans}
+                  ludoBots={route.ludoBots}
+                  ludoQuickMode={route.ludoQuickMode}
+                  onBack={() => setRoute({ screen: 'hub' })}
+                />
+              )}
+            </Suspense>
           </motion.div>
         )}
       </AnimatePresence>

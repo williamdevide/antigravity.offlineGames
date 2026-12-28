@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Code2,
@@ -20,7 +20,7 @@ import {
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
-import { hasAnySessionForGame } from '../utils/sessionStorage';
+import { hasAnySessionForGame, subscribeSessionsChange } from '../utils/sessionStorage';
 import { getCosmeticById } from '../data/cosmetics';
 import { AvatarCharacter, HomeSceneBackdrop, PetCompanion } from './AvatarCanvas';
 import { APP_VERSION } from '../version';
@@ -63,6 +63,13 @@ export function HubScreen({
   } = useGameStore();
 
   const [filter, setFilter] = useState<GameCategoryFilter>('all');
+  const [, setSessionsVersion] = useState(0);
+
+  useEffect(() => {
+    return subscribeSessionsChange(() => {
+      setSessionsVersion((v) => v + 1);
+    });
+  }, []);
 
   const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
   const avatarItem = getCosmeticById(equippedAvatarId);

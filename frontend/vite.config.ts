@@ -10,23 +10,40 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [
-        'icons/icon.svg',
-        'icons/icon-maskable.svg',
-        'covers/*.webp',
-        'backgrounds/*.webp',
+        'icons/*.svg',
+        'icons/*.png',
         'brand/*.webp',
-        'cards/*.webp',
+        'covers/*.webp',
       ],
       manifest: {
         name: 'Offline Arcade Games',
         short_name: 'Offline Arcade',
-        description: 'Suíte PWA 60fps da Milkfed Devs: Setas, Batalha Naval, Paciência Spider e Futebol de Botão.',
-        theme_color: '#F8FAFC',
-        background_color: '#F8FAFC',
+        description:
+          'Suíte PWA offline 60fps da Milkfed Devs com jogos clássicos de tabuleiro, puzzle, cartas e ação.',
+        theme_color: '#F5EFEB',
+        background_color: '#F5EFEB',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
         icons: [
+          {
+            src: '/icons/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
           {
             src: '/icons/icon.svg',
             sizes: 'any',
@@ -42,7 +59,54 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
+        globPatterns: [
+          '**/*.{js,css,html,ico,woff2}',
+          'icons/*.{svg,png}',
+          'brand/*.webp',
+          'covers/*.webp',
+        ],
+        globIgnores: [
+          'backgrounds/**',
+          'cards/**',
+          'cosmetics/**',
+          'house/**',
+          'textures/**',
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin &&
+              /^\/(backgrounds|cards|cosmetics|house|textures)\/.*\.(webp|png|svg)$/i.test(
+                url.pathname,
+              ),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'game-assets-cache',
+              expiration: {
+                maxEntries: 400,
+                maxAgeSeconds: 60 * 60 * 24 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) =>
+              sameOrigin && /^\/fonts\/.*\.(woff2?|ttf|otf)$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'local-fonts-cache',
+              expiration: {
+                maxEntries: 30,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+        ],
         cleanupOutdatedCaches: true,
       },
     }),

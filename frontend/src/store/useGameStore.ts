@@ -94,6 +94,7 @@ interface GameStoreState {
   ludoBots: 0 | 1 | 2 | 3;
   ludoQuickMode: boolean;
   ludoFastMode: boolean;
+  gamePrefs: Record<string, Record<string, unknown>>;
   favoriteGames: GameId[];
   progress: ProgressMap;
   bonusStars: number;
@@ -125,6 +126,9 @@ interface GameStoreState {
   setLudoMatchCounts: (humans: number, bots: number) => void;
   setLudoQuickMode: (enabled: boolean) => void;
   setLudoFastMode: (enabled: boolean) => void;
+  getGamePref: <T>(gameId: GameId, key: string, fallback: T) => T;
+  setGamePref: <T>(gameId: GameId, key: string, value: T) => void;
+  patchGamePrefs: (gameId: GameId, patch: Record<string, unknown>) => void;
   toggleFavoriteGame: (gameId: GameId) => void;
   completeLevel: (gameId: GameId, difficulty: Difficulty, earnedStars: number, score?: number) => number;
   awardBonusStars: (amount: number) => number;
@@ -248,6 +252,38 @@ function mergeChampionshipMap(
   return out;
 }
 
+const UNSAFE_PREF_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeGamePrefsMap(saved?: unknown): Record<string, Record<string, unknown>> {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const [gameKey, rawBucket] of Object.entries(saved as Record<string, unknown>)) {
+    if (!gameKey || UNSAFE_PREF_KEYS.has(gameKey)) continue;
+    if (!rawBucket || typeof rawBucket !== 'object' || Array.isArray(rawBucket)) continue;
+    const cleanBucket: Record<string, unknown> = {};
+    for (const [prefKey, prefVal] of Object.entries(rawBucket as Record<string, unknown>)) {
+      if (!prefKey || UNSAFE_PREF_KEYS.has(prefKey) || prefVal === undefined) continue;
+      cleanBucket[prefKey] = prefVal;
+    }
+    out[gameKey] = cleanBucket;
+  }
+  return out;
+}
+
+function mirrorGamePrefs(
+  current: Record<string, Record<string, unknown>>,
+  gameId: GameId,
+  patch: Record<string, unknown>,
+): Record<string, Record<string, unknown>> {
+  return {
+    ...current,
+    [gameId]: {
+      ...(current[gameId] ?? {}),
+      ...patch,
+    },
+  };
+}
+
 export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
@@ -270,6 +306,7 @@ export const useGameStore = create<GameStoreState>()(
       ludoBots: 3,
       ludoQuickMode: false,
       ludoFastMode: false,
+      gamePrefs: {},
       favoriteGames: [],
       progress: createInitialProgressMap(),
       bonusStars: 0,
@@ -314,30 +351,121 @@ export const useGameStore = create<GameStoreState>()(
         set({ hapticsEnabled: enabled });
       },
       toggleSoccerExtraTurn: () =>
-        set((state) => ({ soccerExtraTurnOnHit: !state.soccerExtraTurnOnHit })),
-      setSoccerMatchFormat: (format) => set({ soccerMatchFormat: format }),
-      setSoccerAssistantMode: (enabled) => set({ soccerAssistantMode: enabled }),
-      setSoccerCurveEnabled: (enabled) => set({ soccerCurveEnabled: enabled }),
-      setSoccerPlayerTeamId: (teamId) => set({ soccerPlayerTeamId: teamId }),
-      setCheckersVariant: (variant) => set({ checkersVariant: variant }),
-      setBattleshipAiTurnSeconds: (seconds) =>
-        set({
-          battleshipAiTurnSeconds: Math.max(1, Math.min(5, Math.round(seconds))),
+        set((state) => {
+          const next = !state.soccerExtraTurnOnHit;
+          return {
+            soccerExtraTurnOnHit: next,
+            gamePrefs: mirrorGamePrefs(state.gamePrefs, 'soccer', { extraTurnOnHit: next }),
+          };
         }),
-      setGridFormatMode: (mode) => set({ gridFormatMode: mode }),
-      setLudoPieceStyle: (style) => set({ ludoPieceStyle: style }),
+      setSoccerMatchFormat: (format) =>
+        set((state) => ({
+          soccerMatchFormat: format,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'soccer', { matchFormat: format }),
+        })),
+      setSoccerAssistantMode: (enabled) =>
+        set((state) => ({
+          soccerAssistantMode: enabled,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'soccer', { assistantMode: enabled }),
+        })),
+      setSoccerCurveEnabled: (enabled) =>
+        set((state) => ({
+          soccerCurveEnabled: enabled,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'soccer', { curveEnabled: enabled }),
+        })),
+      setSoccerPlayerTeamId: (teamId) =>
+        set((state) => ({
+          soccerPlayerTeamId: teamId,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'soccer', { playerTeamId: teamId }),
+        })),
+      setCheckersVariant: (variant) =>
+        set((state) => ({
+          checkersVariant: variant,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'checkers', { variant }),
+        })),
+      setBattleshipAiTurnSeconds: (seconds) =>
+        set((state) => {
+          const clamped = Math.max(1, Math.min(5, Math.round(seconds)));
+          return {
+            battleshipAiTurnSeconds: clamped,
+            gamePrefs: mirrorGamePrefs(state.gamePrefs, 'battleship', { aiTurnSeconds: clamped }),
+          };
+        }),
+      setGridFormatMode: (mode) =>
+        set((state) => ({
+          gridFormatMode: mode,
+          gamePrefs: mirrorGamePrefs(
+            mirrorGamePrefs(state.gamePrefs, 'arrows', { gridFormatMode: mode }),
+            'battleship',
+            { gridFormatMode: mode },
+          ),
+        })),
+      setLudoPieceStyle: (style) =>
+        set((state) => ({
+          ludoPieceStyle: style,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'ludo', { pieceStyle: style }),
+        })),
       setLudoMatchCounts: (humans, bots) => {
         const h = Math.max(1, Math.min(4, Math.round(humans)));
         const maxBots = Math.min(3, 4 - h);
         const minBots = h === 1 ? 1 : 0;
         const b = Math.max(minBots, Math.min(maxBots, Math.round(bots)));
-        set({
+        set((state) => ({
           ludoHumans: h as 1 | 2 | 3 | 4,
           ludoBots: b as 0 | 1 | 2 | 3,
-        });
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'ludo', { humans: h, bots: b }),
+        }));
       },
-      setLudoQuickMode: (enabled) => set({ ludoQuickMode: enabled }),
-      setLudoFastMode: (enabled) => set({ ludoFastMode: enabled }),
+      setLudoQuickMode: (enabled) =>
+        set((state) => ({
+          ludoQuickMode: enabled,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'ludo', { quickMode: enabled }),
+        })),
+      setLudoFastMode: (enabled) =>
+        set((state) => ({
+          ludoFastMode: enabled,
+          gamePrefs: mirrorGamePrefs(state.gamePrefs, 'ludo', { fastMode: enabled }),
+        })),
+      getGamePref: <T,>(gameId: GameId, key: string, fallback: T): T => {
+        const bucket = get().gamePrefs[gameId];
+        if (!bucket || !Object.prototype.hasOwnProperty.call(bucket, key)) {
+          return fallback;
+        }
+        const value = bucket[key];
+        return value === undefined ? fallback : (value as T);
+      },
+      setGamePref: <T,>(gameId: GameId, key: string, value: T) => {
+        if (!key || UNSAFE_PREF_KEYS.has(key)) return;
+        set((state) => ({
+          gamePrefs: {
+            ...state.gamePrefs,
+            [gameId]: {
+              ...(state.gamePrefs[gameId] ?? {}),
+              [key]: value,
+            },
+          },
+        }));
+      },
+      patchGamePrefs: (gameId, patch) => {
+        if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return;
+        const safeEntries: Record<string, unknown> = {};
+        let hasEntries = false;
+        for (const [key, value] of Object.entries(patch)) {
+          if (!key || UNSAFE_PREF_KEYS.has(key) || value === undefined) continue;
+          safeEntries[key] = value;
+          hasEntries = true;
+        }
+        if (!hasEntries) return;
+        set((state) => ({
+          gamePrefs: {
+            ...state.gamePrefs,
+            [gameId]: {
+              ...(state.gamePrefs[gameId] ?? {}),
+              ...safeEntries,
+            },
+          },
+        }));
+      },
       toggleFavoriteGame: (gameId) =>
         set((state) => {
           const exists = state.favoriteGames.includes(gameId);
@@ -621,6 +749,7 @@ export const useGameStore = create<GameStoreState>()(
               : 3,
           ludoQuickMode: Boolean(typed?.ludoQuickMode),
           ludoFastMode: Boolean(typed?.ludoFastMode),
+          gamePrefs: sanitizeGamePrefsMap(typed?.gamePrefs),
           favoriteGames: validFavorites,
           progress: mergedProgress,
           bonusStars: validBonusStars,
