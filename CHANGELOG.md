@@ -1,5 +1,19 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.5] - 2026-12-28
+
+### Added & Changed
+- **Fase 1 — Fundação Modular para 50 Jogos (`registry.ts`, `GameConfigPanels.tsx`, `DifficultyModal.tsx`, `App.tsx`, `HubScreen.tsx`):**
+  - Criado **Game Plugin Registry** (`frontend/src/games/registry.ts`) com carregamento sob demanda via `React.lazy` + `<Suspense>` e pré-carregamento ao abrir o modal de dificuldade, removendo todos os imports estáticos de jogos em `App.tsx`.
+  - Extraídos painéis específicos de configuração (`GridFormatConfigPanel`, `CheckersConfigPanel`, `LudoConfigPanel`, `SoccerConfigPanel`) para `frontend/src/components/difficulty/GameConfigPanels.tsx`.
+- **Persistência IndexedDB & Store Escalável (`sessionStorage.ts`, `useGameStore.ts`):**
+  - Migração das sessões de partida para **cache em memória + IndexedDB assíncrono** (`offline-arcade-sessions-db`) com migração automática silenciosa do `localStorage` legado e fallback seguro.
+  - Adicionada camada `gamePrefs` (`getGamePref`, `setGamePref`, `patchGamePrefs`) no `useGameStore` com 100% de retrocompatibilidade e proteção contra prototype pollution.
+- **PWA em 2 Camadas, Ícones PNG & Backend (`vite.config.ts`, `index.html`, `backend/`):**
+  - Gerados ícones PNG reais (`192×192`, `512×512`, `maskable 512×512` e `apple-touch-icon 180×180`) e atualizado o manifest (`#F5EFEB`).
+  - Workbox configurado em 2 camadas: precache enxuto do App Shell + capas e `runtimeCaching` `CacheFirst` sob demanda para assets pesados dos jogos.
+  - Adicionados scripts `"start"` e `"start:prod"` em `backend/package.json` (corrigindo inicialização `systemd` na `vmoracle`) e generalizado `GameId = string` em `backend/src/services/syncService.ts`.
+
 ## [3.0.4] - 2026-12-17
 
 ### Changed
