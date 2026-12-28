@@ -1,5 +1,15 @@
 # Changelog — Offline Arcade Games
 
+## [4.0.0] - 2026-12-28
+
+### Added & Changed
+- **Fase 2 — Transformação Visual ("Cara de App Nativo", linguagem Pocket Arcade Tátil):**
+  - **`DESIGN.md` & 4 Temas Oficiais Milkfed (`index.css`, `types/game.ts`, `useGameStore.ts`):** suporte completo a **Bege Conforto** (padrão), **Claro Puro**, **Dark Milkfed** e **Grafite Titânio** com sincronização de `data-theme`, `.dark` (`isDarkTheme`) e `meta[name="theme-color"]` (`getThemeColor`), além de seletor visual 2×2 com mini-preview em `ProfileScreen` e `SettingsModal`.
+  - **Fontes 100% Offline (`main.tsx`, `package.json`):** empacotamento local de `@fontsource/plus-jakarta-sans` (pesos `500`–`800`) e `@fontsource/jetbrains-mono` (`600`–`700`) para placares, temporizadores e versões sem requisições externas.
+  - **App Shell + Bottom Navigation Bar (`BottomNavBar.tsx`, `ProfileScreen.tsx`, `HouseShopModal.tsx`, `App.tsx`):** navegação fixa em 4 abas (**Jogos**, **Casa**, **Loja** e **Perfil**) com indicador animado (`layoutId`), modo `embedded` na Casa/Loja, tela de Perfil com Hero de Avatar+Pet/estatísticas/temas/atalhos e **History API (`pushState`/`popstate`)** para o botão Voltar no Android.
+  - **Nova Home Escalável (`HubScreen.tsx`):** removidos rodapé institucional de site e card panorâmico da Casa; adicionados header compacto com `.pt-safe`, busca instantânea, botão tátil 3D **"Surpreenda-me"** (`.arcade-btn-3d`), carrossel horizontal **"Continuar Jogando"** (`.no-scrollbar`, `snap-x`) e 6 pílulas deslizáveis de categoria (`Todos`, `Favoritos`, `2 Jogadores`, `Tabuleiro`, `Puzzle`, `Cartas & Ação`).
+  - **Modais, HUD & Splash Nativa (`GameHud.tsx`, `GameResultModal.tsx`, `GamePauseModal.tsx`, `SettingsModal.tsx`, `DeveloperModal.tsx`, `TermsModal.tsx`, `SplashScreen.tsx`):** unificação completa nos tokens Milkfed, `.pt-safe`/`.pb-safe`, botões táteis `.arcade-btn-3d`, **Bottom Sheets** com alça superior e fechamento por `Esc` em `DeveloperModal`/`TermsModal`, e Splash acelerada (`~420ms`) para visitas recorrentes.
+
 ## [3.0.7] - 2026-12-28
 
 ### Fixed
