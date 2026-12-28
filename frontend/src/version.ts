@@ -1,2 +1,2 @@
 // Versão da plataforma sincronizada automaticamente por execution/bump_version.mjs (MAJOR.MINOR.PATCH)
-export const APP_VERSION = '4.0.3';
+export const APP_VERSION = '4.1.0';

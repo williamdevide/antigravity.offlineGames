@@ -1,5 +1,23 @@
 # Changelog — Offline Arcade Games
 
+## [4.1.0] - 2026-12-28
+
+### Added & Changed
+- **Expansão Lote 1 — 12 Novos Jogos 100% Offline (`10 → 22 jogos`):**
+  - **Cartas (5):**
+    - **Paciência Klondike (`klondike`):** 7 colunas, compra 1/3 por dificuldade, 4 fundações A→K, auto-completar, desfazer e dica.
+    - **FreeCell (`freecell`):** 52 cartas abertas, 4 células livres, fórmula oficial de *supermove* e auto-subir.
+    - **Pirâmide (`pyramid`):** pirâmide de 7 linhas, pares soma 13, Rei 1 toque e reciclagens por dificuldade.
+    - **Truco Paulista (`truco`):** baralho limpo de 40 cartas, Vira + Manilhas (`♣ > ♥ > ♠ > ♦`), empache, escalada `1→3→6→9→12` (Aceitar/Correr/Aumentar), Mão de 11, Mão de Ferro e IA calibrada com blefe.
+    - **Cores & Números (`colorcards`):** 108 cartas originais SVG/CSS, `+2`, `Inverter`, `Pular`, `Curinga`, `+4`, 1–3 bots e botão pulsante `ÚLTIMA!`.
+  - **Puzzles & Arcade (4):** **2048 (`game2048`)**, **Campo Minado (`minesweeper`)** com 1º toque 3×3 seguro e *flood-fill*, **Block Blast 10×10 (`blockblast`)** com combo linha+coluna e **Flow: Ligue os Pontos (`flow`)** com níveis 100% solucionáveis.
+  - **Palavras & Lógica PT-BR (3):** **Termo PT-BR (`termo`)** com 2.190 palavras únicas acentuadas e Palavra do Dia, **Caça-Palavras PT-BR (`wordsearch`)** com 12 temas em 8 direções e **Nonogram / Picross (`nonogram`)** com 23 *pixel arts* + gerador procedural.
+- **Plataforma, Motores Compartilhados & Arte 3D:**
+  - Motores reutilizáveis `games/shared/cardEngine.ts` e `games/shared/gridEngine.ts`.
+  - **12 capas 3D arcade exclusivas `.webp`** (`512×640`, `< 52 KB` cada, total `409.4 KB`) em `frontend/public/covers/`.
+  - 4 novas trilhas chiptune em `utils/audio.ts` (`cards`, `words`, `arcade`, `logic`).
+  - **8 filtros no Hub** (`Todos`, `Favoritos`, `2 Jogadores`, `Cartas`, `Puzzles`, `Palavras`, `Tabuleiros`, `Ação`), `React.lazy` com `coachTip` automático para os 22 plugins e contadores dinâmicos `/22` no Perfil e na Estante de Troféus.
+
 ## [4.0.3] - 2026-12-28
 
 ### Added & Changed
