@@ -79,11 +79,7 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
-            urlPattern: ({ sameOrigin, url }) =>
-              sameOrigin &&
-              /^\/(backgrounds|cards|cosmetics|house|textures)\/.*\.(webp|png|svg)$/i.test(
-                url.pathname,
-              ),
+            urlPattern: /\/(backgrounds|cards|cosmetics|house|textures)\/.*\.(webp|png|svg)(\?.*)?$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'game-assets-cache',
@@ -97,8 +93,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ sameOrigin, url }) =>
-              sameOrigin && /^\/fonts\/.*\.(woff2?|ttf|otf)$/i.test(url.pathname),
+            urlPattern: /\/fonts\/.*\.(woff2?|ttf|otf)(\?.*)?$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'local-fonts-cache',

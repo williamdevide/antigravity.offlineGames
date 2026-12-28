@@ -1,5 +1,12 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.7] - 2026-12-28
+
+### Fixed
+- **Deploy rápido na VM Micro (`frontend/package.json`, `frontend/vite.config.ts`):**
+  - Separado `tsc -b` do script `"build"` (`"build": "vite build"`, mantendo `"typecheck": "tsc -b --noEmit"` no `run_full_qa.mjs`), eliminando o timeout de 420s na `vmoracle` (1 OCPU / 951 MB RAM).
+  - Simplificados os `urlPattern` do Workbox `runtimeCaching` para `RegExp` literais, garantindo serialização segura e emissão completa de `dist/sw.js`.
+
 ## [3.0.6] - 2026-12-28
 
 ### Fixed
