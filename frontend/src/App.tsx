@@ -1,13 +1,20 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { Difficulty, GameId } from './types/game';
-import { useGameStore } from './store/useGameStore';
+import {
+  getThemeColor,
+  isDarkTheme,
+  type Difficulty,
+  type GameId,
+} from './types/game';
+import { getAvailableStars, useGameStore } from './store/useGameStore';
 import { audioEngine } from './utils/audio';
 import { setHapticsEnabled } from './utils/haptics';
 import { hydrateGameSessions } from './utils/sessionStorage';
 import { getGamePlugin } from './games/registry';
 import { SplashScreen } from './components/SplashScreen';
 import { HubScreen } from './components/HubScreen';
+import { ProfileScreen } from './components/ProfileScreen';
+import { BottomNavBar, type AppTab } from './components/BottomNavBar';
 import { DifficultyModal } from './components/DifficultyModal';
 import { SettingsModal } from './components/SettingsModal';
 import { DeveloperModal } from './components/DeveloperModal';
@@ -33,7 +40,7 @@ function GameLoadingFallback() {
       className="milkfed-bg flex h-full w-full items-center justify-center p-6"
     >
       <div className="milkfed-card flex flex-col items-center gap-3 rounded-3xl border px-7 py-6 text-center shadow-sm">
-        <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#FF6B00]/25 border-t-[#FF6B00] dark:border-[#FFE600]/25 dark:border-t-[#FFE600]" />
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--accent-primary)]/25 border-t-[var(--accent-primary)]" />
         <p className="text-sm font-black tracking-wide uppercase">Carregando jogo...</p>
       </div>
     </div>
@@ -41,17 +48,83 @@ function GameLoadingFallback() {
 }
 
 export function App() {
-  const { theme, soundEnabled, sfxVolume, musicVolume, hapticsEnabled } = useGameStore();
+  const {
+    theme,
+    soundEnabled,
+    sfxVolume,
+    musicVolume,
+    hapticsEnabled,
+    progress,
+    bonusStars,
+    spentStars,
+    lostStars,
+  } = useGameStore();
+
   const [route, setRoute] = useState<ActiveRoute>({ screen: 'hub' });
+  const [activeTab, setActiveTab] = useState<AppTab>('games');
   const [modalGameId, setModalGameId] = useState<GameId | null>(null);
   const [showSplash, setShowSplash] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [developerOpen, setDeveloperOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
-  const [houseModal, setHouseModal] = useState<{ open: boolean; tab: 'house' | 'shop' }>({
-    open: false,
-    tab: 'house',
+
+  const isHandlingPopStateRef = useRef(false);
+  const navStateRef = useRef({
+    termsOpen: false,
+    developerOpen: false,
+    settingsOpen: false,
+    modalGameId: null as GameId | null,
+    routeScreen: 'hub' as ActiveRoute['screen'],
+    activeTab: 'games' as AppTab,
   });
+
+  navStateRef.current = {
+    termsOpen,
+    developerOpen,
+    settingsOpen,
+    modalGameId,
+    routeScreen: route.screen,
+    activeTab,
+  };
+
+  const pushAppHistory = useCallback((kind: string) => {
+    if (isHandlingPopStateRef.current) return;
+    try {
+      window.history.pushState({ milkfedApp: true, kind }, '');
+    } catch {
+      // Ignore history API errors in restricted WebViews
+    }
+  }, []);
+
+  // Botão Voltar do Android via History API (popstate) com ordem estrita de prioridade
+  useEffect(() => {
+    const handlePopState = () => {
+      const current = navStateRef.current;
+      isHandlingPopStateRef.current = true;
+      try {
+        if (current.termsOpen) {
+          setTermsOpen(false);
+        } else if (current.developerOpen) {
+          setDeveloperOpen(false);
+        } else if (current.settingsOpen) {
+          setSettingsOpen(false);
+        } else if (current.modalGameId !== null) {
+          setModalGameId(null);
+        } else if (current.routeScreen === 'game') {
+          setRoute({ screen: 'hub' });
+        } else if (current.activeTab !== 'games') {
+          setActiveTab('games');
+        }
+      } finally {
+        window.setTimeout(() => {
+          isHandlingPopStateRef.current = false;
+        }, 0);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Hidrata sessões salvas do IndexedDB (com migração silenciosa do localStorage legado)
   useEffect(() => {
@@ -64,16 +137,16 @@ export function App() {
     setHapticsEnabled(hapticsEnabled);
   }, [soundEnabled, sfxVolume, musicVolume, hapticsEnabled]);
 
-  // Alterna automaticamente a trilha retrô 8-bit/16-bit de acordo com o jogo/tela ativa
+  // Alterna automaticamente a trilha retrô 8-bit/16-bit de acordo com o jogo/aba ativa
   useEffect(() => {
     if (route.screen === 'game') {
       audioEngine.setTrack(route.gameId);
-    } else if (houseModal.open) {
+    } else if (activeTab === 'house' || activeTab === 'shop') {
       audioEngine.setTrack('house');
     } else {
       audioEngine.setTrack('hub');
     }
-  }, [route, houseModal.open]);
+  }, [route, activeTab]);
 
   // Libera Web Audio API e inicia música retrô no primeiro gesto do usuário
   useEffect(() => {
@@ -88,18 +161,49 @@ export function App() {
     };
   }, []);
 
+  // Aplica os 4 temas Milkfed (data-theme, classe .dark e theme-color nativa)
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', isDarkTheme(theme));
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0F1117' : '#F5EFEB');
+      metaTheme.setAttribute('content', getThemeColor(theme));
     }
   }, [theme]);
+
+  const handleSelectTab = useCallback(
+    (nextTab: AppTab) => {
+      if (nextTab !== 'games' && navStateRef.current.activeTab !== nextTab) {
+        pushAppHistory(`tab:${nextTab}`);
+      }
+      setActiveTab(nextTab);
+    },
+    [pushAppHistory],
+  );
+
+  const handleOpenGameModal = useCallback(
+    (gameId: GameId) => {
+      pushAppHistory(`modal:${gameId}`);
+      setModalGameId(gameId);
+    },
+    [pushAppHistory],
+  );
+
+  const handleOpenSettings = useCallback(() => {
+    pushAppHistory('overlay:settings');
+    setSettingsOpen(true);
+  }, [pushAppHistory]);
+
+  const handleOpenDeveloper = useCallback(() => {
+    pushAppHistory('overlay:developer');
+    setDeveloperOpen(true);
+  }, [pushAppHistory]);
+
+  const handleOpenTerms = useCallback(() => {
+    pushAppHistory('overlay:terms');
+    setTermsOpen(true);
+  }, [pushAppHistory]);
 
   const handleStartGame = (
     gameId: GameId,
@@ -112,6 +216,7 @@ export function App() {
     },
   ) => {
     setModalGameId(null);
+    pushAppHistory(`game:${gameId}`);
     setRoute({
       screen: 'game',
       gameId,
@@ -123,6 +228,7 @@ export function App() {
     });
   };
 
+  const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
   const ActiveGame = route.screen === 'game' ? getGamePlugin(route.gameId).Component : null;
 
   return (
@@ -130,19 +236,46 @@ export function App() {
       <AnimatePresence mode="wait">
         {route.screen === 'hub' ? (
           <motion.div
-            key="hub"
+            key="hub-shell"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="h-full w-full"
+            transition={{ duration: 0.16 }}
+            className="flex h-[100dvh] w-full flex-col overflow-hidden"
           >
-            <HubScreen
-              onSelectGame={(id) => setModalGameId(id)}
-              onOpenHouse={(tab) => setHouseModal({ open: true, tab })}
-              onOpenDeveloper={() => setDeveloperOpen(true)}
-              onOpenTerms={() => setTermsOpen(true)}
-              onOpenSettings={() => setSettingsOpen(true)}
+            <div className="min-h-0 flex-1 overflow-hidden">
+              {activeTab === 'games' && (
+                <HubScreen
+                  onSelectGame={handleOpenGameModal}
+                  onOpenShop={() => handleSelectTab('shop')}
+                  onOpenSettings={handleOpenSettings}
+                />
+              )}
+
+              {(activeTab === 'house' || activeTab === 'shop') && (
+                <HouseShopModal
+                  open
+                  embedded
+                  initialTab={activeTab}
+                  onTabChange={(tab) => handleSelectTab(tab)}
+                  onClose={() => handleSelectTab('games')}
+                />
+              )}
+
+              {activeTab === 'profile' && (
+                <ProfileScreen
+                  onOpenHouse={() => handleSelectTab('house')}
+                  onOpenSettings={handleOpenSettings}
+                  onOpenDeveloper={handleOpenDeveloper}
+                  onOpenTerms={handleOpenTerms}
+                />
+              )}
+            </div>
+
+            <BottomNavBar
+              activeTab={activeTab}
+              onChangeTab={handleSelectTab}
+              availableStars={availableStars}
             />
           </motion.div>
         ) : (
@@ -180,23 +313,17 @@ export function App() {
         onStart={handleStartGame}
       />
 
-      <HouseShopModal
-        open={houseModal.open}
-        initialTab={houseModal.tab}
-        onClose={() => setHouseModal((prev) => ({ ...prev, open: false }))}
-      />
-
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        onOpenDeveloper={() => setDeveloperOpen(true)}
-        onOpenTerms={() => setTermsOpen(true)}
+        onOpenDeveloper={handleOpenDeveloper}
+        onOpenTerms={handleOpenTerms}
       />
 
       <DeveloperModal
         open={developerOpen}
         onClose={() => setDeveloperOpen(false)}
-        onOpenTerms={() => setTermsOpen(true)}
+        onOpenTerms={handleOpenTerms}
       />
 
       <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} />

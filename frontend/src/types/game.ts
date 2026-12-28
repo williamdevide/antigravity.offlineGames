@@ -24,8 +24,92 @@ export const ALL_GAME_IDS: readonly GameId[] = [
 ] as const;
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'extraHard';
-export type ThemeMode = 'light' | 'dark';
-export type GameCategoryFilter = 'all' | 'board' | 'puzzle' | 'action_cards';
+export type ThemeMode = 'bege' | 'light' | 'dark' | 'graphite';
+
+export interface ThemeOption {
+  id: ThemeMode;
+  label: string;
+  description: string;
+  isDark: boolean;
+  themeColor: string;
+  preview: {
+    bg: string;
+    card: string;
+    accent: string;
+    text: string;
+  };
+}
+
+export const THEME_OPTIONS: readonly ThemeOption[] = [
+  {
+    id: 'bege',
+    label: 'Bege Conforto',
+    description: 'Papel quente e suave para longas partidas',
+    isDark: false,
+    themeColor: '#F5EFEB',
+    preview: {
+      bg: '#F5EFEB',
+      card: '#FAF6F1',
+      accent: '#FF6B00',
+      text: '#2C2420',
+    },
+  },
+  {
+    id: 'light',
+    label: 'Claro Puro',
+    description: 'Superfície limpa com contraste máximo',
+    isDark: false,
+    themeColor: '#F4F6F9',
+    preview: {
+      bg: '#F4F6F9',
+      card: '#FFFFFF',
+      accent: '#1D4ED8',
+      text: '#111827',
+    },
+  },
+  {
+    id: 'dark',
+    label: 'Dark Milkfed',
+    description: 'Noturno profundo com acento laranja',
+    isDark: true,
+    themeColor: '#0F1117',
+    preview: {
+      bg: '#0F1117',
+      card: '#161922',
+      accent: '#FF6B00',
+      text: '#F0F4F8',
+    },
+  },
+  {
+    id: 'graphite',
+    label: 'Grafite Titânio',
+    description: 'Cinza titânio equilibrado com amarelo',
+    isDark: true,
+    themeColor: '#1E232B',
+    preview: {
+      bg: '#1E232B',
+      card: '#262C36',
+      accent: '#FFE600',
+      text: '#F0F4F8',
+    },
+  },
+] as const;
+
+export function isDarkTheme(theme: ThemeMode): boolean {
+  return theme === 'dark' || theme === 'graphite';
+}
+
+export function getThemeColor(theme: ThemeMode): string {
+  return THEME_OPTIONS.find((opt) => opt.id === theme)?.themeColor ?? '#F5EFEB';
+}
+
+export type GameCategoryFilter =
+  | 'all'
+  | 'favorites'
+  | 'multiplayer'
+  | 'board'
+  | 'puzzle'
+  | 'action_cards';
 export type CheckersVariant = 'br' | 'us';
 
 export interface DifficultyProgress {
@@ -40,7 +124,7 @@ export interface GameMetadata {
   title: string;
   subtitle: string;
   category: string;
-  filterGroup: Exclude<GameCategoryFilter, 'all'>;
+  filterGroup: 'board' | 'puzzle' | 'action_cards';
   coverUrl: string;
   accentGradient: string;
   badgeColor: string;

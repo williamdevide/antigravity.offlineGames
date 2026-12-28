@@ -18,11 +18,14 @@ interface GameHudProps {
 }
 
 const DIFF_BADGE: Record<Difficulty, string> = {
-  easy: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-  normal: 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
-  hard: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
+  easy: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300',
+  normal: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300',
+  hard: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300',
   extraHard: 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300',
 };
+
+const TACTILE_HUD_BTN =
+  'milkfed-elevated milkfed-text-primary flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-2xl border border-b-2 shadow-xs transition-transform active:translate-y-0.5 active:scale-95';
 
 export function GameHud({
   title,
@@ -41,8 +44,8 @@ export function GameHud({
   const displayControls = showMatchControls ?? Boolean(onPause || onSurrender);
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-1 border-b border-slate-200/70 bg-white/90 px-2 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/90 sm:px-3">
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+    <header className="milkfed-card pt-safe flex min-h-14 shrink-0 items-center justify-between gap-1.5 border-b px-2 pb-2 backdrop-blur-md sm:px-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <button
           type="button"
           aria-label="Voltar ao menu"
@@ -50,14 +53,14 @@ export function GameHud({
             audioEngine.playTap();
             onBack();
           }}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D4C5B6] bg-[#FAF6F1] text-[#2C2420] active:scale-95 dark:border-[#2E3445] dark:bg-[#1E222D] dark:text-[#F0F4F8]"
+          className={TACTILE_HUD_BTN}
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1">
-            <h1 className="truncate text-sm font-black text-[#2C2420] dark:text-white sm:text-base">
+          <div className="flex items-center gap-1.5">
+            <h1 className="milkfed-text-primary truncate text-sm font-black sm:text-base">
               {title}
             </h1>
             {difficulty && (
@@ -68,13 +71,13 @@ export function GameHud({
               </span>
             )}
           </div>
-          <p className="truncate text-xs font-bold text-[#5F524C] dark:text-slate-300">
+          <p className="milkfed-text-secondary truncate text-xs font-bold">
             {levelLabel}
           </p>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1.5">
         {extraRight}
         <button
           type="button"
@@ -83,12 +86,12 @@ export function GameHud({
             toggleSound();
             audioEngine.playTap();
           }}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D4C5B6] bg-[#FAF6F1] text-[#2C2420] active:scale-95 dark:border-[#2E3445] dark:bg-[#1E222D] dark:text-[#F0F4F8]"
+          className={TACTILE_HUD_BTN}
         >
           {soundEnabled ? (
             <Volume2 className="h-4 w-4" />
           ) : (
-            <VolumeX className="h-4 w-4 text-slate-400" />
+            <VolumeX className="milkfed-text-secondary h-4 w-4 opacity-60" />
           )}
         </button>
 
@@ -101,7 +104,7 @@ export function GameHud({
               audioEngine.playTap();
               onPause();
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-700 active:scale-95 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-2xl border border-indigo-300 border-b-2 border-b-indigo-400 bg-indigo-50 text-indigo-700 shadow-xs transition-transform active:translate-y-0.5 active:scale-95 dark:border-indigo-800 dark:border-b-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-300"
           >
             {paused ? (
               <Play className="h-4 w-4 fill-current" />
@@ -120,7 +123,7 @@ export function GameHud({
               audioEngine.playTap();
               onSurrender();
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-300 bg-rose-50 text-rose-600 active:scale-95 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-400"
+            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-2xl border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50 text-rose-600 shadow-xs transition-transform active:translate-y-0.5 active:scale-95 dark:border-rose-900/60 dark:border-b-rose-950 dark:bg-rose-950/50 dark:text-rose-400"
           >
             <Flag className="h-4 w-4" />
           </button>
@@ -133,7 +136,7 @@ export function GameHud({
             audioEngine.playTap();
             onRestart();
           }}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D4C5B6] bg-[#FAF6F1] text-[#2C2420] active:scale-95 dark:border-[#2E3445] dark:bg-[#1E222D] dark:text-[#F0F4F8]"
+          className={TACTILE_HUD_BTN}
         >
           <RotateCcw className="h-4 w-4" />
         </button>

@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  /* Tema Claro: Bege Conforto + Milkfed Alto Contraste */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root,
+[data-theme='bege'] {
+  /* Tema 1 (Padrão): Bege Conforto + Milkfed Alto Contraste */
   --surface-bg: #F5EFEB;
   --surface-card: #FAF6F1;
   --surface-elevated: #FFFFFF;
@@ -15,8 +21,23 @@
   --accent-violet: #7C3AED;
 }
 
-.dark {
-  /* Tema Escuro: Dark Milkfed */
+[data-theme='light'] {
+  /* Tema 2: Claro Puro — contraste nítido em superfície fria */
+  --surface-bg: #F4F6F9;
+  --surface-card: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #E8EDF4;
+  --border-subtle: #CBD5E1;
+  --text-primary: #111827;
+  --text-secondary: #475569;
+  --accent-primary: #1D4ED8;
+  --accent-strong: #1E40AF;
+  --accent-violet: #6D28D9;
+}
+
+.dark,
+[data-theme='dark'] {
+  /* Tema 3: Dark Milkfed — noturno profundo */
   --surface-bg: #0F1117;
   --surface-card: #161922;
   --surface-elevated: #1E222D;
@@ -26,6 +47,20 @@
   --text-secondary: #94A3B8;
   --accent-primary: #FF6B00;
   --accent-strong: #FFE600;
+  --accent-violet: #A78BFA;
+}
+
+[data-theme='graphite'] {
+  /* Tema 4: Grafite Titânio — escuro equilibrado com acento amarelo */
+  --surface-bg: #1E232B;
+  --surface-card: #262C36;
+  --surface-elevated: #303744;
+  --surface-muted: #38404F;
+  --border-subtle: #434D5E;
+  --text-primary: #F0F4F8;
+  --text-secondary: #A6B3C5;
+  --accent-primary: #FFE600;
+  --accent-strong: #F59E0B;
   --accent-violet: #A78BFA;
 }
 
@@ -44,11 +79,15 @@
     user-select: none;
     background-color: var(--surface-bg);
     color: var(--text-primary);
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
   }
 }
 
-/* Superfícies temáticas Milkfed (Bege Conforto no Claro, Dark Milkfed no Escuro) */
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Superfícies temáticas Milkfed (4 temas oficiais) */
 .milkfed-bg {
   background-color: var(--surface-bg);
   color: var(--text-primary);
@@ -69,6 +108,26 @@
   border-color: var(--border-subtle);
 }
 
+.milkfed-text-primary {
+  color: var(--text-primary);
+}
+
+.milkfed-text-secondary {
+  color: var(--text-secondary);
+}
+
+/* Botão tátil Pocket Arcade com profundidade inferior */
+.arcade-btn-3d {
+  border-bottom-width: 4px;
+  transition:
+    transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 120ms ease;
+}
+
+.arcade-btn-3d:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
 /* Efeito sutil tátil para cartões e botões */
 .arcade-card-shadow {
   box-shadow: 0 10px 25px -8px rgba(44, 36, 32, 0.14), 0 4px 10px -4px rgba(44, 36, 32, 0.08);
@@ -78,9 +137,23 @@
   box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
-/* Proteção contra barras inferiores móveis (iOS/Android gesture bar) */
+/* Proteção contra notch/status bar e barras de gestos (iOS/Android) */
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Carrosséis horizontais limpos estilo app nativo */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Slider tátil customizado estilo pocket arcade */
@@ -99,7 +172,7 @@ input[type='range'].arcade-slider::-webkit-slider-thumb {
   height: 38px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 5px solid #7C3AED;
+  border: 5px solid var(--accent-violet);
   box-shadow: 0 4px 10px rgba(44, 36, 32, 0.25);
   cursor: pointer;
 }
@@ -109,7 +182,7 @@ input[type='range'].arcade-slider::-moz-range-thumb {
   height: 38px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 4px solid #7C3AED;
+  border: 4px solid var(--accent-violet);
   box-shadow: 0 4px 10px rgba(44, 36, 32, 0.25);
   cursor: pointer;
 }

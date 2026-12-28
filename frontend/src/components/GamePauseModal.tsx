@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Flag, Pause, Play, RotateCcw, Star } from 'lucide-react';
 import { audioEngine } from '../utils/audio';
@@ -26,6 +27,19 @@ export function GamePauseModal({
 }: GamePauseModalProps) {
   const open = mode !== 'none';
 
+  useEffect(() => {
+    if (mode !== 'paused') return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        audioEngine.playTap();
+        onResume();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mode, onResume]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -33,7 +47,7 @@ export function GamePauseModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
         >
           {mode === 'paused' ? (
             <motion.div
@@ -42,16 +56,16 @@ export function GamePauseModal({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              className="w-full max-w-xs rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+              className="milkfed-card arcade-card-shadow w-full max-w-xs rounded-3xl border p-5 text-center"
             >
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-300">
                 <Pause className="h-7 w-7" />
               </div>
 
-              <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+              <h2 className="milkfed-text-primary mt-3 text-2xl font-black">
                 Jogo Pausado
               </h2>
-              <p className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+              <p className="milkfed-text-secondary mt-1 text-sm font-semibold">
                 {gameTitle} • Tempo e ações congelados
               </p>
 
@@ -63,7 +77,7 @@ export function GamePauseModal({
                     audioEngine.playTap();
                     onResume();
                   }}
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-base font-black text-white shadow-md active:scale-[0.98]"
+                  className="arcade-btn-3d flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-b-indigo-800 bg-indigo-600 px-4 py-3 text-base font-black text-white shadow-md"
                 >
                   <Play className="h-5 w-5 fill-white" />
                   <span>Continuar Partida</span>
@@ -76,7 +90,7 @@ export function GamePauseModal({
                     audioEngine.playTap();
                     onRestart();
                   }}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black text-slate-800 active:scale-[0.98] sm:text-base dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-3 text-sm font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-[0.98] sm:text-base"
                 >
                   <RotateCcw className="h-4.5 w-4.5" />
                   <span>Reiniciar Partida</span>
@@ -89,7 +103,7 @@ export function GamePauseModal({
                     audioEngine.playTap();
                     onRequestSurrender();
                   }}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-black text-rose-700 active:scale-[0.98] sm:text-base dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50 px-4 py-3 text-sm font-black text-rose-700 transition-transform active:translate-y-0.5 active:scale-[0.98] sm:text-base dark:border-rose-900/60 dark:border-b-rose-950 dark:bg-rose-950/50 dark:text-rose-300"
                 >
                   <Flag className="h-4.5 w-4.5" />
                   <span>Sair da Partida (Derrota)</span>
@@ -103,17 +117,18 @@ export function GamePauseModal({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              className="w-full max-w-xs rounded-3xl border border-rose-200 bg-white p-5 text-center shadow-2xl dark:border-rose-900/60 dark:bg-slate-900"
+              className="milkfed-card arcade-card-shadow w-full max-w-xs rounded-3xl border p-5 text-center ring-1 ring-rose-300/70 dark:ring-rose-900/60"
             >
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-300">
                 <AlertTriangle className="h-7 w-7" />
               </div>
 
-              <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+              <h2 className="milkfed-text-primary mt-3 text-2xl font-black">
                 Sair da Partida?
               </h2>
-              <p className="mt-1.5 text-sm font-medium leading-relaxed text-slate-600 dark:text-slate-300">
-                Abandonar a partida agora conta como <strong>derrota</strong> e desconta{' '}
+              <p className="milkfed-text-secondary mt-1.5 text-sm font-medium leading-relaxed">
+                Abandonar a partida agora conta como{' '}
+                <strong className="milkfed-text-primary">derrota</strong> e desconta{' '}
                 <strong className="text-rose-600 dark:text-rose-400">1 estrela</strong> do seu
                 saldo para brindes.
               </p>
@@ -131,9 +146,9 @@ export function GamePauseModal({
                     audioEngine.playTap();
                     onResume();
                   }}
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-base font-black text-white active:scale-[0.98] dark:bg-slate-100 dark:text-slate-900"
+                  className="arcade-btn-3d flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-b-indigo-800 bg-indigo-600 px-4 py-3 text-base font-black text-white shadow-md"
                 >
-                  <Play className="h-5 w-5" />
+                  <Play className="h-5 w-5 fill-white" />
                   <span>Continuar Jogando</span>
                 </button>
 
@@ -144,7 +159,7 @@ export function GamePauseModal({
                     audioEngine.playTap();
                     onConfirmSurrender();
                   }}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-3 text-sm font-black text-white shadow-sm active:scale-[0.98] sm:text-base"
+                  className="arcade-btn-3d flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-b-rose-800 bg-rose-600 px-4 py-3 text-sm font-black text-white shadow-sm sm:text-base"
                 >
                   <Flag className="h-4.5 w-4.5" />
                   <span>Confirmar Derrota (-1 ⭐)</span>

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
   ALL_GAME_IDS,
+  isDarkTheme,
   type CheckersVariant,
   type Difficulty,
   type DifficultyProgress,
@@ -287,7 +288,7 @@ function mirrorGamePrefs(
 export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
-      theme: 'light',
+      theme: 'bege',
       soundEnabled: true,
       sfxVolume: 0.8,
       musicVolume: 0.35,
@@ -321,7 +322,8 @@ export const useGameStore = create<GameStoreState>()(
       houseRoomTheme: 'day',
 
       setTheme: (theme) => set({ theme }),
-      toggleTheme: () => set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
+      toggleTheme: () =>
+        set((state) => ({ theme: isDarkTheme(state.theme) ? 'bege' : 'dark' })),
       toggleSound: () =>
         set((state) => {
           const next = !state.soundEnabled;
@@ -661,6 +663,13 @@ export const useGameStore = create<GameStoreState>()(
       name: 'offline-arcade-storage-v1',
       merge: (persistedState, currentState) => {
         const typed = persistedState as Partial<GameStoreState> | undefined;
+        const validTheme: ThemeMode =
+          typed?.theme === 'bege' ||
+          typed?.theme === 'light' ||
+          typed?.theme === 'dark' ||
+          typed?.theme === 'graphite'
+            ? typed.theme
+            : 'bege';
         const savedSeconds = typed?.battleshipAiTurnSeconds;
         const validAiSeconds =
           typeof savedSeconds === 'number' && Number.isFinite(savedSeconds)
@@ -721,6 +730,7 @@ export const useGameStore = create<GameStoreState>()(
         return {
           ...currentState,
           ...(typed ?? {}),
+          theme: validTheme,
           sfxVolume: validSfx,
           musicVolume: validMusic,
           soccerMatchFormat: validFormat,

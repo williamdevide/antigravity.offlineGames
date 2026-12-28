@@ -58,7 +58,7 @@ export function GameResultModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
         >
           <motion.div
             data-victory-animation={won ? 'true' : undefined}
@@ -79,10 +79,10 @@ export function GameResultModal({
                     x: { duration: 0.5, ease: 'easeInOut' },
                   }
             }
-            className={`pb-safe relative max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-3xl border p-5 text-center shadow-2xl ${
+            className={`milkfed-card arcade-card-shadow pb-safe relative max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-3xl border p-5 text-center ring-1 ${
               won
-                ? 'border-amber-300/80 bg-white dark:border-amber-500/40 dark:bg-slate-900'
-                : 'border-rose-200 bg-white dark:border-rose-900/60 dark:bg-slate-900'
+                ? 'ring-amber-400/65 dark:ring-amber-500/40'
+                : 'ring-rose-300/70 dark:ring-rose-900/60'
             }`}
           >
             {/* Partículas de Vitória ou Chuva de Derrota */}
@@ -131,10 +131,10 @@ export function GameResultModal({
 
             {/* Palco compacto com Avatar de corpo inteiro + Pet reagindo à Vitória/Derrota */}
             <div
-              className={`relative mx-auto flex h-28 w-full items-end justify-center overflow-hidden rounded-2xl pb-2 ${
+              className={`relative mx-auto flex h-28 w-full items-end justify-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] pb-2 ${
                 won
-                  ? 'bg-gradient-to-br from-amber-100 via-yellow-50 to-emerald-100 dark:from-amber-950/60 dark:via-slate-800 dark:to-emerald-950/60'
-                  : 'bg-gradient-to-br from-rose-100/90 via-slate-100 to-slate-200 dark:from-rose-950/50 dark:via-slate-800 dark:to-slate-900'
+                  ? 'bg-gradient-to-br from-amber-100 via-yellow-50 to-emerald-100 dark:from-amber-950/60 dark:via-zinc-800/80 dark:to-emerald-950/60'
+                  : 'bg-gradient-to-br from-rose-100/90 via-stone-100 to-stone-200 dark:from-rose-950/50 dark:via-zinc-800/80 dark:to-zinc-900'
               }`}
             >
               <div className="relative z-10 flex items-end justify-center gap-1.5">
@@ -159,25 +159,25 @@ export function GameResultModal({
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.12, type: 'spring', stiffness: 360 }}
                 className={`absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-xl shadow-xs ${
-                  won
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-rose-500 text-white'
+                  won ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
                 }`}
               >
                 {won ? <Trophy className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
               </motion.div>
             </div>
 
-            <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+            <h2 className="milkfed-text-primary mt-3 text-2xl font-black">
               {title}
             </h2>
-            <p className="mt-1 text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">
+            <p className="milkfed-text-secondary mt-1 text-sm font-semibold leading-snug">
               {subtitle}
             </p>
 
             {won && stars > 0 && (
               <div className="mt-3 flex flex-col items-center gap-1.5">
-                <div className={`flex flex-wrap items-center justify-center ${stars > 3 ? 'gap-1.5' : 'gap-2'}`}>
+                <div
+                  className={`flex flex-wrap items-center justify-center ${stars > 3 ? 'gap-1.5' : 'gap-2'}`}
+                >
                   {Array.from({ length: Math.max(3, stars) }, (_, i) => i + 1).map((idx) => (
                     <motion.div
                       key={idx}
@@ -189,7 +189,7 @@ export function GameResultModal({
                         className={`${stars > 3 ? 'h-6 w-6' : 'h-8 w-8'} ${
                           idx <= stars
                             ? 'fill-amber-400 text-amber-400 drop-shadow-xs'
-                            : 'text-slate-200 dark:text-slate-700'
+                            : 'text-[var(--border-subtle)]'
                         }`}
                       />
                     </motion.div>
@@ -216,7 +216,7 @@ export function GameResultModal({
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black sm:text-sm ${
                     lostStars > 0
                       ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      : 'milkfed-muted milkfed-text-secondary border'
                   }`}
                 >
                   <Star className="h-3.5 w-3.5 fill-current" />
@@ -234,12 +234,12 @@ export function GameResultModal({
                 {stats.map((st) => (
                   <div
                     key={st.label}
-                    className="rounded-2xl bg-slate-50 p-2.5 dark:bg-slate-800/70"
+                    className="milkfed-muted rounded-2xl border p-2.5"
                   >
-                    <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    <div className="milkfed-text-secondary text-xs font-bold">
                       {st.label}
                     </div>
-                    <div className="mt-0.5 text-base font-black text-slate-900 dark:text-white">
+                    <div className="milkfed-text-primary mt-0.5 font-mono text-base font-black">
                       {st.value}
                     </div>
                   </div>
@@ -256,7 +256,7 @@ export function GameResultModal({
                     audioEngine.playTap();
                     onNextLevel();
                   }}
-                  className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-5 py-3.5 text-base font-black tracking-wide text-white shadow-lg active:scale-[0.98]"
+                  className="arcade-btn-3d flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-5 py-3.5 text-base font-black tracking-wide text-white shadow-lg"
                 >
                   <span>Próximo Nível</span>
                   <ArrowRight className="h-5 w-5" />
@@ -272,7 +272,7 @@ export function GameResultModal({
                       audioEngine.playTap();
                       onRetry();
                     }}
-                    className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-5 py-3.5 text-base font-black tracking-wide text-white shadow-lg active:scale-[0.98]"
+                    className="arcade-btn-3d flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-5 py-3.5 text-base font-black tracking-wide text-white shadow-lg"
                   >
                     <RotateCcw className="h-5 w-5" />
                     <span>Tentar Novamente</span>
@@ -285,7 +285,7 @@ export function GameResultModal({
                       audioEngine.playTap();
                       onBackToMenu();
                     }}
-                    className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-black text-slate-800 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="milkfed-elevated milkfed-text-primary flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-3 text-base font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-[0.98]"
                   >
                     <Home className="h-5 w-5" />
                     <span>Voltar ao Menu</span>
@@ -300,7 +300,7 @@ export function GameResultModal({
                       audioEngine.playTap();
                       onBackToMenu();
                     }}
-                    className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-black text-slate-800 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="milkfed-elevated milkfed-text-primary flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 py-3 text-base font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-[0.98]"
                   >
                     <Home className="h-5 w-5" />
                     <span>Menu</span>
@@ -313,7 +313,7 @@ export function GameResultModal({
                       audioEngine.playTap();
                       onRetry();
                     }}
-                    className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-3 text-base font-black text-white active:scale-[0.98] dark:bg-slate-100 dark:text-slate-900"
+                    className="arcade-btn-3d flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border-b-indigo-800 bg-indigo-600 px-4 py-3 text-base font-black text-white shadow-md"
                   >
                     <RotateCcw className="h-5 w-5" />
                     <span>Rejogar</span>

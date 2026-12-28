@@ -1,17 +1,19 @@
+import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
   ChevronLeft,
   Code2,
   FileText,
-  Moon,
   Music,
+  Palette,
   ShieldCheck,
   Vibrate,
   Volume2,
   X,
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { THEME_OPTIONS } from '../types/game';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
 import { APP_VERSION } from '../version';
@@ -39,14 +41,14 @@ function PillToggle({ checked, onToggle, ariaLabel, dataAttr }: PillToggleProps)
       aria-label={ariaLabel}
       {...dataAttr}
       onClick={onToggle}
-      className={`relative flex h-11 w-20 shrink-0 items-center rounded-full p-1 transition-colors active:scale-95 ${
+      className={`relative flex h-11 w-20 shrink-0 items-center rounded-full border p-1 transition-colors active:scale-95 ${
         checked
-          ? 'bg-violet-600 dark:bg-[#FF6B00]'
-          : 'bg-[#CBD5E1] dark:bg-[#2E3445]'
+          ? 'border-transparent bg-violet-600 dark:bg-[#FF6B00]'
+          : 'milkfed-muted'
       }`}
     >
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-900 shadow-md transition-transform ${
+        className={`flex h-9 w-9 items-center justify-center rounded-full bg-[#FFFFFF] text-[#111827] shadow-md transition-transform ${
           checked ? 'translate-x-9' : 'translate-x-0'
         }`}
       >
@@ -62,8 +64,8 @@ function PillToggle({ checked, onToggle, ariaLabel, dataAttr }: PillToggleProps)
 
 /**
  * Tela de Configurações em tela cheia inspirada no layout pocket arcade:
- * cabeçalho com voltar, sliders grossos, toggles táteis com ✓/×,
- * widget animado de 60 FPS e atalhos grandes no rodapé.
+ * cabeçalho com safe-area, sliders táteis, seletor visual dos 4 temas Milkfed,
+ * toggles com ✓/×, widget 60 FPS e atalhos grandes no rodapé.
  */
 export function SettingsModal({
   open,
@@ -82,6 +84,22 @@ export function SettingsModal({
     setHapticsEnabledPref,
   } = useGameStore();
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        audioEngine.playTap();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  const sfxPercent = Math.round(sfxVolume * 100);
+  const musicPercent = Math.round(musicVolume * 100);
+
   return (
     <AnimatePresence>
       {open && (
@@ -94,7 +112,7 @@ export function SettingsModal({
           className="milkfed-bg pb-safe fixed inset-0 z-50 flex flex-col overflow-hidden"
         >
           {/* Cabeçalho */}
-          <header className="milkfed-card flex h-16 shrink-0 items-center gap-3 border-b px-4">
+          <header className="milkfed-card pt-safe flex min-h-16 shrink-0 items-center gap-3 border-b px-4 pb-3">
             <button
               type="button"
               aria-label="Fechar configurações"
@@ -102,15 +120,15 @@ export function SettingsModal({
                 audioEngine.playTap();
                 onClose();
               }}
-              className="milkfed-elevated flex h-11 w-11 items-center justify-center rounded-2xl border shadow-xs active:scale-95"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-2xl border border-b-2 shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-black tracking-tight text-[#C2410C] uppercase dark:text-[#FFE600]">
+              <h2 className="text-xl font-black tracking-tight text-[var(--accent-strong)] uppercase">
                 Configurações
               </h2>
-              <p className="text-xs font-bold text-[#5F524C] dark:text-slate-400">
+              <p className="milkfed-text-secondary text-xs font-bold">
                 Salvo localmente no seu aparelho
               </p>
             </div>
@@ -118,18 +136,100 @@ export function SettingsModal({
 
           {/* Conteúdo rolável */}
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 overflow-y-auto px-4 py-5">
+            {/* Seletor visual dos 4 Temas Milkfed */}
+            <section className="milkfed-card rounded-3xl border p-4 shadow-xs">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <Palette className="h-5 w-5 text-[var(--accent-primary)]" />
+                  <div>
+                    <h3 className="milkfed-text-primary text-base font-extrabold leading-tight">
+                      Aparência &amp; Temas
+                    </h3>
+                    <p className="milkfed-text-secondary text-xs font-semibold">
+                      4 paletas Milkfed de alto contraste
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {THEME_OPTIONS.map((opt) => {
+                  const selected = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-settings-theme={opt.id}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        audioEngine.playTap();
+                        setTheme(opt.id);
+                      }}
+                      className={`milkfed-elevated relative flex min-h-[82px] flex-col justify-between rounded-2xl border border-b-2 p-2.5 text-left transition-all active:translate-y-0.5 active:scale-[0.98] ${
+                        selected
+                          ? 'ring-2 ring-[var(--accent-primary)] shadow-sm'
+                          : 'shadow-xs'
+                      }`}
+                    >
+                      {/* Mini-preview de cores do tema */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          className="flex h-7 w-16 items-center gap-1 rounded-xl border border-black/10 p-1 shadow-inner"
+                          style={{ backgroundColor: opt.preview.bg }}
+                        >
+                          <span
+                            className="h-full flex-1 rounded-md border border-black/10"
+                            style={{ backgroundColor: opt.preview.card }}
+                          />
+                          <span
+                            className="h-4 w-4 shrink-0 rounded-full shadow-xs"
+                            style={{ backgroundColor: opt.preview.accent }}
+                          />
+                          <span
+                            className="h-3.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: opt.preview.text }}
+                          />
+                        </div>
+
+                        {selected && (
+                          <span
+                            style={{
+                              backgroundColor: opt.preview.accent,
+                              color: opt.id === 'graphite' ? '#111827' : '#FFFFFF',
+                            }}
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full shadow-xs"
+                          >
+                            <Check className="h-3.5 w-3.5 stroke-[3]" />
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-2">
+                        <p className="milkfed-text-primary truncate text-xs font-black">
+                          {opt.label}
+                        </p>
+                        <p className="milkfed-text-secondary truncate text-[11px] font-semibold">
+                          {opt.description}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
             {/* Volume dos Efeitos */}
             <div className="milkfed-card rounded-3xl border p-4 shadow-xs">
               <div className="mb-3 flex items-center justify-between">
                 <label
                   htmlFor="sfx-volume-range"
-                  className="flex items-center gap-2.5 text-base font-extrabold"
+                  className="milkfed-text-primary flex items-center gap-2.5 text-base font-extrabold"
                 >
                   <Volume2 className="h-5 w-5 text-violet-600 dark:text-[#FFE600]" />
                   <span>Volume dos Efeitos</span>
                 </label>
                 <span className="rounded-xl bg-violet-100 px-3 py-1 font-mono text-sm font-black text-violet-800 dark:bg-violet-950/70 dark:text-violet-200">
-                  {Math.round(sfxVolume * 100)}%
+                  {sfxPercent}%
                 </span>
               </div>
               <input
@@ -139,11 +239,11 @@ export function SettingsModal({
                 min={0}
                 max={100}
                 step={5}
-                value={Math.round(sfxVolume * 100)}
+                value={sfxPercent}
                 onChange={(e) => setSfxVolume(Number(e.target.value) / 100)}
                 onPointerUp={() => audioEngine.playTap()}
                 style={{
-                  background: `linear-gradient(90deg, #8B5CF6 ${Math.round(sfxVolume * 100)}%, #D4C5B6 ${Math.round(sfxVolume * 100)}%)`,
+                  background: `linear-gradient(90deg, #8B5CF6 ${sfxPercent}%, var(--border-subtle) ${sfxPercent}%)`,
                 }}
                 className="arcade-slider w-full cursor-pointer"
               />
@@ -154,13 +254,13 @@ export function SettingsModal({
               <div className="mb-3 flex items-center justify-between">
                 <label
                   htmlFor="music-volume-range"
-                  className="flex items-center gap-2.5 text-base font-extrabold"
+                  className="milkfed-text-primary flex items-center gap-2.5 text-base font-extrabold"
                 >
                   <Music className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   <span>Música Retrô (8-bit)</span>
                 </label>
                 <span className="rounded-xl bg-emerald-100 px-3 py-1 font-mono text-sm font-black text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200">
-                  {Math.round(musicVolume * 100)}%
+                  {musicPercent}%
                 </span>
               </div>
               <input
@@ -170,16 +270,16 @@ export function SettingsModal({
                 min={0}
                 max={100}
                 step={5}
-                value={Math.round(musicVolume * 100)}
+                value={musicPercent}
                 onChange={(e) => setMusicVolume(Number(e.target.value) / 100)}
                 style={{
-                  background: `linear-gradient(90deg, #10B981 ${Math.round(musicVolume * 100)}%, #D4C5B6 ${Math.round(musicVolume * 100)}%)`,
+                  background: `linear-gradient(90deg, #10B981 ${musicPercent}%, var(--border-subtle) ${musicPercent}%)`,
                 }}
                 className="arcade-slider w-full cursor-pointer"
               />
             </div>
 
-            {/* Bloco de Toggles + Widget 60 FPS lado a lado (inspirado na Foto 1) */}
+            {/* Bloco de Toggles + Widget 60 FPS lado a lado */}
             <div className="grid grid-cols-[1fr_110px] gap-3">
               <div className="flex flex-col gap-3">
                 {/* Música */}
@@ -187,8 +287,8 @@ export function SettingsModal({
                   <div className="flex items-center gap-2.5">
                     <Music className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <div>
-                      <p className="text-sm font-extrabold">Música</p>
-                      <p className="text-xs font-semibold text-[#5F524C] dark:text-slate-400">
+                      <p className="milkfed-text-primary text-sm font-extrabold">Música</p>
+                      <p className="milkfed-text-secondary text-xs font-semibold">
                         {musicVolume > 0 ? 'Trilha ativa' : 'Silenciada'}
                       </p>
                     </div>
@@ -204,35 +304,13 @@ export function SettingsModal({
                   />
                 </div>
 
-                {/* Modo Escuro */}
-                <div className="milkfed-card flex items-center justify-between gap-2 rounded-3xl border px-4 py-3 shadow-xs">
-                  <div className="flex items-center gap-2.5">
-                    <Moon className="h-5 w-5 shrink-0 text-indigo-600 dark:text-amber-300" />
-                    <div>
-                      <p className="text-sm font-extrabold">Modo Escuro</p>
-                      <p className="text-xs font-semibold text-[#5F524C] dark:text-slate-400">
-                        {theme === 'dark' ? 'Dark Milkfed' : 'Bege Conforto'}
-                      </p>
-                    </div>
-                  </div>
-                  <PillToggle
-                    checked={theme === 'dark'}
-                    ariaLabel="Alternar modo escuro"
-                    dataAttr={{ 'data-theme-toggle': 'true' }}
-                    onToggle={() => {
-                      audioEngine.playTap();
-                      setTheme(theme === 'dark' ? 'light' : 'dark');
-                    }}
-                  />
-                </div>
-
                 {/* Vibração */}
                 <div className="milkfed-card flex items-center justify-between gap-2 rounded-3xl border px-4 py-3 shadow-xs">
                   <div className="flex items-center gap-2.5">
                     <Vibrate className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
                     <div>
-                      <p className="text-sm font-extrabold">Vibração</p>
-                      <p className="text-xs font-semibold text-[#5F524C] dark:text-slate-400">
+                      <p className="milkfed-text-primary text-sm font-extrabold">Vibração</p>
+                      <p className="milkfed-text-secondary text-xs font-semibold">
                         Toque tátil
                       </p>
                     </div>
@@ -251,22 +329,22 @@ export function SettingsModal({
                 </div>
               </div>
 
-              {/* Card Preview 60 FPS inspirado na Foto 1 */}
+              {/* Card Preview 60 FPS */}
               <div className="milkfed-muted flex flex-col items-center justify-between rounded-3xl border p-3 text-center shadow-inner">
                 <div>
-                  <span className="block font-mono text-2xl font-black text-[#C2410C] dark:text-[#FFE600]">
+                  <span className="block font-mono text-2xl font-black text-[var(--accent-strong)]">
                     60
                   </span>
-                  <span className="block text-xs font-black tracking-wider uppercase text-[#5F524C] dark:text-slate-300">
+                  <span className="milkfed-text-secondary block text-xs font-black tracking-wider uppercase">
                     FPS
                   </span>
                 </div>
 
-                <div className="relative flex h-16 w-full items-center justify-center overflow-hidden">
+                <div className="relative flex h-14 w-full items-center justify-center overflow-hidden">
                   <motion.div
-                    animate={{ y: [-14, 14, -14] }}
+                    animate={{ y: [-12, 12, -12] }}
                     transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-9 w-9 rounded-full bg-[#FF6B00] shadow-md ring-2 ring-[#C2410C]/40 dark:bg-[#FFE600] dark:ring-amber-300/40"
+                    className="h-8 w-8 rounded-full bg-[var(--accent-primary)] shadow-md ring-2 ring-[var(--accent-strong)]/40"
                   />
                 </div>
 
@@ -287,7 +365,7 @@ export function SettingsModal({
                     onClose();
                     onOpenDeveloper();
                   }}
-                  className="milkfed-elevated flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-extrabold shadow-xs active:scale-95"
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-b-2 px-3 py-2.5 text-sm font-extrabold shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
                 >
                   <Code2 className="h-4.5 w-4.5 text-violet-600 dark:text-[#FFE600]" />
                   <span>Milkfed Devs</span>
@@ -300,14 +378,14 @@ export function SettingsModal({
                     onClose();
                     onOpenTerms();
                   }}
-                  className="milkfed-elevated flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-extrabold shadow-xs active:scale-95"
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-b-2 px-3 py-2.5 text-sm font-extrabold shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
                 >
-                  <FileText className="h-4.5 w-4.5 text-[#C2410C] dark:text-[#FF6B00]" />
+                  <FileText className="h-4.5 w-4.5 text-[var(--accent-strong)]" />
                   <span>Termos e Uso</span>
                 </button>
               </div>
 
-              <p className="text-center font-mono text-xs font-bold text-[#5F524C] dark:text-slate-400">
+              <p className="milkfed-text-secondary text-center font-mono text-xs font-bold">
                 Offline Arcade Games • v{APP_VERSION} • Milkfed Devs && Reqs Lords
               </p>
             </div>
