@@ -22,9 +22,9 @@ export function computeRegeneratedEnergy(
   const safeEnergy = Number.isFinite(energy) ? Math.max(0, Math.floor(energy)) : MAX_ENERGY;
   const safeUpdatedAt = Number.isFinite(lastUpdatedAt) ? lastUpdatedAt : nowMs;
 
-  // Preserva overflow (> MAX_ENERGY) vindo de bônus/baús e não regenera acima do teto
+  // Preserva overflow (> MAX_ENERGY) vindo de bônus/baús e mantém updatedAt estável (evita writes/renders desnecessários)
   if (safeEnergy >= MAX_ENERGY) {
-    return { energy: safeEnergy, updatedAt: nowMs };
+    return { energy: safeEnergy, updatedAt: safeUpdatedAt };
   }
 
   if (nowMs <= safeUpdatedAt) {

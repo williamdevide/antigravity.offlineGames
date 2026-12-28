@@ -1,5 +1,13 @@
 # Changelog — Offline Arcade Games
 
+## [4.0.2] - 2026-12-28
+
+### Fixed
+- **Crash ao abrir `EnergyModal` (`EnergyModal.tsx`, `retention.ts`):**
+  - Corrigido loop infinito (`Minified React error #185`) mantendo `updatedAt` estável em `computeRegeneratedEnergy` quando a energia já está cheia (`>= 50`) e isolando `onClose` via `useRef` no `useEffect` do modal.
+- **Polimento do header do `Diário` (`DailyScreen.tsx`):**
+  - Subtítulo ajustado para `"Desafio, missões e medalhas"` (sem truncamento em `390×844`) e removido emoji duplicado ao lado do ícone vetorial do Escudo Semanal.
+
 ## [4.0.1] - 2026-12-28
 
 ### Added & Changed

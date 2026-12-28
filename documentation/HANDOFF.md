@@ -1,7 +1,7 @@
 # HANDOFF.md — Offline Arcade Games
 
 ## Estado Atual e Versão
-- **Versão:** `v4.0.1` (Fase 3 integrada em `main`, enviada para GitHub / Auto-Deploy `vmoracle`).
+- **Versão:** `v4.0.2` (hotfix do `EnergyModal` e polimento da Fase 3 em `main`, enviada para GitHub / Auto-Deploy `vmoracle`).
 - **Status:** 10 jogos jogáveis 100% offline em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), com fundação modular para 50 jogos, visual de app nativo (5 abas, 4 temas Milkfed, fontes offline) e loop completo de retenção + energia + Minha Casa 2.0.
 
 ## Concluído nesta Sessão (`v4.0.1` — Fase 3)
@@ -18,6 +18,6 @@
 - No ambiente Windows de laboratório (`Aluno`), `esbuild.exe` em `E:\` é bloqueado (`spawn EPERM`); validação de build PWA e QA visual acontecem via `vmoracle`.
 
 ## Próximos Passos Imediatos
-- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v4.0.1`).
+- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v4.0.2`).
 - Produção online: `https://arcade.147.15.2.73.sslip.io` (`vmoracle:/var/www/projects/arcade`).
 - Próxima entrega do roadmap: **Fase 4 — Polimento AAA dos 10 jogos atuais** (`GameShell`, CoachMark, Juice, estatísticas, ajustes menores do `GameHud` e revisão jurídica de nomes de seleções/craques).

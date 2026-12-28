@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -54,6 +54,9 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
 
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  // Mantém referência estável de onClose para evitar re-disparo do useEffect quando o pai passa callback inline
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) {
@@ -74,7 +77,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
       if (event.key === 'Escape') {
         event.preventDefault();
         audioEngine.playTap();
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -83,7 +86,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
       window.clearInterval(timer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, onClose, syncEnergy]);
+  }, [open, syncEnergy]);
 
   const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
   const todayKey = getLocalDateKey();

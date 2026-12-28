@@ -226,7 +226,7 @@ export function DailyScreen({
                 Diário
               </h1>
               <p className="milkfed-text-secondary truncate text-[11px] font-bold">
-                Desafio, missões e conquistas 100% offline
+                Desafio, missões e medalhas
               </p>
             </div>
 
@@ -269,8 +269,8 @@ export function DailyScreen({
               <Shield className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {shieldUsedThisWeek
-                  ? '🛡️ Usado esta semana'
-                  : '🛡️ Protegido (Escudo Semanal)'}
+                  ? 'Usado esta semana'
+                  : 'Protegido (Escudo Semanal)'}
               </span>
             </span>
 
