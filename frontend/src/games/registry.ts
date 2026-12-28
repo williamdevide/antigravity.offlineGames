@@ -21,7 +21,12 @@ import {
   SoccerConfigPanel,
 } from '../components/difficulty/GameConfigPanels';
 
-export type GameEngineFamily = 'cards' | 'grid_puzzle' | 'board' | 'arcade_physics';
+export type GameEngineFamily =
+  | 'cards'
+  | 'grid_puzzle'
+  | 'board'
+  | 'arcade_physics'
+  | 'words';
 
 export interface GameLaunchProps {
   difficulty: Difficulty;
@@ -177,6 +182,114 @@ const GAME_LOADERS: Record<GameId, LazyGameLoader> = {
         return createElement(BackgammonGame, {
           difficulty: props.difficulty,
           mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  klondike: () =>
+    import('./klondike/KlondikeGame').then(({ KlondikeGame }) => ({
+      default: function KlondikePluginView(props: GameLaunchProps) {
+        return createElement(KlondikeGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  freecell: () =>
+    import('./freecell/FreeCellGame').then(({ FreeCellGame }) => ({
+      default: function FreeCellPluginView(props: GameLaunchProps) {
+        return createElement(FreeCellGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  pyramid: () =>
+    import('./pyramid/PyramidGame').then(({ PyramidGame }) => ({
+      default: function PyramidPluginView(props: GameLaunchProps) {
+        return createElement(PyramidGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  truco: () =>
+    import('./truco/TrucoGame').then(({ TrucoGame }) => ({
+      default: function TrucoPluginView(props: GameLaunchProps) {
+        return createElement(TrucoGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  colorcards: () =>
+    import('./colorcards/ColorCardsGame').then(({ ColorCardsGame }) => ({
+      default: function ColorCardsPluginView(props: GameLaunchProps) {
+        return createElement(ColorCardsGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  game2048: () =>
+    import('./game2048/Game2048').then(({ Game2048 }) => ({
+      default: function Game2048PluginView(props: GameLaunchProps) {
+        return createElement(Game2048, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  minesweeper: () =>
+    import('./minesweeper/MinesweeperGame').then(({ MinesweeperGame }) => ({
+      default: function MinesweeperPluginView(props: GameLaunchProps) {
+        return createElement(MinesweeperGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  blockblast: () =>
+    import('./blockblast/BlockBlastGame').then(({ BlockBlastGame }) => ({
+      default: function BlockBlastPluginView(props: GameLaunchProps) {
+        return createElement(BlockBlastGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  termo: () =>
+    import('./termo/TermoGame').then(({ TermoGame }) => ({
+      default: function TermoPluginView(props: GameLaunchProps) {
+        return createElement(TermoGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  wordsearch: () =>
+    import('./wordsearch/WordSearchGame').then(({ WordSearchGame }) => ({
+      default: function WordSearchPluginView(props: GameLaunchProps) {
+        return createElement(WordSearchGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  nonogram: () =>
+    import('./nonogram/NonogramGame').then(({ NonogramGame }) => ({
+      default: function NonogramPluginView(props: GameLaunchProps) {
+        return createElement(NonogramGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  flow: () =>
+    import('./flow/FlowGame').then(({ FlowGame }) => ({
+      default: function FlowPluginView(props: GameLaunchProps) {
+        return createElement(FlowGame, {
+          difficulty: props.difficulty,
           onBack: props.onBack,
         });
       },
@@ -456,6 +569,294 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
         normal: 'IA equilibrada • fecha pontos',
         hard: 'IA tática • caça pedras isoladas',
         extraHard: 'IA especialista • leitura de pip-count',
+      })[difficulty],
+  },
+  klondike: {
+    id: 'klondike',
+    metadata: getRequiredMetadata('klondike'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Suba todas as cartas às fundações',
+      steps: [
+        'Empilhe cartas em ordem decrescente alternando vermelho e preto.',
+        'Envie Ás até Rei de cada naipe para as 4 fundações no topo.',
+        'Toque no monte de compra sempre que precisar de novas opções.',
+      ],
+      gestureHint: 'Toque numa carta para selecionar e na coluna de destino',
+    },
+    Component: lazy(GAME_LOADERS.klondike),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Compra 1 carta • reciclagens ilimitadas',
+        normal: 'Compra 1 carta • desafio clássico',
+        hard: 'Compra 3 cartas • estratégia apurada',
+        extraHard: 'Compra 3 cartas • limite de reciclagens',
+      })[difficulty],
+  },
+  freecell: {
+    id: 'freecell',
+    metadata: getRequiredMetadata('freecell'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Manobre usando as células livres',
+      steps: [
+        'Use as 4 células livres no topo para guardar cartas temporariamente.',
+        'Organize sequências decrescentes alternando cores nas 8 colunas.',
+        'Suba todas as 52 cartas às fundações por naipe para vencer.',
+      ],
+      gestureHint: 'Toque numa carta e depois na coluna ou célula livre',
+    },
+    Component: lazy(GAME_LOADERS.freecell),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '4 células livres • distribuição amigável',
+        normal: '4 células livres • baralho clássico',
+        hard: '4 células livres • colunas embaralhadas',
+        extraHard: '4 células livres • desafio mestre',
+      })[difficulty],
+  },
+  pyramid: {
+    id: 'pyramid',
+    metadata: getRequiredMetadata('pyramid'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Remova pares que somam 13',
+      steps: [
+        'Toque em duas cartas livres cuja soma seja 13 (ex.: 9+4, Q+A).',
+        'O Rei (K) já vale 13 e sai sozinho com apenas um toque.',
+        'Combine com o descarte do monte para derrubar toda a pirâmide.',
+      ],
+      gestureHint: 'Toque em duas cartas desbloqueadas que somem 13',
+    },
+    Component: lazy(GAME_LOADERS.pyramid),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Pirâmide 7 linhas • reciclagens extras no monte',
+        normal: 'Pirâmide 7 linhas • 3 passes no monte',
+        hard: 'Pirâmide 7 linhas • 2 passes no monte',
+        extraHard: 'Pirâmide 7 linhas • passe único',
+      })[difficulty],
+  },
+  truco: {
+    id: 'truco',
+    metadata: getRequiredMetadata('truco'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Vença vazas e blefe na hora certa',
+      steps: [
+        'Confira o Vira: a carta seguinte define as 4 Manilhas mais fortes.',
+        'Toque numa carta da sua mão para jogar na mesa (melhor de 3 vazas).',
+        'Peça Truco, Seis, Nove ou Doze para pressionar a IA até 12 tentos.',
+      ],
+      gestureHint: 'Toque numa carta da mão para jogar na vaza',
+    },
+    Component: lazy(GAME_LOADERS.truco),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'IA Recruta • quase não blefa',
+        normal: 'IA Malandra • lê manilhas e blefa',
+        hard: 'IA Veterana • pressão em Truco e Seis',
+        extraHard: 'IA Lenda Paulista • leitura implacável',
+      })[difficulty],
+  },
+  colorcards: {
+    id: 'colorcards',
+    metadata: getRequiredMetadata('colorcards'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Zere sua mão antes dos rivais',
+      steps: [
+        'Jogue uma carta da mesma cor, mesmo número ou um Curinga.',
+        'Use +2, Bloquear, Inverter e +4 para travar os adversários.',
+        'Lembre-se de acionar ÚLTIMA CARTA quando restar apenas uma!',
+      ],
+      gestureHint: 'Toque numa carta destacada para descartar',
+    },
+    Component: lazy(GAME_LOADERS.colorcards),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '1 oponente • IA tranquila',
+        normal: '2 oponentes • ritmo de mesa',
+        hard: '3 oponentes • IA estratégica',
+        extraHard: '3 oponentes • empilhamento agressivo',
+      })[difficulty],
+  },
+  game2048: {
+    id: 'game2048',
+    metadata: getRequiredMetadata('game2048'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Funda peças até chegar ao alvo',
+      steps: [
+        'Deslize para cima, baixo, esquerda ou direita para mover todas as peças.',
+        'Peças iguais se fundem somando seus valores (2+2=4, 4+4=8...).',
+        'Mantenha o maior bloco em um canto para evitar travar a grade.',
+      ],
+      gestureHint: 'Deslize o dedo ou use as setas do teclado',
+    },
+    Component: lazy(GAME_LOADERS.game2048),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 4×4 • meta 512',
+        normal: 'Grade 4×4 • meta clássica 2048',
+        hard: 'Grade 4×4 • meta 2048 com blocos 4 extras',
+        extraHard: 'Grade 4×4 • meta 4096 sem margem para erro',
+      })[difficulty],
+  },
+  minesweeper: {
+    id: 'minesweeper',
+    metadata: getRequiredMetadata('minesweeper'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Abra o campo sem detonar minas',
+      steps: [
+        'Toque numa casa para revelar; o primeiro clique é sempre seguro.',
+        'Os números mostram quantas minas existem nas 8 casas vizinhas.',
+        'Use o modo Bandeira (🚩) para sinalizar onde estão as minas.',
+      ],
+      gestureHint: 'Toque para abrir ou alterne para Bandeira (🚩)',
+    },
+    Component: lazy(GAME_LOADERS.minesweeper),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 8×8 • 9 minas',
+        normal: 'Grade 9×11 • 16 minas',
+        hard: 'Grade 10×13 • 26 minas',
+        extraHard: 'Grade 11×15 • 38 minas',
+      })[difficulty],
+  },
+  blockblast: {
+    id: 'blockblast',
+    metadata: getRequiredMetadata('blockblast'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Limpe linhas e colunas em combo',
+      steps: [
+        'Selecione uma das 3 peças da bandeja e toque na grade 10×10 para encaixar.',
+        'Linhas ou colunas completas explodem e liberam espaço com bônus.',
+        'Atinja a meta de pontos antes que nenhuma peça caiba no tabuleiro.',
+      ],
+      gestureHint: 'Toque na peça da bandeja e depois no espaço da grade',
+    },
+    Component: lazy(GAME_LOADERS.blockblast),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 10×10 • meta 600 pontos',
+        normal: 'Grade 10×10 • meta 1.000 pontos',
+        hard: 'Grade 10×10 • meta 1.500 pontos',
+        extraHard: 'Grade 10×10 • meta 2.200 pontos',
+      })[difficulty],
+  },
+  termo: {
+    id: 'termo',
+    metadata: getRequiredMetadata('termo'),
+    engineFamily: 'words',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Descubra a palavra de 5 letras',
+      steps: [
+        'Digite uma palavra em português de 5 letras e confirme com Enter.',
+        'Verde: letra certa na posição certa. Amarelo: letra existe em outra posição.',
+        'Use as pistas das cores para acertar antes do fim das tentativas.',
+      ],
+      gestureHint: 'Digite no teclado na tela e toque em Enter',
+    },
+    Component: lazy(GAME_LOADERS.termo),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '7 tentativas • palavras cotidianas',
+        normal: '6 tentativas • vocabulário variado',
+        hard: '6 tentativas • palavras desafiadoras',
+        extraHard: '5 tentativas • desafio mestre',
+      })[difficulty],
+  },
+  wordsearch: {
+    id: 'wordsearch',
+    metadata: getRequiredMetadata('wordsearch'),
+    engineFamily: 'words',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Encontre todas as palavras ocultas',
+      steps: [
+        'Toque e arraste da primeira até a última letra para marcar uma palavra.',
+        'Confira a lista de palavras temáticas abaixo da grade.',
+        'Precisando de ajuda? Use a Dica para destacar a primeira letra.',
+      ],
+      gestureHint: 'Arraste sobre as letras em linha reta',
+    },
+    Component: lazy(GAME_LOADERS.wordsearch),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 8×8 • 6 palavras (horizontal/vertical)',
+        normal: 'Grade 10×10 • 8 palavras (+ diagonais)',
+        hard: 'Grade 11×11 • 10 palavras (+ invertidas)',
+        extraHard: 'Grade 12×12 • 12 palavras (todas direções)',
+      })[difficulty],
+  },
+  nonogram: {
+    id: 'nonogram',
+    metadata: getRequiredMetadata('nonogram'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Revele a pixel art pelas pistas',
+      steps: [
+        'Os números nas bordas indicam grupos seguidos de quadrados pintados.',
+        'Alterne entre Pintar (■) e Marcar vazio (×) para deduzir com segurança.',
+        'Complete o desenho inteiro antes de esgotar suas 3 vidas.',
+      ],
+      gestureHint: 'Toque nas casas para pintar (■) ou marcar vazio (×)',
+    },
+    Component: lazy(GAME_LOADERS.nonogram),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 5×5 • desenhos rápidos',
+        normal: 'Grade 7×7 • dedução intermediária',
+        hard: 'Grade 8×8 • figuras detalhadas',
+        extraHard: 'Grade 10×10 • pixel art mestre',
+      })[difficulty],
+  },
+  flow: {
+    id: 'flow',
+    metadata: getRequiredMetadata('flow'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Conecte os pares sem cruzar tubos',
+      steps: [
+        'Arraste de um ponto colorido até o outro ponto da mesma cor.',
+        'Os caminhos não podem se cruzar e cada casa vazia deve ser ocupada.',
+        'Ligue 100% dos pares preenchendo toda a grade para vencer.',
+      ],
+      gestureHint: 'Arraste de um ponto até o par da mesma cor',
+    },
+    Component: lazy(GAME_LOADERS.flow),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 5×5 • 5 pares de cores',
+        normal: 'Grade 6×6 • 6 pares de cores',
+        hard: 'Grade 7×7 • 7 pares de cores',
+        extraHard: 'Grade 8×8 • 8 pares de cores',
       })[difficulty],
   },
 };

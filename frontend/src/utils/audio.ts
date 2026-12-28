@@ -1,10 +1,12 @@
+import type { GameId } from '../types/game';
+
 /**
  * Sintetizador procedural retrô via Web Audio API.
- * Gera 5 trilhas chiptune 8-bit/16-bit chiclete exclusivas (Hub/Casa e 4 jogos),
+ * Gera trilhas chiptune 8-bit/16-bit exclusivas (Hub/Casa e todos os jogos),
  * além de todos os efeitos sonoros (SFX), totalmente offline.
  */
 
-export type MusicTrackId =
+export type BaseMusicTrackId =
   | 'hub'
   | 'house'
   | 'arrows'
@@ -16,7 +18,13 @@ export type MusicTrackId =
   | 'sudoku'
   | 'colorsort'
   | 'ludo'
-  | 'backgammon';
+  | 'backgammon'
+  | 'cards'
+  | 'words'
+  | 'arcade'
+  | 'logic';
+
+export type MusicTrackId = GameId | 'hub' | 'house' | 'cards' | 'words' | 'arcade' | 'logic';
 
 interface ChiptuneTrack {
   stepMs: number;
@@ -60,7 +68,7 @@ const C5 = m(72),
   A5 = m(81),
   C6 = m(84);
 
-const TRACKS: Record<MusicTrackId, ChiptuneTrack> = {
+const TRACKS: Record<BaseMusicTrackId, ChiptuneTrack> = {
   // Tema alegre estilo Fliperama / SNES (C maior clássico chiclete)
   hub: {
     stepMs: 145,
@@ -337,7 +345,106 @@ const TRACKS: Record<MusicTrackId, ChiptuneTrack> = {
       A3, R, E3, R, D3, R, R, R,
     ],
   },
+
+  // Cartas: swing alegre de salão para Klondike, FreeCell, Pirâmide, Truco e Cores & Números
+  cards: {
+    stepMs: 145,
+    leadWave: 'triangle',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      E5, R, G5, A5, G5, E5, C5, R,
+      D5, R, F5, G5, F5, D5, B4, R,
+      C5, E5, G5, C6, A5, G5, E5, D5,
+      C5, R, G4, R, C5, R, R, R,
+    ],
+    bass: [
+      C3, R, G3, R, E3, R, G3, R,
+      G3, R, D3, R, F3, R, D3, R,
+      A3, R, E3, R, F3, R, G3, R,
+      C3, R, G3, R, C3, R, R, R,
+    ],
+  },
+
+  // Palavras: melodia acolhedora e inspiradora para Termo e Caça-Palavras
+  words: {
+    stepMs: 170,
+    leadWave: 'sine',
+    bassWave: 'triangle',
+    lead: [
+      G4, B4, D5, G5, E5, R, D5, R,
+      C5, E5, G5, F5, E5, D5, C5, R,
+      A4, C5, E5, G5, F5, E5, D5, B4,
+      C5, D5, E5, D5, G4, R, R, R,
+    ],
+    bass: [
+      G3, R, D3, R, E3, R, B3, R,
+      C3, R, G3, R, C3, R, G3, R,
+      A3, R, E3, R, D3, R, G3, R,
+      C3, R, D3, R, G3, R, R, R,
+    ],
+  },
+
+  // Arcade: groove vibrante 16-bit para 2048 e Block Blast
+  arcade: {
+    stepMs: 130,
+    leadWave: 'square',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      C5, E5, G5, C6, R, G5, E5, G5,
+      A5, R, G5, F5, E5, D5, C5, R,
+      F5, A5, C6, A5, G5, E5, C5, E5,
+      D5, F5, G5, B4, C5, R, R, R,
+    ],
+    bass: [
+      C3, C3, G3, R, C3, R, E3, R,
+      F3, F3, C3, R, G3, R, D3, R,
+      F3, R, C3, R, C3, R, E3, R,
+      G3, R, D3, R, C3, R, R, R,
+    ],
+  },
+
+  // Lógica: timbres cristalinos e cadenciados para Campo Minado, Nonogram e Flow
+  logic: {
+    stepMs: 155,
+    leadWave: 'triangle',
+    bassWave: 'sine',
+    accentEvery: 4,
+    lead: [
+      A4, E5, D5, C5, E5, R, G5, E5,
+      F5, E5, D5, C5, B4, R, E4, R,
+      C5, G5, F5, E5, D5, F5, E5, D5,
+      C5, B4, A4, E5, A4, R, R, R,
+    ],
+    bass: [
+      A3, R, E3, R, G3, R, D3, R,
+      F3, R, C3, R, E3, R, B3, R,
+      C3, R, G3, R, D3, R, A3, R,
+      E3, R, G3, R, A3, R, R, R,
+    ],
+  },
 };
+
+const TRACK_ALIASES: Partial<Record<MusicTrackId, BaseMusicTrackId>> = {
+  klondike: 'cards',
+  freecell: 'cards',
+  pyramid: 'cards',
+  truco: 'cards',
+  colorcards: 'cards',
+  termo: 'words',
+  wordsearch: 'words',
+  game2048: 'arcade',
+  blockblast: 'arcade',
+  minesweeper: 'logic',
+  nonogram: 'logic',
+  flow: 'logic',
+};
+
+function resolveTrack(trackId: MusicTrackId): ChiptuneTrack {
+  const mappedId = TRACK_ALIASES[trackId] ?? (trackId as BaseMusicTrackId);
+  return TRACKS[mappedId] ?? TRACKS.hub;
+}
 
 class ProceduralAudioEngine {
   private ctx: AudioContext | null = null;
@@ -453,7 +560,7 @@ class ProceduralAudioEngine {
     if (this.musicTimer !== null) return;
 
     this.hookVisibilityListener();
-    const track = TRACKS[this.currentTrack];
+    const track = resolveTrack(this.currentTrack);
 
     const playStep = () => {
       if (!this.enabled || this.musicVolume <= 0) {
@@ -463,7 +570,7 @@ class ProceduralAudioEngine {
       const ctx = this.ctx;
       if (!ctx || ctx.state !== 'running') return;
 
-      const activeTrack = TRACKS[this.currentTrack];
+      const activeTrack = resolveTrack(this.currentTrack);
       const idx = this.stepIndex % activeTrack.lead.length;
       this.stepIndex += 1;
 

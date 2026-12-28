@@ -4,7 +4,7 @@ import {
   type FurnitureSlot,
 } from '../data/furniture';
 import type { ProgressMap } from '../store/useGameStore';
-import { GAMES_CATALOG, type GameId } from '../types/game';
+import { ALL_GAME_IDS, GAMES_CATALOG, type GameId } from '../types/game';
 import type { HousePropId } from '../utils/housePhysics';
 
 export type TrophyTier = 'none' | 'bronze' | 'silver' | 'gold';
@@ -65,7 +65,7 @@ export function getTrophySummary(progress: ProgressMap): TrophySummary {
   return {
     entries,
     unlockedCount,
-    totalCount: GAMES_CATALOG.length,
+    totalCount: ALL_GAME_IDS.length,
     goldCount,
     silverCount,
     bronzeCount,
@@ -851,9 +851,9 @@ function TrophyShelf({ progress }: { progress: ProgressMap }) {
     <div
       data-house-trophy-shelf="true"
       style={{ zIndex: 160 }}
-      className="pointer-events-none absolute top-[10%] right-[4%] flex w-[74px] flex-col items-center rounded-xl border border-amber-300/45 bg-slate-950/75 px-1.5 pt-1.5 pb-1 shadow-md backdrop-blur-xs"
+      className="pointer-events-none absolute top-[10%] right-[4%] flex w-[92px] flex-col items-center rounded-xl border border-amber-300/45 bg-slate-950/75 px-1.5 pt-1.5 pb-1 shadow-md backdrop-blur-xs"
     >
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid grid-cols-6 gap-[3px]">
         {summary.entries.map((entry) => (
           <div key={entry.gameId} className="flex items-center justify-center">
             <MiniTrophyCup tier={entry.tier} />

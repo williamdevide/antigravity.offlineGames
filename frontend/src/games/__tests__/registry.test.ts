@@ -14,6 +14,7 @@ const VALID_FAMILIES: readonly GameEngineFamily[] = [
   'grid_puzzle',
   'board',
   'arcade_physics',
+  'words',
 ];
 
 const DEFAULT_CTX: DifficultyModalContext = {
@@ -25,6 +26,8 @@ const DEFAULT_CTX: DifficultyModalContext = {
 
 describe('Game Plugin Registry', () => {
   it('mapeia 100% de ALL_GAME_IDS em GAME_REGISTRY e GAME_PLUGINS', () => {
+    expect(ALL_GAME_IDS).toHaveLength(22);
+    expect(GAMES_CATALOG).toHaveLength(22);
     expect(Object.keys(GAME_REGISTRY).sort()).toEqual([...ALL_GAME_IDS].sort());
     expect(GAME_PLUGINS).toHaveLength(ALL_GAME_IDS.length);
     expect(GAME_PLUGINS.map((plugin) => plugin.id)).toEqual([...ALL_GAME_IDS]);
@@ -38,6 +41,9 @@ describe('Game Plugin Registry', () => {
       expect(plugin.metadata).toEqual(catalogById.get(id));
       expect(VALID_FAMILIES).toContain(plugin.engineFamily);
       expect(typeof plugin.supportsDailyChallenge).toBe('boolean');
+      expect(plugin.coachTip.headline.trim().length).toBeGreaterThan(0);
+      expect(plugin.coachTip.steps.length).toBeGreaterThanOrEqual(3);
+      expect(plugin.coachTip.gestureHint.trim().length).toBeGreaterThan(0);
       expect(plugin.Component).toBeDefined();
     }
   });
@@ -94,7 +100,27 @@ describe('Game Plugin Registry', () => {
       }),
     ).toBe('h3-b0-local-quick');
 
-    for (const id of ['spider', 'soccer', 'chess', 'checkers', 'sudoku', 'colorsort', 'backgammon'] as const) {
+    for (const id of [
+      'spider',
+      'soccer',
+      'chess',
+      'checkers',
+      'sudoku',
+      'colorsort',
+      'backgammon',
+      'klondike',
+      'freecell',
+      'pyramid',
+      'truco',
+      'colorcards',
+      'game2048',
+      'minesweeper',
+      'blockblast',
+      'termo',
+      'wordsearch',
+      'nonogram',
+      'flow',
+    ] as const) {
       expect(getGamePlugin(id).getSessionVariant('extraHard', DEFAULT_CTX)).toBe('extraHard');
     }
   });

@@ -17,7 +17,7 @@ import {
   Volume2,
   Zap,
 } from 'lucide-react';
-import { GAMES_CATALOG, THEME_OPTIONS } from '../types/game';
+import { ALL_GAME_IDS, GAMES_CATALOG, THEME_OPTIONS } from '../types/game';
 import { ACHIEVEMENTS_CATALOG, MAX_ENERGY } from '../data/retention';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { getCosmeticById } from '../data/cosmetics';
@@ -88,19 +88,21 @@ export function ProfileScreen({
 
   const playedGamesCount = GAMES_CATALOG.filter((game) => {
     const p = progress[game.id];
-    const hasProgress =
-      p.easy.wins > 0 ||
-      p.normal.wins > 0 ||
-      p.hard.wins > 0 ||
-      (p.extraHard?.wins ?? 0) > 0 ||
-      p.easy.level > 1 ||
-      p.normal.level > 1 ||
-      p.hard.level > 1 ||
-      (p.extraHard?.level ?? 1) > 1 ||
-      p.easy.stars > 0 ||
-      p.normal.stars > 0 ||
-      p.hard.stars > 0 ||
-      (p.extraHard?.stars ?? 0) > 0;
+    const hasProgress = Boolean(
+      p &&
+        (p.easy.wins > 0 ||
+          p.normal.wins > 0 ||
+          p.hard.wins > 0 ||
+          (p.extraHard?.wins ?? 0) > 0 ||
+          p.easy.level > 1 ||
+          p.normal.level > 1 ||
+          p.hard.level > 1 ||
+          (p.extraHard?.level ?? 1) > 1 ||
+          p.easy.stars > 0 ||
+          p.normal.stars > 0 ||
+          p.hard.stars > 0 ||
+          (p.extraHard?.stars ?? 0) > 0),
+    );
     return hasProgress || hasAnySessionForGame(game.id);
   }).length;
 
@@ -281,7 +283,7 @@ export function ProfileScreen({
               <div className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center">
                 <Gamepad2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span className="mt-1 font-mono text-sm leading-none font-black">
-                  {playedGamesCount}/{GAMES_CATALOG.length}
+                  {playedGamesCount}/{ALL_GAME_IDS.length}
                 </span>
                 <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
                   Jogados

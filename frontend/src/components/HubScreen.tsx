@@ -44,9 +44,11 @@ const FILTER_TABS: readonly { id: GameCategoryFilter; label: string }[] = [
   { id: 'all', label: 'Todos' },
   { id: 'favorites', label: 'Favoritos' },
   { id: 'multiplayer', label: '2 Jogadores' },
-  { id: 'board', label: 'Tabuleiro' },
-  { id: 'puzzle', label: 'Puzzle' },
-  { id: 'action_cards', label: 'Cartas & Ação' },
+  { id: 'cards', label: 'Cartas' },
+  { id: 'puzzle', label: 'Puzzles' },
+  { id: 'words', label: 'Palavras' },
+  { id: 'board', label: 'Tabuleiros' },
+  { id: 'action', label: 'Ação' },
 ] as const;
 
 function normalizeText(value: string): string {
@@ -464,17 +466,20 @@ export function HubScreen({
             <main className="grid grid-cols-2 gap-2.5">
               {visibleGames.map((game, index) => {
                 const gameProgress = progress[game.id];
-                const maxLevel = Math.max(
-                  gameProgress.easy.level,
-                  gameProgress.normal.level,
-                  gameProgress.hard.level,
-                  gameProgress.extraHard?.level ?? 1,
-                );
-                const gameStars =
-                  gameProgress.easy.stars +
-                  gameProgress.normal.stars +
-                  gameProgress.hard.stars +
-                  (gameProgress.extraHard?.stars ?? 0);
+                const maxLevel = gameProgress
+                  ? Math.max(
+                      gameProgress.easy.level,
+                      gameProgress.normal.level,
+                      gameProgress.hard.level,
+                      gameProgress.extraHard?.level ?? 1,
+                    )
+                  : 1;
+                const gameStars = gameProgress
+                  ? gameProgress.easy.stars +
+                    gameProgress.normal.stars +
+                    gameProgress.hard.stars +
+                    (gameProgress.extraHard?.stars ?? 0)
+                  : 0;
                 const hasSavedMatch = hasAnySessionForGame(game.id);
                 const isFavorite = favoriteGames.includes(game.id);
 
