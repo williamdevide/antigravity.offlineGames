@@ -1,5 +1,16 @@
 # Changelog — Offline Arcade Games
 
+## [4.0.3] - 2026-12-28
+
+### Added & Changed
+- **Minha Casa 2.5D estilo Toca World (`housePhysics.ts`, `AvatarCanvas.tsx`, `HouseDecorLayer.tsx`, `HouseShopModal.tsx`, `useGameStore.ts`):**
+  - Cenário redesenhado em camadas reais (parede 0–65% com janela panorâmica `.webp`, rodapé 65–68% e piso texturizado 68–100%), limites rígidos de chão (`y ∈ [71%, 95%]`), pegar-e-soltar com gravidade + *squash & stretch* e sombra projetada no piso.
+  - Y-sorting real por profundidade, escala por perspectiva (`0.88×–1.06×`), snap para **sentar no sofá**, luminária clicável (acende/apaga luz quente), colisão suave Avatar↔Pet, **3 objetos interativos arrastáveis** (`controle`, `bola`, `petisco`) entregáveis ao Avatar/Pet e skeleton suave nas miniaturas de ambiente.
+- **Polimento AAA dos 10 Jogos (`gameFeel.ts`, `CoachMarkOverlay.tsx`, `registry.ts`, `App.tsx`, `DifficultyModal.tsx`, `GameHud.tsx`, `HubScreen.tsx`):**
+  - Tutorial rápido de 1º movimento automático nos 10 jogos (salvo em `gamePrefs`), kit compartilhado de *game feel*/maestria (`Bronze`/`Prata`/`Ouro`/`Lendário`), card de Histórico & Maestria no `DifficultyModal`, ajuste de espaçamento do `GameHud` em `390px` e *fade* lateral nas pílulas de categoria da `HubScreen`.
+- **Blindagem Jurídica / IP para Google Play (`soccer/teams.ts`, `TermsModal.tsx`, `soccer.test.ts`):**
+  - Substituídos todos os 50 nomes reais de atletas por nomes fictícios originais (com teste automatizado de proteção) e atualizado o item 3 dos Termos de Uso.
+
 ## [4.0.2] - 2026-12-28
 
 ### Fixed
