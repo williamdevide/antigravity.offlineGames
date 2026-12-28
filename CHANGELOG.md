@@ -1,5 +1,17 @@
 # Changelog — Offline Arcade Games
 
+## [4.0.1] - 2026-12-28
+
+### Added & Changed
+- **Sistema de Energia & Economia Ética (`retention.ts`, `rewardProvider.ts`, `EnergyModal.tsx`, `useGameStore.ts`):**
+  - Implementado sistema de energia (`50/50 ⚡` iniciais), gasto de `-5 ⚡` **apenas ao iniciar nova partida** (retomar sessão salva é grátis), recarga offline `+1 ⚡ / 3 min`, recarga grátis diária (`+15 ⚡`), troca `5 ⭐ → +15 ⚡`, fichas de dica e camada preparatória `IRewardProvider` com prévia ética do futuro **Passe Energia Ilimitada**.
+  - Removida a punição de `-1 ⭐` em derrotas (`recordDefeat` agora preserva as estrelas e reinicia apenas a sequência atual de vitórias; `GameResultModal` e `GamePauseModal` atualizados).
+- **Loop Diário, Ofensiva & 30 Conquistas (`DailyScreen.tsx`, `BottomNavBar.tsx`, `HubScreen.tsx`, `ProfileScreen.tsx`):**
+  - Nova **5ª aba `Diário`** na `BottomNavBar` com badge de recompensas prontas.
+  - Desafio do Dia 100% offline (seed `YYYY-MM-DD`, `+5 ⭐ +10 ⚡ +1 💡`), Calendário de Ofensiva 7 dias com **Escudo Semanal** automático, 3 Missões Diárias + Baú Diário (`+8 ⭐ +15 ⚡ +1 💡`) e **30 Conquistas** filtráveis e resgatáveis.
+- **Minha Casa 2.0 & Expansão da Loja (`furniture.ts`, `HouseDecorLayer.tsx`, `HouseShopModal.tsx`):**
+  - Adicionados **5 slots decorativos reais** (`Tapete`, `Sofá`, `Luminária`, `Quadro`, `Cantinho`) com **16 móveis SVG artesanais**, **Estante de Troféus automática** exibindo maestria por jogo, nova categoria **`Móveis`** e card de Recarga Rápida de Energia na Loja.
+
 ## [4.0.0] - 2026-12-28
 
 ### Added & Changed
