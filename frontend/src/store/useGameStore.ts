@@ -84,8 +84,12 @@ export const SOCCER_CHAMPIONSHIP_BONUS: Record<Difficulty, number> = {
   extraHard: 15,
 };
 
-export const DEFAULT_AVATAR_POS: RoomPlacement = { x: 36, y: 82, flipX: false };
-export const DEFAULT_PET_POS: RoomPlacement = { x: 63, y: 85, flipX: false };
+/** Limites do piso real da Minha Casa (os pés nunca sobem na parede). */
+export const FLOOR_MIN_Y = 71;
+export const FLOOR_MAX_Y = 95;
+
+export const DEFAULT_AVATAR_POS: RoomPlacement = { x: 38, y: 84, flipX: false };
+export const DEFAULT_PET_POS: RoomPlacement = { x: 64, y: 88, flipX: false };
 
 export function clampRoomPos(
   pos: Partial<RoomPlacement> | undefined,
@@ -94,8 +98,8 @@ export function clampRoomPos(
   const rx = typeof pos?.x === 'number' && Number.isFinite(pos.x) ? pos.x : fallback.x;
   const ry = typeof pos?.y === 'number' && Number.isFinite(pos.y) ? pos.y : fallback.y;
   return {
-    x: Math.max(12, Math.min(88, Math.round(rx * 10) / 10)),
-    y: Math.max(54, Math.min(92, Math.round(ry * 10) / 10)),
+    x: Math.max(10, Math.min(90, Math.round(rx * 10) / 10)),
+    y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, Math.round(ry * 10) / 10)),
     flipX: typeof pos?.flipX === 'boolean' ? pos.flipX : fallback.flipX,
   };
 }

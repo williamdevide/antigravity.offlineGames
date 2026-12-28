@@ -153,8 +153,8 @@ describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
     store.setHouseAvatarPos({ x: 99, y: 12, flipX: true });
     store.setHousePetPos({ x: 2, y: 98, flipX: true });
     const updated = useGameStore.getState();
-    expect(updated.houseAvatarPos).toEqual({ x: 88, y: 54, flipX: true });
-    expect(updated.housePetPos).toEqual({ x: 12, y: 92, flipX: true });
+    expect(updated.houseAvatarPos).toEqual({ x: 90, y: 71, flipX: true });
+    expect(updated.housePetPos).toEqual({ x: 10, y: 95, flipX: true });
 
     // Restaura posições centrais e valida troca de tema da casa
     updated.resetHousePositions();

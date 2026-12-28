@@ -16,6 +16,7 @@ import {
   type GameId,
 } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
+import { getGameMasteryTier } from '../games/shared/gameFeel';
 import { audioEngine } from '../utils/audio';
 import {
   buildSessionKey,
@@ -183,6 +184,11 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     progress[gameId].normal.stars +
     progress[gameId].hard.stars +
     progress[gameId].extraHard.stars;
+  const diffRecords = DIFF_ORDER.map((d) => progress[gameId][d]);
+  const totalWins = diffRecords.reduce((sum, r) => sum + r.wins, 0);
+  const maxLevel = Math.max(...diffRecords.map((r) => r.level));
+  const bestScore = Math.max(...diffRecords.map((r) => r.bestScore));
+  const mastery = getGameMasteryTier(totalWins);
 
   const primaryActionLabel = plugin.getPrimaryActionLabel
     ? plugin.getPrimaryActionLabel({ ...modalContext, inProgress1P })
@@ -394,6 +400,52 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
 
           {/* Controles contextuais do jogo via Registry */}
           {ConfigPanel && <ConfigPanel />}
+
+          {/* Estatísticas & Maestria do jogo */}
+          <div
+            data-difficulty-stats-card="true"
+            className="milkfed-card shrink-0 rounded-3xl border px-4 py-3 shadow-sm"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-sm font-black uppercase text-violet-700 dark:text-[#FFE600]">
+                Seu Histórico & Maestria
+              </h4>
+              <span
+                data-difficulty-mastery-badge={mastery.tier}
+                className={`rounded-full px-3 py-0.5 text-xs font-black uppercase ${mastery.colorClass}`}
+              >
+                {mastery.label}
+              </span>
+            </div>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm font-bold">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="milkfed-text-secondary">Vitórias</dt>
+                <dd className="milkfed-text-primary font-mono font-black">{totalWins}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="milkfed-text-secondary">Nível máx.</dt>
+                <dd className="milkfed-text-primary font-mono font-black">{maxLevel}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="milkfed-text-secondary">Estrelas</dt>
+                <dd className="milkfed-text-primary inline-flex items-center gap-1 font-mono font-black">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  {totalGameStars}
+                </dd>
+              </div>
+              {bestScore > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="milkfed-text-secondary">Melhor pontuação</dt>
+                  <dd className="milkfed-text-primary font-mono font-black">{bestScore}</dd>
+                </div>
+              )}
+            </dl>
+            {mastery.nextTarget !== null && (
+              <p className="milkfed-text-secondary mt-1.5 text-xs font-bold">
+                Próximo selo com {mastery.nextTarget} vitórias
+              </p>
+            )}
+          </div>
 
           {/* Botões principais na base inspirados na Foto 3 */}
           <div className="mt-auto flex flex-col gap-2.5 pt-1">

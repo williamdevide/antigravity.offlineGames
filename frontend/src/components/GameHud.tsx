@@ -25,7 +25,7 @@ const DIFF_BADGE: Record<Difficulty, string> = {
 };
 
 const TACTILE_HUD_BTN =
-  'milkfed-elevated milkfed-text-primary flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-2xl border border-b-2 shadow-xs transition-transform active:translate-y-0.5 active:scale-95';
+  'milkfed-elevated milkfed-text-primary flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl border border-b-2 shadow-xs transition-transform active:translate-y-0.5 active:scale-95';
 
 export function GameHud({
   title,
@@ -44,7 +44,7 @@ export function GameHud({
   const displayControls = showMatchControls ?? Boolean(onPause || onSurrender);
 
   return (
-    <header className="milkfed-card pt-safe flex min-h-14 shrink-0 items-center justify-between gap-1.5 border-b px-2 pb-2 backdrop-blur-md sm:px-3">
+    <header className="milkfed-card pt-safe flex min-h-14 shrink-0 items-center justify-between gap-1 border-b px-1.5 pb-2 backdrop-blur-md sm:gap-1.5 sm:px-3">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <button
           type="button"
@@ -77,7 +77,7 @@ export function GameHud({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
         {extraRight}
         <button
           type="button"
@@ -104,7 +104,7 @@ export function GameHud({
               audioEngine.playTap();
               onPause();
             }}
-            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-2xl border border-indigo-300 border-b-2 border-b-indigo-400 bg-indigo-50 text-indigo-700 shadow-xs transition-transform active:translate-y-0.5 active:scale-95 dark:border-indigo-800 dark:border-b-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-300"
+            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl border border-indigo-300 border-b-2 border-b-indigo-400 bg-indigo-50 text-indigo-700 shadow-xs transition-transform active:translate-y-0.5 active:scale-95 dark:border-indigo-800 dark:border-b-indigo-950 dark:bg-indigo-950/60 dark:text-indigo-300"
           >
             {paused ? (
               <Play className="h-4 w-4 fill-current" />
@@ -123,7 +123,7 @@ export function GameHud({
               audioEngine.playTap();
               onSurrender();
             }}
-            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-2xl border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50 text-rose-600 shadow-xs transition-transform active:translate-y-0.5 active:scale-95 dark:border-rose-900/60 dark:border-b-rose-950 dark:bg-rose-950/50 dark:text-rose-400"
+            className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50 text-rose-600 shadow-xs transition-transform active:translate-y-0.5 active:scale-95 dark:border-rose-900/60 dark:border-b-rose-950 dark:bg-rose-950/50 dark:text-rose-400"
           >
             <Flag className="h-4 w-4" />
           </button>

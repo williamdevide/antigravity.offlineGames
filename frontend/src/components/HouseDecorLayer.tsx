@@ -5,6 +5,7 @@ import {
 } from '../data/furniture';
 import type { ProgressMap } from '../store/useGameStore';
 import { GAMES_CATALOG, type GameId } from '../types/game';
+import type { HousePropId } from '../utils/housePhysics';
 
 export type TrophyTier = 'none' | 'bronze' | 'silver' | 'gold';
 
@@ -849,7 +850,8 @@ function TrophyShelf({ progress }: { progress: ProgressMap }) {
   return (
     <div
       data-house-trophy-shelf="true"
-      className="pointer-events-none absolute top-[10%] right-[4%] z-[6] flex w-[74px] flex-col items-center rounded-xl border border-amber-300/45 bg-slate-950/75 px-1.5 pt-1.5 pb-1 shadow-md backdrop-blur-xs"
+      style={{ zIndex: 160 }}
+      className="pointer-events-none absolute top-[10%] right-[4%] flex w-[74px] flex-col items-center rounded-xl border border-amber-300/45 bg-slate-950/75 px-1.5 pt-1.5 pb-1 shadow-md backdrop-blur-xs"
     >
       <div className="grid grid-cols-5 gap-1">
         {summary.entries.map((entry) => (
@@ -867,30 +869,98 @@ function TrophyShelf({ progress }: { progress: ProgressMap }) {
   );
 }
 
+/**
+ * SVG colorido e tátil para os 3 objetos interativos da sala (Toca World):
+ * Controle Arcade, Bola de Futebol e Petisco.
+ */
+export function HousePropSvg({
+  propId,
+  className = 'h-full w-full',
+}: {
+  propId: HousePropId;
+  className?: string;
+}) {
+  switch (propId) {
+    case 'gamepad':
+      return (
+        <svg viewBox="0 0 48 34" className={className} role="img" aria-label="Controle Arcade" fill="none">
+          <ellipse cx="24" cy="31" rx="17" ry="2.6" fill="#0F172A" fillOpacity="0.34" />
+          <path
+            d="M12 7 H36 C41 7 44 12 43 19 L41.5 25 C40.8 28 37.5 29.5 34.8 28 L30.5 24 H17.5 L13.2 28 C10.5 29.5 7.2 28 6.5 25 L5 19 C4 12 7 7 12 7 Z"
+            fill="#312E81"
+            stroke="#C7D2FE"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <rect x="11.5" y="14.5" width="7" height="2.4" rx="1" fill="#F8FAFC" />
+          <rect x="13.8" y="12.2" width="2.4" height="7" rx="1" fill="#F8FAFC" />
+          <circle cx="33.5" cy="13.5" r="2" fill="#F43F5E" />
+          <circle cx="37.2" cy="16.4" r="2" fill="#FACC15" />
+          <circle cx="33.5" cy="19.3" r="2" fill="#22C55E" />
+          <circle cx="29.8" cy="16.4" r="2" fill="#38BDF8" />
+          <rect x="21" y="15.5" width="6" height="2" rx="1" fill="#94A3B8" />
+        </svg>
+      );
+    case 'ball':
+      return (
+        <svg viewBox="0 0 40 40" className={className} role="img" aria-label="Bola de Futebol" fill="none">
+          <ellipse cx="20" cy="36.5" rx="12" ry="2.6" fill="#0F172A" fillOpacity="0.34" />
+          <circle cx="20" cy="19" r="14.5" fill="#F8FAFC" stroke="#1E293B" strokeWidth="2.2" />
+          <polygon points="20,12 25.5,16 23.4,22.5 16.6,22.5 14.5,16" fill="#1E293B" />
+          <path
+            d="M20 12 V5 M25.5 16 L32 13.5 M23.4 22.5 L28 29 M16.6 22.5 L12 29 M14.5 16 L8 13.5"
+            stroke="#1E293B"
+            strokeWidth="1.6"
+          />
+          <circle cx="15" cy="12" r="3" fill="#FFFFFF" fillOpacity="0.45" />
+        </svg>
+      );
+    case 'treat':
+      return (
+        <svg viewBox="0 0 46 30" className={className} role="img" aria-label="Petisco" fill="none">
+          <ellipse cx="23" cy="27" rx="15" ry="2.4" fill="#0F172A" fillOpacity="0.32" />
+          <path
+            d="M12 11 C9.5 7 5 9 6 13 C4.2 15.5 6.8 21 11.2 18.8 L14 17.5 H32 L34.8 18.8 C39.2 21 41.8 15.5 40 13 C41 9 36.5 7 34 11 L32 12.5 H14 Z"
+            fill="#FDE68A"
+            stroke="#B45309"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path d="M16 14.2 H30" stroke="#FFFBEB" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
 interface HouseDecorLayerProps {
   equippedFurniture: Record<FurnitureSlot, string | null>;
   progress: ProgressMap;
+  lampLit?: boolean;
+  onToggleLamp?: () => void;
+  onCornerClick?: () => void;
 }
 
 /**
- * Camada decorativa da Minha Casa 2.0: posiciona os 5 slots de móveis SVG
- * (com `pointer-events-none` para não bloquear o clique de caminhada) + Estante de Troféus.
+ * Camada decorativa 2.5D da Minha Casa:
+ * Usa `display: contents` para cada móvel participar diretamente do Y-sorting real do palco
+ * (`poster: 150`, `trophyShelf: 160`, `lamp: 250`, `rug: 690`, `sofa: 735`, `corner: 755`).
  */
 export function HouseDecorLayer({
   equippedFurniture,
   progress,
+  lampLit = true,
+  onToggleLamp,
+  onCornerClick,
 }: HouseDecorLayerProps) {
   return (
-    <div
-      data-house-decor-layer="true"
-      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
-    >
-      {/* Slot 1: Quadro / Pôster (parede centro-esquerda) */}
+    <div data-house-decor-layer="true" className="contents">
+      {/* Slot 1: Quadro / Pôster (parede esquerda, z=150) */}
       {equippedFurniture.poster && (
         <div
           data-house-slot="poster"
           data-equipped-item={equippedFurniture.poster}
-          className="pointer-events-none absolute top-[12%] left-[12%] h-12 w-16"
+          style={{ zIndex: 150 }}
+          className="pointer-events-none absolute top-[12%] left-[8%] h-12 w-16"
         >
           <FurnitureSvgPreview
             itemId={equippedFurniture.poster}
@@ -899,63 +969,102 @@ export function HouseDecorLayer({
         </div>
       )}
 
-      {/* Slot 2: Luminária (topo centro-direito) */}
+      {/* Slot 2: Luminária pendente do teto (CLICÁVEL — liga/desliga luz quente, z=250) */}
       {equippedFurniture.lamp && (
-        <div
+        <button
+          type="button"
           data-house-slot="lamp"
+          data-house-lamp-toggle="true"
           data-equipped-item={equippedFurniture.lamp}
-          className="pointer-events-none absolute top-[4%] right-[24%] h-14 w-12"
+          aria-label={lampLit ? 'Apagar luminária' : 'Acender luminária'}
+          aria-pressed={lampLit}
+          style={{ zIndex: 250 }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleLamp?.();
+          }}
+          className="pointer-events-auto absolute top-0 right-[26%] h-16 w-14 cursor-pointer rounded-b-xl transition-transform hover:scale-105 active:scale-95"
         >
+          {lampLit && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-9 left-1/2 h-24 w-28 -translate-x-1/2 rounded-full bg-amber-300/25 blur-md"
+            />
+          )}
           <FurnitureSvgPreview
             itemId={equippedFurniture.lamp}
-            className="h-full w-full drop-shadow-[0_2px_6px_rgba(250,204,21,0.35)]"
+            className={`relative z-10 h-full w-full transition-all ${
+              lampLit
+                ? 'drop-shadow-[0_4px_12px_rgba(250,204,21,0.75)]'
+                : 'brightness-75 drop-shadow-[0_2px_4px_rgba(15,23,42,0.5)]'
+            }`}
           />
-        </div>
+        </button>
       )}
 
-      {/* Estante de Troféus automática (parede superior-direita) */}
+      {/* Estante de Troféus automática (parede superior direita, z=160) */}
       <TrophyShelf progress={progress} />
 
-      {/* Slot 3: Sofá / Pufe (zona de móveis ao fundo-esquerdo) */}
-      {equippedFurniture.sofa && (
-        <div
-          data-house-slot="sofa"
-          data-equipped-item={equippedFurniture.sofa}
-          className="pointer-events-none absolute bottom-[20%] left-[6%] h-16 w-24"
-        >
-          <FurnitureSvgPreview
-            itemId={equippedFurniture.sofa}
-            className="h-full w-full drop-shadow-[0_5px_6px_rgba(15,23,42,0.45)]"
-          />
-        </div>
-      )}
-
-      {/* Slot 4: Cantinho (canto direito) */}
-      {equippedFurniture.corner && (
-        <div
-          data-house-slot="corner"
-          data-equipped-item={equippedFurniture.corner}
-          className="pointer-events-none absolute right-[5%] bottom-[20%] h-20 w-16"
-        >
-          <FurnitureSvgPreview
-            itemId={equippedFurniture.corner}
-            className="h-full w-full drop-shadow-[0_5px_6px_rgba(15,23,42,0.45)]"
-          />
-        </div>
-      )}
-
-      {/* Slot 5: Tapete (centro do piso atrás do Avatar/Pet) */}
+      {/* Slot 5: Tapete deitado no centro do piso (z=690 — sempre sob os pés) */}
       {equippedFurniture.rug && (
         <div
           data-house-slot="rug"
           data-equipped-item={equippedFurniture.rug}
-          className="pointer-events-none absolute bottom-[6%] left-1/2 h-10 w-44 -translate-x-1/2"
+          style={{ zIndex: 690 }}
+          className="pointer-events-none absolute bottom-[7%] left-1/2 h-11 w-48 -translate-x-1/2"
         >
           <FurnitureSvgPreview
             itemId={equippedFurniture.rug}
             className="h-full w-full"
           />
         </div>
+      )}
+
+      {/* Slot 3: Sofá apoiado no chão junto ao rodapé (z=735 — personagens y>74 passam NA FRENTE!) */}
+      {equippedFurniture.sofa && (
+        <div
+          data-house-slot="sofa"
+          data-equipped-item={equippedFurniture.sofa}
+          style={{ zIndex: 735 }}
+          className="pointer-events-none absolute top-[74%] left-[6%] h-[72px] w-28 -translate-y-full"
+        >
+          {/* Sombra de contato no piso */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 left-1/2 h-3 w-[88%] -translate-x-1/2 rounded-full bg-slate-950/42 blur-[2px]"
+          />
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.sofa}
+            className="relative z-10 h-full w-full drop-shadow-[0_4px_6px_rgba(15,23,42,0.38)]"
+          />
+        </div>
+      )}
+
+      {/* Slot 4: Cantinho apoiado no chão à direita (z=755 — clicável para reação!) */}
+      {equippedFurniture.corner && (
+        <button
+          type="button"
+          data-house-slot="corner"
+          data-house-corner-interact="true"
+          data-equipped-item={equippedFurniture.corner}
+          aria-label="Interagir com o cantinho da casa"
+          style={{ zIndex: 755 }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onCornerClick?.();
+          }}
+          className="pointer-events-auto absolute top-[76%] right-[5%] h-[84px] w-[70px] -translate-y-full cursor-pointer transition-transform hover:scale-105 active:scale-95"
+        >
+          {/* Sombra de contato no piso */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 left-1/2 h-3 w-[78%] -translate-x-1/2 rounded-full bg-slate-950/40 blur-[2px]"
+          />
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.corner}
+            className="relative z-10 h-full w-full drop-shadow-[0_4px_6px_rgba(15,23,42,0.4)]"
+          />
+        </button>
       )}
     </div>
   );

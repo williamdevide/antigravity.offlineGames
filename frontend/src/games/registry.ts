@@ -39,11 +39,18 @@ export interface DifficultyModalContext {
   ludoQuickMode: boolean;
 }
 
+export interface CoachTip {
+  headline: string;
+  steps: readonly string[];
+  gestureHint: string;
+}
+
 export interface GamePlugin {
   id: GameId;
   metadata: GameMetadata;
   engineFamily: GameEngineFamily;
   supportsDailyChallenge: boolean;
+  coachTip: CoachTip;
   supportsGridFormat?: boolean;
   Component: LazyExoticComponent<ComponentType<GameLaunchProps>>;
   getDifficultySubtitle: (
@@ -190,6 +197,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     engineFamily: 'grid_puzzle',
     supportsDailyChallenge: true,
     supportsGridFormat: true,
+    coachTip: {
+      headline: 'Libere todas as setas',
+      steps: [
+        'Toque numa seta para ela deslizar na direção em que aponta.',
+        'Ela só sai se o caminho estiver livre, sem outras setas na frente.',
+        'Esvazie o tabuleiro inteiro antes de acabarem as vidas.',
+      ],
+      gestureHint: 'Toque na seta com caminho livre',
+    },
     Component: lazy(GAME_LOADERS.arrows),
     ConfigPanel: GridFormatConfigPanel,
     getSessionVariant: gridSessionVariant,
@@ -210,6 +226,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     engineFamily: 'board',
     supportsDailyChallenge: false,
     supportsGridFormat: true,
+    coachTip: {
+      headline: 'Afunde a frota inimiga',
+      steps: [
+        'Toque numa casa do mar inimigo para disparar.',
+        'Acertou? Continue por perto até afundar o navio inteiro.',
+        'Vence quem afundar todos os navios do adversário primeiro.',
+      ],
+      gestureHint: 'Toque numa casa do radar para atirar',
+    },
     Component: lazy(GAME_LOADERS.battleship),
     ConfigPanel: GridFormatConfigPanel,
     getSessionVariant: gridSessionVariant,
@@ -229,6 +254,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('spider'),
     engineFamily: 'cards',
     supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Monte sequências de K até A',
+      steps: [
+        'Mova cartas em ordem decrescente para outra coluna (ex.: 7 sobre 8).',
+        'Complete uma sequência de K até A do mesmo naipe para removê-la.',
+        'Sem jogadas? Toque no monte para distribuir novas cartas.',
+      ],
+      gestureHint: 'Toque numa carta e depois na coluna de destino',
+    },
     Component: lazy(GAME_LOADERS.spider),
     getSessionVariant: defaultSessionVariant,
     getDifficultySubtitle: (difficulty) =>
@@ -244,6 +278,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('soccer'),
     engineFamily: 'arcade_physics',
     supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Chute e marque gols',
+      steps: [
+        'Arraste para trás a partir do seu jogador para mirar e dar força.',
+        'Solte para chutar a bola; os turnos se alternam com o adversário.',
+        'Faça mais gols do que o rival para vencer a partida.',
+      ],
+      gestureHint: 'Arraste e solte para chutar',
+    },
     Component: lazy(GAME_LOADERS.soccer),
     ConfigPanel: SoccerConfigPanel,
     getSessionVariant: defaultSessionVariant,
@@ -260,6 +303,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('chess'),
     engineFamily: 'board',
     supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Dê xeque-mate no rei rival',
+      steps: [
+        'Toque numa peça sua para ver as casas permitidas.',
+        'Toque numa casa destacada para mover ou capturar.',
+        'Encurrale o rei adversário sem saída para vencer.',
+      ],
+      gestureHint: 'Toque na peça e depois na casa destacada',
+    },
     Component: lazy(GAME_LOADERS.chess),
     getSessionVariant: defaultSessionVariant,
     getDifficultySubtitle: (difficulty) =>
@@ -275,6 +327,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('checkers'),
     engineFamily: 'board',
     supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Capture todas as peças rivais',
+      steps: [
+        'Mova suas peças em diagonal, uma casa por vez.',
+        'Pule sobre uma peça rival para capturá-la; a captura é obrigatória.',
+        'Chegue ao outro lado do tabuleiro para virar dama.',
+      ],
+      gestureHint: 'Toque na peça e depois na casa de destino',
+    },
     Component: lazy(GAME_LOADERS.checkers),
     ConfigPanel: CheckersConfigPanel,
     getSessionVariant: defaultSessionVariant,
@@ -291,6 +352,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('sudoku'),
     engineFamily: 'grid_puzzle',
     supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Preencha de 1 a 9',
+      steps: [
+        'Toque numa casa vazia e escolha um número no teclado.',
+        'Não repita número na mesma linha, coluna ou quadrado 3×3.',
+        'Travou? Use a dica para revelar uma casa.',
+      ],
+      gestureHint: 'Toque na casa e depois no número',
+    },
     Component: lazy(GAME_LOADERS.sudoku),
     getSessionVariant: defaultSessionVariant,
     getDifficultySubtitle: (difficulty) =>
@@ -306,6 +376,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('colorsort'),
     engineFamily: 'grid_puzzle',
     supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Separe as cores por tubo',
+      steps: [
+        'Toque num tubo para pegar a cor do topo.',
+        'Toque noutro tubo com a mesma cor (ou vazio) para despejar.',
+        'Termine quando cada tubo tiver uma única cor.',
+      ],
+      gestureHint: 'Toque no tubo de origem e depois no de destino',
+    },
     Component: lazy(GAME_LOADERS.colorsort),
     getSessionVariant: defaultSessionVariant,
     getDifficultySubtitle: (difficulty) =>
@@ -321,6 +400,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('ludo'),
     engineFamily: 'board',
     supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Leve seus 4 peões para casa',
+      steps: [
+        'Toque no dado para rolar; um 6 tira um peão da base.',
+        'Toque num peão destacado para andar o valor do dado.',
+        'Caia sobre um peão rival para mandá-lo de volta à base.',
+      ],
+      gestureHint: 'Toque no dado e depois no peão brilhante',
+    },
     Component: lazy(GAME_LOADERS.ludo),
     ConfigPanel: LudoConfigPanel,
     hideDifficultyCard: (ctx) => ctx.ludoBots === 0,
@@ -351,6 +439,15 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
     metadata: getRequiredMetadata('backgammon'),
     engineFamily: 'board',
     supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Corra para a casa e tire todas as pedras',
+      steps: [
+        'Role os dados e toque numa pedra sua para ver os destinos.',
+        'Toque numa casa destacada para mover; evite deixar pedras sozinhas.',
+        'Leve todas as pedras para casa e retire-as antes do rival.',
+      ],
+      gestureHint: 'Toque na pedra e depois na casa destacada',
+    },
     Component: lazy(GAME_LOADERS.backgammon),
     getSessionVariant: defaultSessionVariant,
     getDifficultySubtitle: (difficulty) =>

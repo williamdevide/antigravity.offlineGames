@@ -48,9 +48,28 @@ import { AvatarCharacter, HomeSceneBackdrop, PetCompanion } from './AvatarCanvas
 import {
   FurnitureSvgPreview,
   HouseDecorLayer,
+  HousePropSvg,
   getTrophySummary,
   type TrophyTier,
 } from './HouseDecorLayer';
+import {
+  AIR_SHADOW_Y,
+  HOUSE_BOUNDS,
+  HOUSE_PROPS,
+  clampAirDragPos,
+  clampFloorPos,
+  computeDepthZIndex,
+  computePerspectiveScale,
+  findPropRecipient,
+  getHousePropDef,
+  getPropInteraction,
+  resolveDropTarget,
+  resolveWalkTarget,
+  type HouseActorId,
+  type HousePose,
+  type HousePropId,
+  type Point,
+} from '../utils/housePhysics';
 
 interface HouseShopModalProps {
   open: boolean;
@@ -173,24 +192,78 @@ export function HouseShopModal({
     duration: 0.55,
   });
   const [isDraggingActor, setIsDraggingActor] = useState(false);
+  const [lampLit, setLampLit] = useState(true);
+  const [avatarPose, setAvatarPose] = useState<Exclude<HousePose, 'pickedUp'>>('standing');
+  const [petPose, setPetPose] = useState<Exclude<HousePose, 'pickedUp'>>('standing');
+  const [avatarLandingKey, setAvatarLandingKey] = useState(0);
+  const [petLandingKey, setPetLandingKey] = useState(0);
+  const [avatarDropSpring, setAvatarDropSpring] = useState(false);
+  const [petDropSpring, setPetDropSpring] = useState(false);
+  const [avatarHeldProp, setAvatarHeldProp] = useState<HousePropId | null>(null);
+  const [petHeldProp, setPetHeldProp] = useState<HousePropId | null>(null);
+  const [avatarReaction, setAvatarReaction] = useState<string | null>(null);
+  const [petReaction, setPetReaction] = useState<string | null>(null);
+  const [loadedThemeThumbs, setLoadedThemeThumbs] = useState<Record<string, boolean>>({});
+  const [propPositions, setPropPositions] = useState<Record<HousePropId, Point>>(() => ({
+    gamepad: { ...HOUSE_PROPS[0].initial },
+    ball: { ...HOUSE_PROPS[1].initial },
+    treat: { ...HOUSE_PROPS[2].initial },
+  }));
+  const [airDrag, setAirDrag] = useState<
+    | {
+        kind: 'actor';
+        actor: HouseActorId;
+        x: number;
+        y: number;
+        airHeight: number;
+        flipX: boolean;
+      }
+    | {
+        kind: 'prop';
+        propId: HousePropId;
+        x: number;
+        y: number;
+        airHeight: number;
+      }
+    | null
+  >(null);
   const [waypoint, setWaypoint] = useState<{
     id: number;
     x: number;
     y: number;
-    actor: 'avatar' | 'pet';
+    actor: HouseActorId;
   } | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const avatarWalkTimerRef = useRef<number | null>(null);
   const petWalkTimerRef = useRef<number | null>(null);
   const waypointTimerRef = useRef<number | null>(null);
+  const avatarReactTimerRef = useRef<number | null>(null);
+  const petReactTimerRef = useRef<number | null>(null);
+  const petTreatTimerRef = useRef<number | null>(null);
   const waypointSeqRef = useRef(0);
-  const dragActorRef = useRef<{
-    actor: 'avatar' | 'pet';
-    startClientX: number;
-    startClientY: number;
-    hasMoved: boolean;
-  } | null>(null);
+  const dragSessionRef = useRef<
+    | {
+        kind: 'actor';
+        actor: HouseActorId;
+        startClientX: number;
+        startClientY: number;
+        hasMoved: boolean;
+        lastX: number;
+        lastY: number;
+        flipX: boolean;
+      }
+    | {
+        kind: 'prop';
+        propId: HousePropId;
+        startClientX: number;
+        startClientY: number;
+        hasMoved: boolean;
+        lastX: number;
+        lastY: number;
+      }
+    | null
+  >(null);
   const suppressStageClickRef = useRef(0);
 
   const clearMotionTimers = () => {
@@ -205,6 +278,18 @@ export function HouseShopModal({
     if (waypointTimerRef.current !== null) {
       window.clearTimeout(waypointTimerRef.current);
       waypointTimerRef.current = null;
+    }
+    if (avatarReactTimerRef.current !== null) {
+      window.clearTimeout(avatarReactTimerRef.current);
+      avatarReactTimerRef.current = null;
+    }
+    if (petReactTimerRef.current !== null) {
+      window.clearTimeout(petReactTimerRef.current);
+      petReactTimerRef.current = null;
+    }
+    if (petTreatTimerRef.current !== null) {
+      window.clearTimeout(petTreatTimerRef.current);
+      petTreatTimerRef.current = null;
     }
   };
 
@@ -224,8 +309,17 @@ export function HouseShopModal({
       setPetWalk((w) => ({ ...w, active: false }));
       setWaypoint(null);
       setIsDraggingActor(false);
+      setAirDrag(null);
+      dragSessionRef.current = null;
     }
   }, [open, initialTab]);
+
+  useEffect(() => {
+    if (!equippedFurniture.sofa) {
+      setAvatarPose((p) => (p === 'sitting' ? 'standing' : p));
+      setPetPose((p) => (p === 'sitting' ? 'standing' : p));
+    }
+  }, [equippedFurniture.sofa]);
 
   useEffect(() => {
     if (!feedback) return;
@@ -245,25 +339,41 @@ export function HouseShopModal({
     }
   }, [equippedPetId, selectedActor]);
 
+  const showReaction = (actor: HouseActorId, emoji: string, durationMs = 2100) => {
+    if (actor === 'avatar') {
+      if (avatarReactTimerRef.current !== null) window.clearTimeout(avatarReactTimerRef.current);
+      setAvatarReaction(emoji);
+      avatarReactTimerRef.current = window.setTimeout(() => {
+        avatarReactTimerRef.current = null;
+        setAvatarReaction(null);
+      }, durationMs);
+    } else {
+      if (petReactTimerRef.current !== null) window.clearTimeout(petReactTimerRef.current);
+      setPetReaction(emoji);
+      petReactTimerRef.current = window.setTimeout(() => {
+        petReactTimerRef.current = null;
+        setPetReaction(null);
+      }, durationMs);
+    }
+  };
+
   const handleTabSwitch = (nextTab: 'house' | 'shop') => {
     setActiveTab(nextTab);
     onTabChange?.(nextTab);
   };
 
-  const toStageCoords = (clientX: number, clientY: number) => {
+  const toRawStagePercent = (clientX: number, clientY: number): Point | null => {
     const el = stageRef.current;
     if (!el) return null;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
-    const xPct = ((clientX - rect.left) / rect.width) * 100;
-    const yPct = ((clientY - rect.top) / rect.height) * 100;
     return {
-      x: Math.max(12, Math.min(88, Math.round(xPct * 10) / 10)),
-      y: Math.max(54, Math.min(92, Math.round(yPct * 10) / 10)),
+      x: ((clientX - rect.left) / rect.width) * 100,
+      y: ((clientY - rect.top) / rect.height) * 100,
     };
   };
 
-  const moveActorTo = (actor: 'avatar' | 'pet', x: number, y: number, flipX?: boolean) => {
+  const moveActorTo = (actor: HouseActorId, x: number, y: number, flipX?: boolean) => {
     if (actor === 'avatar') {
       setHouseAvatarPos(flipX === undefined ? { x, y } : { x, y, flipX });
     } else if (equippedPetId) {
@@ -271,16 +381,45 @@ export function HouseShopModal({
     }
   };
 
+  const handleToggleLamp = () => {
+    setLampLit((prev) => {
+      const next = !prev;
+      setFeedback(next ? 'Luminária acesa!' : 'Luz aconchegante desligada!');
+      return next;
+    });
+    audioEngine.playTap();
+    triggerHaptic(10);
+  };
+
+  const handleCornerInteract = () => {
+    const activeTarget: HouseActorId =
+      selectedActor === 'pet' && equippedPetId ? 'pet' : 'avatar';
+    audioEngine.playEquip();
+    triggerHaptic(12);
+    setStageHappy(true);
+    showReaction(activeTarget, '✨');
+    setFeedback('Cantinho interativo ativado!');
+  };
+
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (performance.now() < suppressStageClickRef.current) return;
-    const coords = toStageCoords(e.clientX, e.clientY);
-    if (!coords) return;
+    const raw = toRawStagePercent(e.clientX, e.clientY);
+    if (!raw) return;
 
-    const activeTarget: 'avatar' | 'pet' =
+    const activeTarget: HouseActorId =
       selectedActor === 'pet' && equippedPetId ? 'pet' : 'avatar';
     const currentPos = activeTarget === 'avatar' ? houseAvatarPos : housePetPos;
-    const dx = coords.x - currentPos.x;
-    const dy = coords.y - currentPos.y;
+    const otherPos =
+      activeTarget === 'avatar'
+        ? equippedPetId
+          ? housePetPos
+          : null
+        : houseAvatarPos;
+
+    // Parede projeta na linha do rodapé (y = 71) — pés nunca sobem na parede
+    const target = resolveWalkTarget(raw, otherPos);
+    const dx = target.x - currentPos.x;
+    const dy = target.y - currentPos.y;
     const dist = Math.hypot(dx, dy);
     const durationSec = Math.max(0.38, Math.min(1.35, dist / 38));
     const nextFlip = Math.abs(dx) > 2.5 ? dx < 0 : currentPos.flipX;
@@ -288,8 +427,8 @@ export function HouseShopModal({
     waypointSeqRef.current += 1;
     setWaypoint({
       id: waypointSeqRef.current,
-      x: coords.x,
-      y: coords.y,
+      x: target.x,
+      y: target.y,
       actor: activeTarget,
     });
     if (waypointTimerRef.current !== null) window.clearTimeout(waypointTimerRef.current);
@@ -299,6 +438,8 @@ export function HouseShopModal({
     }, Math.round(durationSec * 1000) + 180);
 
     if (activeTarget === 'avatar') {
+      setAvatarPose('standing');
+      setAvatarDropSpring(false);
       if (avatarWalkTimerRef.current !== null) window.clearTimeout(avatarWalkTimerRef.current);
       setAvatarWalk({ active: dist >= 1.5, duration: durationSec });
       avatarWalkTimerRef.current = window.setTimeout(() => {
@@ -307,6 +448,8 @@ export function HouseShopModal({
         setStageHappy(true);
       }, Math.round(durationSec * 1000));
     } else {
+      setPetPose('standing');
+      setPetDropSpring(false);
       if (petWalkTimerRef.current !== null) window.clearTimeout(petWalkTimerRef.current);
       setPetWalk({ active: dist >= 1.5, duration: durationSec });
       petWalkTimerRef.current = window.setTimeout(() => {
@@ -316,59 +459,222 @@ export function HouseShopModal({
       }, Math.round(durationSec * 1000));
     }
 
-    moveActorTo(activeTarget, coords.x, coords.y, nextFlip);
+    moveActorTo(activeTarget, target.x, target.y, nextFlip);
     audioEngine.playSlide();
     triggerHaptic(12);
   };
 
   const handleActorPointerDown = (
     e: React.PointerEvent<HTMLDivElement>,
-    actor: 'avatar' | 'pet',
+    actor: HouseActorId,
   ) => {
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     setSelectedActor(actor);
-    dragActorRef.current = {
+    const pos = actor === 'avatar' ? houseAvatarPos : housePetPos;
+    dragSessionRef.current = {
+      kind: 'actor',
       actor,
       startClientX: e.clientX,
       startClientY: e.clientY,
       hasMoved: false,
+      lastX: pos.x,
+      lastY: pos.y,
+      flipX: pos.flipX,
+    };
+  };
+
+  const handlePropPointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    propId: HousePropId,
+  ) => {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const pos = propPositions[propId];
+    dragSessionRef.current = {
+      kind: 'prop',
+      propId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      hasMoved: false,
+      lastX: pos.x,
+      lastY: pos.y,
     };
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragActorRef.current;
+    const drag = dragSessionRef.current;
     if (!drag) return;
     const dist = Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY);
     if (!drag.hasMoved && dist < 6) return;
-    drag.hasMoved = true;
-    setIsDraggingActor(true);
 
-    const coords = toStageCoords(e.clientX, e.clientY);
-    if (!coords) return;
-    const dxClient = e.clientX - drag.startClientX;
-    const nextFlip = Math.abs(dxClient) > 10 ? dxClient < 0 : undefined;
-    moveActorTo(drag.actor, coords.x, coords.y, nextFlip);
+    const raw = toRawStagePercent(e.clientX, e.clientY);
+    if (!raw) return;
+
+    drag.hasMoved = true;
+    const air = clampAirDragPos(raw.x, raw.y);
+    drag.lastX = air.x;
+    drag.lastY = air.y;
+
+    if (drag.kind === 'actor') {
+      setIsDraggingActor(true);
+      const dxClient = e.clientX - drag.startClientX;
+      if (Math.abs(dxClient) > 10) {
+        drag.flipX = dxClient < 0;
+      }
+      setAirDrag({
+        kind: 'actor',
+        actor: drag.actor,
+        x: air.x,
+        y: air.y,
+        airHeight: air.airHeight,
+        flipX: drag.flipX,
+      });
+    } else {
+      setIsDraggingActor(true);
+      setAirDrag({
+        kind: 'prop',
+        propId: drag.propId,
+        x: air.x,
+        y: air.y,
+        airHeight: air.airHeight,
+      });
+    }
   };
 
   const handleStagePointerUp = () => {
-    const drag = dragActorRef.current;
-    dragActorRef.current = null;
+    const drag = dragSessionRef.current;
+    dragSessionRef.current = null;
     setIsDraggingActor(false);
+    setAirDrag(null);
     if (!drag) return;
     suppressStageClickRef.current = performance.now() + 140;
-    if (drag.hasMoved) {
-      audioEngine.playCardPlace();
-      triggerHaptic(10);
-      setStageHappy(true);
-    } else {
+
+    if (drag.kind === 'actor') {
+      if (drag.hasMoved) {
+        const otherPos =
+          drag.actor === 'avatar'
+            ? equippedPetId
+              ? housePetPos
+              : null
+            : houseAvatarPos;
+
+        const target = resolveDropTarget({
+          dropX: drag.lastX,
+          dropY: drag.lastY,
+          hasSofa: Boolean(equippedFurniture.sofa),
+          otherActorPos: otherPos,
+        });
+
+        moveActorTo(drag.actor, target.x, target.y, drag.flipX);
+
+        if (drag.actor === 'avatar') {
+          setAvatarPose(target.pose === 'sitting' ? 'sitting' : 'standing');
+          setAvatarDropSpring(true);
+          setAvatarLandingKey((k) => k + 1);
+        } else {
+          setPetPose(target.pose === 'sitting' ? 'sitting' : 'standing');
+          setPetDropSpring(true);
+          setPetLandingKey((k) => k + 1);
+        }
+
+        if (target.interacted === 'sofa') {
+          audioEngine.playCardPlace();
+          triggerHaptic(12);
+          showReaction(drag.actor, '😌');
+          setFeedback(
+            drag.actor === 'pet'
+              ? 'O Pet se aconchegou no sofá!'
+              : 'Relaxando no sofá!',
+          );
+        } else if (target.interacted === 'corner') {
+          audioEngine.playEquip();
+          triggerHaptic(12);
+          showReaction(drag.actor, '✨');
+          setFeedback('Curtindo o cantinho especial!');
+        } else if (target.fellFromHeight > 2) {
+          audioEngine.playBallBounce(0.65);
+          triggerHaptic(14);
+          setStageHappy(true);
+        } else {
+          audioEngine.playCardPlace();
+          triggerHaptic(10);
+          setStageHappy(true);
+        }
+      } else {
+        audioEngine.playTap();
+        setStageHappy(true);
+        if (drag.actor === 'avatar' && avatarHeldProp) {
+          setAvatarHeldProp(null);
+          showReaction('avatar', '😄');
+          setFeedback('Avatar guardou o objeto!');
+        } else if (drag.actor === 'pet' && petHeldProp) {
+          setPetHeldProp(null);
+          showReaction('pet', '🐾');
+          setFeedback('Pet soltou o brinquedo!');
+        } else {
+          setFeedback(
+            drag.actor === 'pet'
+              ? 'Pet selecionado — arraste ou toque no chão!'
+              : 'Avatar selecionado — arraste ou toque no chão!',
+          );
+        }
+      }
+      return;
+    }
+
+    // Soltou um objeto interativo (gamepad / ball / treat)
+    const propDef = getHousePropDef(drag.propId);
+    if (!drag.hasMoved) {
       audioEngine.playTap();
+      setFeedback(`Arraste ${propDef.label} até o Avatar ou o Pet!`);
+      return;
+    }
+
+    const recipient = findPropRecipient(
+      { x: drag.lastX, y: drag.lastY },
+      houseAvatarPos,
+      equippedPetId ? housePetPos : null,
+    );
+
+    if (recipient) {
+      const interaction = getPropInteraction(drag.propId, recipient);
+      if (drag.propId === 'treat' && recipient === 'pet') {
+        audioEngine.playUnlockSpecial();
+      } else {
+        audioEngine.playEquip();
+      }
+      triggerHaptic(16);
       setStageHappy(true);
-      setFeedback(
-        drag.actor === 'pet'
-          ? 'Pet selecionado — toque em um ponto da casa!'
-          : 'Avatar selecionado — toque em um ponto da casa!',
-      );
+      showReaction(recipient, interaction.reactionEmoji, 2400);
+      setFeedback(interaction.message);
+
+      if (recipient === 'avatar') {
+        setAvatarHeldProp(drag.propId);
+      } else {
+        setPetHeldProp(drag.propId);
+        if (interaction.consume) {
+          if (petTreatTimerRef.current !== null) window.clearTimeout(petTreatTimerRef.current);
+          petTreatTimerRef.current = window.setTimeout(() => {
+            petTreatTimerRef.current = null;
+            setPetHeldProp((cur) => (cur === 'treat' ? null : cur));
+          }, 2200);
+        }
+      }
+
+      // Reposiciona suavemente o objeto no piso inicial para continuar jogável
+      setPropPositions((prev) => ({
+        ...prev,
+        [drag.propId]: { ...propDef.initial },
+      }));
+    } else {
+      const landed = clampFloorPos({
+        x: drag.lastX,
+        y: Math.max(HOUSE_BOUNDS.floorMinY, drag.lastY),
+      });
+      setPropPositions((prev) => ({ ...prev, [drag.propId]: landed }));
+      audioEngine.playBallBounce(0.45);
+      triggerHaptic(8);
     }
   };
 
@@ -589,26 +895,35 @@ export function HouseShopModal({
                 <div
                   ref={stageRef}
                   data-house-stage="true"
+                  data-house-toca-stage="true"
                   onClick={handleStageClick}
                   onPointerMove={handleStagePointerMove}
                   onPointerUp={handleStagePointerUp}
                   onPointerCancel={handleStagePointerUp}
-                  className="relative h-64 w-full touch-none overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900 select-none sm:h-72"
+                  className={`relative h-64 w-full touch-none overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900 select-none sm:h-72 ${
+                    isDraggingActor ? 'cursor-grabbing' : ''
+                  }`}
                 >
-                  <HomeSceneBackdrop roomTheme={houseRoomTheme} />
+                  <HomeSceneBackdrop roomTheme={houseRoomTheme} lampLit={lampLit} />
 
-                  {/* Camada de móveis decorativos SVG + Estante de Troféus (atrás do Avatar/Pet) */}
+                  {/* Camada de móveis 2.5D com Y-sorting real + Luminária e Cantinho clicáveis */}
                   <HouseDecorLayer
                     equippedFurniture={equippedFurniture}
                     progress={progress}
+                    lampLit={lampLit}
+                    onToggleLamp={handleToggleLamp}
+                    onCornerClick={handleCornerInteract}
                   />
 
-                  <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold text-amber-300 backdrop-blur-xs">
+                  <div
+                    style={{ zIndex: 990 }}
+                    className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold text-amber-300 backdrop-blur-xs"
+                  >
                     <Sparkles className="h-3 w-3 shrink-0" />
                     <span>
                       {selectedActor === 'pet' && equippedPetId
-                        ? 'Pet ativo • toque no chão para andar'
-                        : 'Avatar ativo • toque no chão para andar'}
+                        ? 'Pet ativo • arraste ou toque no chão'
+                        : 'Avatar ativo • arraste ou toque no chão'}
                     </span>
                   </div>
 
@@ -617,11 +932,15 @@ export function HouseShopModal({
                     <motion.div
                       key={waypoint.id}
                       data-house-waypoint="true"
-                      style={{ left: `${waypoint.x}%`, top: `${waypoint.y}%` }}
+                      style={{
+                        left: `${waypoint.x}%`,
+                        top: `${waypoint.y}%`,
+                        zIndex: 695,
+                      }}
                       initial={{ scale: 0.4, opacity: 0.95 }}
                       animate={{ scale: [0.6, 1.35, 1.05], opacity: [0.95, 0.85, 0] }}
                       transition={{ duration: 0.65, ease: 'easeOut' }}
-                      className={`pointer-events-none absolute z-15 h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ${
+                      className={`pointer-events-none absolute h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ${
                         waypoint.actor === 'pet'
                           ? 'border-sky-300 bg-sky-400/25'
                           : 'border-amber-300 bg-amber-400/25'
@@ -629,75 +948,184 @@ export function HouseShopModal({
                     />
                   )}
 
-                  {/* Avatar de corpo inteiro com caminhada fluida */}
-                  <motion.div
-                    data-house-actor="avatar"
-                    animate={{
-                      left: `${houseAvatarPos.x}%`,
-                      top: `${houseAvatarPos.y}%`,
-                      scale: 0.86 + ((houseAvatarPos.y - 54) / 38) * 0.18,
-                    }}
-                    transition={
-                      isDraggingActor
-                        ? { duration: 0.05 }
-                        : {
-                            type: 'tween',
-                            duration: avatarWalk.duration,
-                            ease: [0.22, 1, 0.36, 1],
-                          }
-                    }
-                    style={{ zIndex: Math.round(houseAvatarPos.y) }}
-                    onPointerDown={(e) => handleActorPointerDown(e, 'avatar')}
-                    className="absolute -translate-x-1/2 -translate-y-full cursor-pointer active:cursor-grabbing"
-                  >
-                    {selectedActor === 'avatar' && (
-                      <span className="pointer-events-none absolute -bottom-1 left-1/2 h-3.5 w-14 -translate-x-1/2 rounded-full border-2 border-[#FFE600] bg-amber-400/20 shadow-[0_0_10px_rgba(255,230,0,0.85)]" />
-                    )}
-                    <AvatarCharacter
-                      avatarId={equippedAvatarId}
-                      outfitId={equippedOutfitId}
-                      mood={stageHappy ? 'happy' : 'idle'}
-                      flipX={houseAvatarPos.flipX}
-                      walking={avatarWalk.active}
-                      size={84}
-                    />
-                  </motion.div>
-
-                  {/* Pet posicionável com caminhada/trote fluido */}
-                  {equippedPetId ? (
-                    <motion.div
-                      data-house-actor="pet"
-                      animate={{
-                        left: `${housePetPos.x}%`,
-                        top: `${housePetPos.y}%`,
-                        scale: 0.84 + ((housePetPos.y - 54) / 38) * 0.18,
+                  {/* Sombra projetada no chão enquanto um personagem ou objeto está erguido no ar */}
+                  {airDrag && airDrag.airHeight > 0 && (
+                    <div
+                      data-house-air-shadow="true"
+                      style={{
+                        left: `${airDrag.x}%`,
+                        top: `${AIR_SHADOW_Y}%`,
+                        zIndex: 696,
+                        transform: `translate(-50%, -50%) scale(${Math.max(
+                          0.45,
+                          1 - airDrag.airHeight / 85,
+                        ).toFixed(2)})`,
+                        opacity: Math.max(0.24, 0.52 - airDrag.airHeight / 140),
                       }}
-                      transition={
-                        isDraggingActor
-                          ? { duration: 0.05 }
-                          : {
-                              type: 'tween',
-                              duration: petWalk.duration,
-                              ease: [0.22, 1, 0.36, 1],
+                      className={`pointer-events-none absolute rounded-full bg-slate-950 blur-[2.5px] ${
+                        airDrag.kind === 'prop' ? 'h-2.5 w-9' : 'h-3.5 w-16'
+                      }`}
+                    />
+                  )}
+
+                  {/* 3 Objetos Interativos Toca World (Controle, Bola, Petisco) */}
+                  {HOUSE_PROPS.map((prop) => {
+                    const isDragged =
+                      airDrag?.kind === 'prop' && airDrag.propId === prop.id;
+                    const pos = isDragged
+                      ? { x: airDrag.x, y: airDrag.y }
+                      : propPositions[prop.id];
+                    const scale = computePerspectiveScale(pos.y) * (isDragged ? 1.14 : 1);
+                    const zIdx = isDragged ? 985 : computeDepthZIndex(pos.y, 2);
+
+                    return (
+                      <motion.div
+                        key={prop.id}
+                        data-house-prop={prop.id}
+                        aria-label={`${prop.label} — arraste até o Avatar ou Pet`}
+                        animate={{
+                          left: `${pos.x}%`,
+                          top: `${pos.y}%`,
+                          scale,
+                          rotate: isDragged ? -8 : 0,
+                        }}
+                        transition={
+                          isDragged
+                            ? { duration: 0.04 }
+                            : { type: 'spring', stiffness: 360, damping: 24 }
+                        }
+                        style={{ zIndex: zIdx }}
+                        onPointerDown={(e) => handlePropPointerDown(e, prop.id)}
+                        className="absolute flex h-9 w-11 -translate-x-1/2 -translate-y-full cursor-grab items-end justify-center active:cursor-grabbing"
+                      >
+                        <HousePropSvg
+                          propId={prop.id}
+                          className="h-full w-full drop-shadow-[0_3px_4px_rgba(15,23,42,0.4)]"
+                        />
+                      </motion.div>
+                    );
+                  })}
+
+                  {/* Avatar de corpo inteiro com física 2.5D, Y-sorting e poses Toca World */}
+                  {(() => {
+                    const isDragged =
+                      airDrag?.kind === 'actor' && airDrag.actor === 'avatar';
+                    const renderX = isDragged ? airDrag.x : houseAvatarPos.x;
+                    const renderY = isDragged ? airDrag.y : houseAvatarPos.y;
+                    const renderFlipX = isDragged ? airDrag.flipX : houseAvatarPos.flipX;
+                    const renderPose: HousePose = isDragged ? 'pickedUp' : avatarPose;
+                    const zIdx = isDragged
+                      ? 980
+                      : avatarPose === 'sitting'
+                        ? 745
+                        : computeDepthZIndex(renderY);
+
+                    return (
+                      <motion.div
+                        data-house-actor="avatar"
+                        animate={{
+                          left: `${renderX}%`,
+                          top: `${renderY}%`,
+                          scale: computePerspectiveScale(renderY),
+                        }}
+                        transition={
+                          isDragged
+                            ? { duration: 0.04 }
+                            : avatarDropSpring
+                              ? { type: 'spring', stiffness: 360, damping: 24 }
+                              : {
+                                  type: 'tween',
+                                  duration: avatarWalk.duration,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }
+                        }
+                        style={{ zIndex: zIdx }}
+                        onPointerDown={(e) => handleActorPointerDown(e, 'avatar')}
+                        className="absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing"
+                      >
+                        {selectedActor === 'avatar' && !isDragged && (
+                          <span className="pointer-events-none absolute -bottom-1 left-1/2 h-3.5 w-14 -translate-x-1/2 rounded-full border-2 border-[#FFE600] bg-amber-400/20 shadow-[0_0_10px_rgba(255,230,0,0.85)]" />
+                        )}
+                        <AvatarCharacter
+                          avatarId={equippedAvatarId}
+                          outfitId={equippedOutfitId}
+                          mood={stageHappy ? 'happy' : 'idle'}
+                          flipX={renderFlipX}
+                          walking={avatarWalk.active && !isDragged}
+                          pose={renderPose}
+                          landingBounceKey={avatarLandingKey}
+                          heldPropEmoji={
+                            avatarHeldProp ? getHousePropDef(avatarHeldProp).emoji : null
+                          }
+                          reactionEmoji={avatarReaction}
+                          size={84}
+                        />
+                      </motion.div>
+                    );
+                  })()}
+
+                  {/* Pet posicionável com física 2.5D, Y-sorting e poses Toca World */}
+                  {equippedPetId ? (
+                    (() => {
+                      const isDragged =
+                        airDrag?.kind === 'actor' && airDrag.actor === 'pet';
+                      const renderX = isDragged ? airDrag.x : housePetPos.x;
+                      const renderY = isDragged ? airDrag.y : housePetPos.y;
+                      const renderFlipX = isDragged ? airDrag.flipX : housePetPos.flipX;
+                      const renderPose: HousePose = isDragged ? 'pickedUp' : petPose;
+                      const zIdx = isDragged
+                        ? 980
+                        : petPose === 'sitting'
+                          ? 745
+                          : computeDepthZIndex(renderY);
+
+                      return (
+                        <motion.div
+                          data-house-actor="pet"
+                          animate={{
+                            left: `${renderX}%`,
+                            top: `${renderY}%`,
+                            scale: computePerspectiveScale(renderY),
+                          }}
+                          transition={
+                            isDragged
+                              ? { duration: 0.04 }
+                              : petDropSpring
+                                ? { type: 'spring', stiffness: 360, damping: 24 }
+                                : {
+                                    type: 'tween',
+                                    duration: petWalk.duration,
+                                    ease: [0.22, 1, 0.36, 1],
+                                  }
+                          }
+                          style={{ zIndex: zIdx }}
+                          onPointerDown={(e) => handleActorPointerDown(e, 'pet')}
+                          className="absolute -translate-x-1/2 -translate-y-full cursor-grab active:cursor-grabbing"
+                        >
+                          {selectedActor === 'pet' && !isDragged && (
+                            <span className="pointer-events-none absolute -bottom-1 left-1/2 h-3 w-11 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-sky-400/20 shadow-[0_0_10px_rgba(56,189,248,0.85)]" />
+                          )}
+                          <PetCompanion
+                            petId={equippedPetId}
+                            mood={stageHappy ? 'happy' : 'idle'}
+                            flipX={renderFlipX}
+                            walking={petWalk.active && !isDragged}
+                            pose={renderPose}
+                            landingBounceKey={petLandingKey}
+                            heldPropEmoji={
+                              petHeldProp ? getHousePropDef(petHeldProp).emoji : null
                             }
-                      }
-                      style={{ zIndex: Math.round(housePetPos.y) }}
-                      onPointerDown={(e) => handleActorPointerDown(e, 'pet')}
-                      className="absolute -translate-x-1/2 -translate-y-full cursor-pointer active:cursor-grabbing"
-                    >
-                      {selectedActor === 'pet' && (
-                        <span className="pointer-events-none absolute -bottom-1 left-1/2 h-3 w-11 -translate-x-1/2 rounded-full border-2 border-sky-300 bg-sky-400/20 shadow-[0_0_10px_rgba(56,189,248,0.85)]" />
-                      )}
-                      <PetCompanion
-                        petId={equippedPetId}
-                        mood={stageHappy ? 'happy' : 'idle'}
-                        flipX={housePetPos.flipX}
-                        walking={petWalk.active}
-                        size={58}
-                      />
-                    </motion.div>
+                            reactionEmoji={petReaction}
+                            size={58}
+                          />
+                        </motion.div>
+                      );
+                    })()
                   ) : (
-                    <div className="pointer-events-none absolute right-2.5 bottom-2.5 z-20 rounded-2xl border border-dashed border-amber-300/70 bg-slate-950/70 px-2.5 py-1 text-xs font-bold text-amber-200 backdrop-blur-xs">
+                    <div
+                      style={{ zIndex: 960 }}
+                      className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-2xl border border-dashed border-amber-300/70 bg-slate-950/70 px-2.5 py-1 text-xs font-bold text-amber-200 backdrop-blur-xs"
+                    >
                       + Adote um pet na Loja!
                     </div>
                   )}
@@ -713,6 +1141,7 @@ export function HouseShopModal({
                 <div data-house-theme-picker="true" className="grid grid-cols-4 gap-1.5">
                   {HOUSE_ROOM_THEMES.map((rt) => {
                     const active = houseRoomTheme === rt.id;
+                    const loaded = Boolean(loadedThemeThumbs[rt.id]);
                     return (
                       <button
                         key={rt.id}
@@ -728,11 +1157,24 @@ export function HouseShopModal({
                             : 'milkfed-elevated opacity-85'
                         }`}
                       >
-                        <img
-                          src={rt.bgUrl}
-                          alt={rt.name}
-                          className="h-9 w-full object-cover"
-                        />
+                        <div className="relative h-9 w-full overflow-hidden bg-[var(--surface-muted)]">
+                          {!loaded && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-0 animate-pulse bg-[var(--surface-muted)]"
+                            />
+                          )}
+                          <img
+                            src={rt.bgUrl}
+                            alt={rt.name}
+                            onLoad={() =>
+                              setLoadedThemeThumbs((prev) =>
+                                prev[rt.id] ? prev : { ...prev, [rt.id]: true },
+                              )
+                            }
+                            className="relative z-10 h-9 w-full object-cover"
+                          />
+                        </div>
                         <span className="milkfed-text-primary block px-0.5 py-1 text-[10px] leading-tight font-extrabold sm:text-[11px]">
                           {rt.name}
                         </span>
@@ -802,6 +1244,15 @@ export function HouseShopModal({
                     onClick={() => {
                       audioEngine.playTap();
                       resetHousePositions();
+                      setAvatarPose('standing');
+                      setPetPose('standing');
+                      setAvatarHeldProp(null);
+                      setPetHeldProp(null);
+                      setPropPositions({
+                        gamepad: { ...HOUSE_PROPS[0].initial },
+                        ball: { ...HOUSE_PROPS[1].initial },
+                        treat: { ...HOUSE_PROPS[2].initial },
+                      });
                       setFeedback('Posições restauradas na sala!');
                     }}
                     className="milkfed-elevated milkfed-text-primary flex min-h-[38px] items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold active:scale-95"

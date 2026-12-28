@@ -387,9 +387,10 @@ export function HubScreen({
           )}
 
           {/* Pílulas Deslizáveis de Categoria */}
+          <div className="relative -mx-3.5">
           <nav
             aria-label="Filtrar jogos por categoria"
-            className="no-scrollbar -mx-3.5 flex gap-1.5 overflow-x-auto px-3.5 py-0.5"
+            className="no-scrollbar flex gap-1.5 overflow-x-auto px-3.5 py-0.5"
           >
             {FILTER_TABS.map((tab) => {
               const active = filter === tab.id;
@@ -415,6 +416,12 @@ export function HubScreen({
               );
             })}
           </nav>
+          <div
+            data-hub-filter-fade="true"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[var(--surface-bg)] to-transparent"
+          />
+          </div>
 
           {/* Grade 2 colunas ou Estado Vazio */}
           {visibleGames.length === 0 ? (

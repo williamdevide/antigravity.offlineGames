@@ -20,6 +20,7 @@ import {
   hydrateGameSessions,
 } from './utils/sessionStorage';
 import { getGamePlugin } from './games/registry';
+import { CoachMarkOverlay } from './games/shared/CoachMarkOverlay';
 import { SplashScreen } from './components/SplashScreen';
 import { HubScreen } from './components/HubScreen';
 import { DailyScreen } from './components/DailyScreen';
@@ -379,7 +380,7 @@ export function App() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -18 }}
             transition={{ duration: 0.2 }}
-            className="h-full w-full"
+            className="relative h-full w-full"
           >
             <Suspense fallback={<GameLoadingFallback />}>
               {ActiveGame && (
@@ -393,6 +394,7 @@ export function App() {
                 />
               )}
             </Suspense>
+            <CoachMarkOverlay gameId={route.gameId} />
           </motion.div>
         )}
       </AnimatePresence>

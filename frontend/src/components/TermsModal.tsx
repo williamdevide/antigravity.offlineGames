@@ -108,8 +108,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
                 </h3>
                 <p className="mt-1">
                   Os motores de jogo, interfaces e composições visuais pertencem à suíte{' '}
-                  <strong className="milkfed-text-primary">Offline Arcade Games / Milkfed Devs</strong>. Nomes históricos de craques
-                  e seleções são referências homenageadas de futebol em caráter puramente recreativo.
+                  <strong className="milkfed-text-primary">Offline Arcade Games / Milkfed Devs</strong>. Todos os personagens, avatares, pets e jogadores de futebol de botão são fictícios e originais da suíte, sem vínculo com entidades, federações, clubes ou marcas esportivas reais.
                 </p>
               </section>
 

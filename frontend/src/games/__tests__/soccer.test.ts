@@ -70,16 +70,16 @@ describe('Futebol de Botão v2 — Seleções, Atributos, Gol Completo & Assiste
 
   it('aplica Energia (cansaço e recuperação descansando) e Destreza (spin automático em raspão)', () => {
     const world = createInitialSoccerWorld(getTeamById('bra'), getTeamById('jpn'), 'normal', 'bottom');
-    const pele = world.buttons[2];
-    const zico = world.buttons[1];
-    const startStam = pele.stamina!;
+    const star = world.buttons[2];
+    const playmaker = world.buttons[1];
+    const startStam = star.stamina!;
 
-    applyButtonShot(world, pele.id, 0, -300, true);
-    expect(pele.stamina).toBe(startStam - 1);
+    applyButtonShot(world, star.id, 0, -300, true);
+    expect(star.stamina).toBe(startStam - 1);
 
-    // Quando Zico atua, Pelé descansa e recupera +1
-    applyButtonShot(world, zico.id, 0, -250, true);
-    expect(pele.stamina).toBe(startStam);
+    // Quando o armador atua, o craque descansa e recupera +1
+    applyButtonShot(world, playmaker.id, 0, -250, true);
+    expect(star.stamina).toBe(startStam);
 
     // Chute de raspão lateral gera spin na bola proporcional à Destreza
     const kickWorld = createInitialSoccerWorld(getTeamById('bra'), getTeamById('ger'), 'normal', 'bottom');
@@ -188,5 +188,31 @@ describe('Futebol de Botão v2 — Seleções, Atributos, Gol Completo & Assiste
     expect(finalRes.newSeason).toBe(2);
     expect(finalRes.titlesWon).toBe(1);
     expect(useGameStore.getState().bonusStars).toBe(SOCCER_CHAMPIONSHIP_BONUS.hard);
+  });
+
+  it('usa 50 nomes fictícios únicos e nenhum nome real protegido de atletas', () => {
+    const normalize = (v: string) =>
+      v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+    const protectedNames = [
+      'Pelé', 'Ronaldo', 'Maradona', 'Zidane', 'Neuer', 'Beckenbauer', 'Rooney', 'Gerrard', 'Buffon',
+      'Iniesta', 'Xavi', 'Maldini', "Eto'o", 'Donovan', 'Nakata', 'Zico', 'Cafu', 'Taffarel',
+      'Batistuta', 'Riquelme', 'Zanetti', 'Fillol', 'Matthäus', 'Klose', 'Müller', 'Banks', 'Moore',
+      'Charlton', 'Henry', 'Platini', 'Barthez', 'Thuram', 'Howard', 'Dempsey', 'Lalas', 'Reyna',
+      'Milla', "N'Kono", 'Song', 'Mboma', 'Nakamura', 'Honda', 'Kawaguchi', 'Nagatomo', 'Casillas',
+      'Puyol', 'Villa', 'Pirlo', 'Baggio', 'Del Piero', 'Totti', 'Mbappé', 'Pulisic',
+    ].map(normalize);
+
+    const names = NATIONAL_TEAMS.flatMap((t) => t.players.map((p) => p.name));
+    expect(names.length).toBe(50);
+    for (const name of names) {
+      expect(name.trim().length).toBeGreaterThan(0);
+    }
+    expect(new Set(names.map(normalize)).size).toBe(50);
+    for (const name of names) {
+      const flat = normalize(name);
+      for (const banned of protectedNames) {
+        expect(flat.includes(banned), `"${name}" contém nome protegido "${banned}"`).toBe(false);
+      }
+    }
   });
 });
