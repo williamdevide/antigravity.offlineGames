@@ -1,5 +1,13 @@
 # Changelog — Offline Arcade Games
 
+## [3.0.6] - 2026-12-28
+
+### Fixed
+- **Backend compatível com Node v22.22.1 sem TypeScript nativo (`backend/server.mjs`, `backend/package.json`):**
+  - Adicionado `backend/server.mjs` em ESM puro (zero `--experimental-strip-types`) e atualizado `"start": "node server.mjs"`, resolvendo `ERR_NO_TYPESCRIPT` e eliminando o loop de reinicialização do `app-arcade.service` na `vmoracle`.
+- **Otimização de Build PWA para VM Micro (`frontend/vite.config.ts`):**
+  - Adicionado `build.reportCompressedSize: false` e `sourcemap: false` (no Vite e no Workbox) para reduzir uso de CPU/RAM e evitar timeout de 420s no A.C.O., garantindo emissão completa de `dist/sw.js`.
+
 ## [3.0.5] - 2026-12-28
 
 ### Added & Changed

@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    sourcemap: false,
+    reportCompressedSize: false,
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -59,6 +63,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        sourcemap: false,
         globPatterns: [
           '**/*.{js,css,html,ico,woff2}',
           'icons/*.{svg,png}',
