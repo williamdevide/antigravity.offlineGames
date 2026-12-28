@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Armchair,
   ArrowLeftRight,
   Check,
+  ChevronDown,
+  ChevronUp,
   Home,
   Palette,
   RotateCcw,
@@ -10,8 +13,11 @@ import {
   ShoppingBag,
   Sparkles,
   Star,
+  Trash2,
+  Trophy,
   User,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   AVATAR_ITEMS,
@@ -23,10 +29,28 @@ import {
   type CosmeticItem,
   type CosmeticRarity,
 } from '../data/cosmetics';
+import {
+  FURNITURE_ITEMS,
+  FURNITURE_SLOTS,
+  getFurnitureById,
+  type FurnitureItem,
+  type FurnitureSlot,
+} from '../data/furniture';
+import {
+  ENERGY_STAR_EXCHANGE_AMOUNT,
+  ENERGY_STAR_EXCHANGE_COST,
+  MAX_ENERGY,
+} from '../data/retention';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
 import { AvatarCharacter, HomeSceneBackdrop, PetCompanion } from './AvatarCanvas';
+import {
+  FurnitureSvgPreview,
+  HouseDecorLayer,
+  getTrophySummary,
+  type TrophyTier,
+} from './HouseDecorLayer';
 
 interface HouseShopModalProps {
   open: boolean;
@@ -36,7 +60,9 @@ interface HouseShopModalProps {
   onTabChange?: (tab: 'house' | 'shop') => void;
 }
 
-const CATEGORY_TABS: readonly {
+type ShopCategory = CosmeticCategory | 'furniture';
+
+const COSMETIC_TABS: readonly {
   id: CosmeticCategory;
   label: string;
   items: readonly CosmeticItem[];
@@ -45,6 +71,46 @@ const CATEGORY_TABS: readonly {
   { id: 'outfit', label: 'Equipar', items: OUTFIT_ITEMS },
   { id: 'pet', label: 'Pets', items: PET_ITEMS },
 ];
+
+const SHOP_CATEGORY_TABS: readonly {
+  id: ShopCategory;
+  label: string;
+}[] = [
+  { id: 'avatar', label: 'Avatares' },
+  { id: 'outfit', label: 'Equipar' },
+  { id: 'pet', label: 'Pets' },
+  { id: 'furniture', label: 'Móveis' },
+];
+
+const SLOT_LABELS: Record<FurnitureSlot, string> = {
+  rug: 'Tapete',
+  sofa: 'Sofá',
+  lamp: 'Luminária',
+  poster: 'Quadro',
+  corner: 'Cantinho',
+};
+
+const TROPHY_TIER_META: Record<
+  TrophyTier,
+  { label: string; cls: string }
+> = {
+  gold: {
+    label: 'Ouro',
+    cls: 'bg-amber-200 text-amber-950 dark:bg-amber-500/35 dark:text-amber-100',
+  },
+  silver: {
+    label: 'Prata',
+    cls: 'bg-slate-200 text-slate-900 dark:bg-slate-600/80 dark:text-slate-100',
+  },
+  bronze: {
+    label: 'Bronze',
+    cls: 'bg-orange-200 text-orange-950 dark:bg-orange-900/70 dark:text-orange-100',
+  },
+  none: {
+    label: 'Vazio',
+    cls: 'milkfed-muted milkfed-text-secondary',
+  },
+};
 
 const RARITY_BADGE: Record<CosmeticRarity, { label: string; cls: string }> = {
   comum: { label: 'Comum', cls: 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100' },
@@ -69,15 +135,21 @@ export function HouseShopModal({
     bonusStars,
     spentStars,
     lostStars,
+    energy,
     unlockedItems,
+    unlockedFurniture,
     equippedAvatarId,
     equippedOutfitId,
     equippedPetId,
+    equippedFurniture,
     houseAvatarPos,
     housePetPos,
     houseRoomTheme,
     buyCosmetic,
     equipCosmetic,
+    buyFurniture,
+    equipFurniture,
+    exchangeStarsForEnergy,
     setHouseAvatarPos,
     setHousePetPos,
     setHouseRoomTheme,
@@ -85,7 +157,10 @@ export function HouseShopModal({
   } = useGameStore();
 
   const [activeTab, setActiveTab] = useState<'house' | 'shop'>(initialTab);
-  const [shopCategory, setShopCategory] = useState<CosmeticCategory>('avatar');
+  const [shopCategory, setShopCategory] = useState<ShopCategory>('avatar');
+  const [activeDecorSlot, setActiveDecorSlot] = useState<FurnitureSlot>('rug');
+  const [shopFurnitureSlot, setShopFurnitureSlot] = useState<FurnitureSlot | 'all'>('all');
+  const [trophyPanelOpen, setTrophyPanelOpen] = useState(false);
   const [selectedActor, setSelectedActor] = useState<'avatar' | 'pet'>('avatar');
   const [stageHappy, setStageHappy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -306,8 +381,20 @@ export function HouseShopModal({
   const unlockedOutfits = OUTFIT_ITEMS.filter((i) => unlockedItems.includes(i.id));
   const unlockedPets = PET_ITEMS.filter((i) => unlockedItems.includes(i.id));
 
+  const trophySummary = getTrophySummary(progress);
+  const equippedFurnitureCount = FURNITURE_SLOTS.filter(
+    (s) => Boolean(equippedFurniture[s.id]),
+  ).length;
+  const unlockedForActiveSlot = FURNITURE_ITEMS.filter(
+    (item) => item.slot === activeDecorSlot && unlockedFurniture.includes(item.id),
+  );
+  const filteredShopFurniture =
+    shopFurnitureSlot === 'all'
+      ? FURNITURE_ITEMS
+      : FURNITURE_ITEMS.filter((item) => item.slot === shopFurnitureSlot);
+
   const activeShopItems =
-    CATEGORY_TABS.find((tab) => tab.id === shopCategory)?.items ?? AVATAR_ITEMS;
+    COSMETIC_TABS.find((tab) => tab.id === shopCategory)?.items ?? AVATAR_ITEMS;
 
   const isEquipped = (item: CosmeticItem): boolean => {
     if (item.category === 'avatar') return equippedAvatarId === item.id;
@@ -335,6 +422,50 @@ export function HouseShopModal({
     triggerHaptic(12);
     setStageHappy(true);
     setFeedback(`${label} na Minha Casa!`);
+  };
+
+  const handleBuyFurniture = (item: FurnitureItem) => {
+    const res = buyFurniture(item.id);
+    if (res.ok) {
+      audioEngine.playPurchase();
+      triggerHaptic([20, 30, 40]);
+      setStageHappy(true);
+      setFeedback(`${item.name} comprado e colocado em ${SLOT_LABELS[item.slot]}!`);
+    } else if (res.reason === 'insufficient_stars') {
+      audioEngine.playError();
+      triggerHaptic(20);
+      setFeedback(`Faltam ${item.cost - availableStars} estrelas para ${item.name}.`);
+    }
+  };
+
+  const handleEquipFurniture = (slot: FurnitureSlot, itemId: string | null) => {
+    equipFurniture(slot, itemId);
+    audioEngine.playEquip();
+    triggerHaptic(12);
+    setStageHappy(true);
+    if (itemId === null) {
+      setFeedback(`Móvel removido de ${SLOT_LABELS[slot]}.`);
+    } else {
+      const item = getFurnitureById(itemId);
+      setFeedback(`${item?.name ?? 'Móvel'} colocado em ${SLOT_LABELS[slot]}!`);
+    }
+  };
+
+  const handleExchangeStarsForEnergy = () => {
+    const res = exchangeStarsForEnergy();
+    if (res.ok) {
+      audioEngine.playPurchase();
+      triggerHaptic([16, 24]);
+      setFeedback(`+${ENERGY_STAR_EXCHANGE_AMOUNT} ⚡ recarregados por ${ENERGY_STAR_EXCHANGE_COST} ⭐!`);
+    } else if (res.reason === 'already_full') {
+      audioEngine.playTap();
+      setFeedback(`Energia já está cheia (${energy}/${MAX_ENERGY} ⚡)!`);
+    } else {
+      audioEngine.playError();
+      triggerHaptic(20);
+      const missing = Math.max(0, ENERGY_STAR_EXCHANGE_COST - availableStars);
+      setFeedback(`Faltam ${missing} ⭐ para recarregar energia.`);
+    }
   };
 
   const innerContent = (
@@ -465,6 +596,12 @@ export function HouseShopModal({
                   className="relative h-64 w-full touch-none overflow-hidden rounded-[1.25rem] border border-white/25 bg-slate-900 select-none sm:h-72"
                 >
                   <HomeSceneBackdrop roomTheme={houseRoomTheme} />
+
+                  {/* Camada de móveis decorativos SVG + Estante de Troféus (atrás do Avatar/Pet) */}
+                  <HouseDecorLayer
+                    equippedFurniture={equippedFurniture}
+                    progress={progress}
+                  />
 
                   <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-extrabold text-amber-300 backdrop-blur-xs">
                     <Sparkles className="h-3 w-3 shrink-0" />
@@ -675,6 +812,173 @@ export function HouseShopModal({
                 </div>
               </div>
 
+              {/* Painel Decorar Sala (5 Slots de Móveis) */}
+              <div
+                data-house-decor-panel="true"
+                className="milkfed-card rounded-2xl border p-2.5"
+              >
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="milkfed-text-secondary flex items-center gap-1.5 text-xs font-black uppercase">
+                    <Armchair className="h-3.5 w-3.5 text-[var(--accent-strong)]" />
+                    <span>Decorar Sala (5 Slots)</span>
+                  </p>
+                  <span className="milkfed-muted milkfed-text-primary rounded-full border px-2 py-0.5 font-mono text-[10px] font-black">
+                    {equippedFurnitureCount}/5
+                  </span>
+                </div>
+
+                {/* Seletor dos 5 slots */}
+                <div className="grid grid-cols-5 gap-1">
+                  {FURNITURE_SLOTS.map((slot) => {
+                    const active = activeDecorSlot === slot.id;
+                    const hasItem = Boolean(equippedFurniture[slot.id]);
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        data-decor-slot-tab={slot.id}
+                        onClick={() => {
+                          audioEngine.playTap();
+                          setActiveDecorSlot(slot.id);
+                        }}
+                        className={`relative flex min-h-[36px] flex-col items-center justify-center rounded-xl border px-1 py-1 text-[10px] font-extrabold transition-all active:scale-95 ${
+                          active
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/16 text-[var(--accent-strong)]'
+                            : 'milkfed-elevated milkfed-text-secondary'
+                        }`}
+                      >
+                        <span className="truncate">{slot.label}</span>
+                        {hasItem && (
+                          <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Móveis desbloqueados no slot selecionado */}
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  {equippedFurniture[activeDecorSlot] && (
+                    <button
+                      type="button"
+                      data-decor-remove-btn={activeDecorSlot}
+                      onClick={() => handleEquipFurniture(activeDecorSlot, null)}
+                      className="milkfed-elevated milkfed-text-secondary flex min-h-[38px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-extrabold active:scale-95"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Remover</span>
+                    </button>
+                  )}
+
+                  {unlockedForActiveSlot.map((item) => {
+                    const isCurrent = equippedFurniture[activeDecorSlot] === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-decor-equip-btn={item.id}
+                        onClick={() =>
+                          handleEquipFurniture(activeDecorSlot, isCurrent ? null : item.id)
+                        }
+                        className={`flex min-h-[38px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
+                          isCurrent
+                            ? 'milkfed-elevated border-[var(--accent-primary)] text-[var(--accent-strong)] ring-2 ring-[var(--accent-primary)]/35'
+                            : 'milkfed-elevated milkfed-text-primary'
+                        }`}
+                      >
+                        <span className="flex h-6 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900/85 p-0.5">
+                          <FurnitureSvgPreview itemId={item.id} className="h-full w-full" />
+                        </span>
+                        <span>{item.name}</span>
+                        {isCurrent && <Check className="h-3.5 w-3.5 text-emerald-500" />}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    data-decor-open-shop-btn="true"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      setShopFurnitureSlot(activeDecorSlot);
+                      setShopCategory('furniture');
+                      handleTabSwitch('shop');
+                    }}
+                    className="milkfed-muted flex min-h-[38px] items-center gap-1 rounded-xl border border-dashed border-[var(--accent-primary)]/60 px-2.5 py-1.5 text-xs font-extrabold text-[var(--accent-strong)] active:scale-95"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <span>
+                      {unlockedForActiveSlot.length === 0
+                        ? `Comprar ${SLOT_LABELS[activeDecorSlot]} ⭐`
+                        : 'Mais móveis ⭐'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Resumo compacto/expansível da Estante de Troféus */}
+              <div className="milkfed-card rounded-2xl border p-2.5">
+                <button
+                  type="button"
+                  data-house-trophy-toggle="true"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    setTrophyPanelOpen((prev) => !prev);
+                  }}
+                  className="flex w-full items-center justify-between gap-2 text-left"
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300">
+                      <Trophy className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="milkfed-text-primary text-xs font-black uppercase">
+                        Estante de Troféus ({trophySummary.unlockedCount}/{trophySummary.totalCount})
+                      </p>
+                      <p className="milkfed-text-secondary text-[11px] font-semibold">
+                        🥇 {trophySummary.goldCount} Ouro • 🥈 {trophySummary.silverCount} Prata • 🥉{' '}
+                        {trophySummary.bronzeCount} Bronze
+                      </p>
+                    </div>
+                  </div>
+                  <span className="milkfed-text-secondary flex h-7 w-7 items-center justify-center rounded-lg">
+                    {trophyPanelOpen ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </span>
+                </button>
+
+                {trophyPanelOpen && (
+                  <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                    {trophySummary.entries.map((entry) => {
+                      const tierMeta = TROPHY_TIER_META[entry.tier];
+                      return (
+                        <div
+                          key={entry.gameId}
+                          className="milkfed-elevated flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1.5"
+                        >
+                          <div className="min-w-0">
+                            <p className="milkfed-text-primary truncate text-[11px] font-extrabold">
+                              {entry.title}
+                            </p>
+                            <p className="milkfed-text-secondary font-mono text-[10px] font-bold">
+                              {entry.wins} {entry.wins === 1 ? 'vitória' : 'vitórias'}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase ${tierMeta.cls}`}
+                          >
+                            {tierMeta.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               {/* Resumo atual */}
               <div className="milkfed-muted grid grid-cols-3 gap-1.5 rounded-2xl border px-2 py-2 text-center">
                 <div>
@@ -817,117 +1121,287 @@ export function HouseShopModal({
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {/* Filtros da Loja */}
-              <div className="grid grid-cols-3 gap-1.5">
-                {CATEGORY_TABS.map((cat) => (
+              {/* Card compacto de Recarga Rápida de Energia */}
+              <div
+                data-shop-energy-refill="true"
+                className="milkfed-card flex items-center justify-between gap-2.5 rounded-2xl border p-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300">
+                    <Zap className="h-4.5 w-4.5 fill-current" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="milkfed-text-primary text-xs leading-tight font-black">
+                      Recarga Rápida de Energia
+                    </p>
+                    <p className="milkfed-text-secondary font-mono text-[11px] font-bold">
+                      Atual: ⚡ {energy}/{MAX_ENERGY}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  data-shop-energy-refill-btn="true"
+                  onClick={handleExchangeStarsForEnergy}
+                  className={`flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-black transition-all ${
+                    availableStars >= ENERGY_STAR_EXCHANGE_COST && energy < MAX_ENERGY
+                      ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
+                      : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
+                  }`}
+                >
+                  <Zap className="h-3.5 w-3.5 fill-current" />
+                  <span>
+                    +{ENERGY_STAR_EXCHANGE_AMOUNT} por {ENERGY_STAR_EXCHANGE_COST} ⭐
+                  </span>
+                </button>
+              </div>
+
+              {/* Filtros da Loja (4 categorias) */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {SHOP_CATEGORY_TABS.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     data-shop-cat={cat.id}
+                    data-shop-category={cat.id}
                     onClick={() => {
                       audioEngine.playTap();
                       setShopCategory(cat.id);
                     }}
-                    className={`min-h-[40px] rounded-xl border py-2 text-xs font-black transition-all ${
+                    className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-xs font-black transition-all ${
                       shopCategory === cat.id
                         ? 'border-transparent bg-[var(--text-primary)] text-[var(--surface-bg)] shadow-xs'
                         : 'milkfed-elevated milkfed-text-secondary'
                     }`}
                   >
-                    {cat.label}
+                    {cat.id === 'furniture' && <Armchair className="h-3.5 w-3.5 shrink-0" />}
+                    <span className="truncate">{cat.label}</span>
                   </button>
                 ))}
               </div>
 
-              {/* Grade de brindes */}
-              <div className="grid grid-cols-2 gap-2.5">
-                {activeShopItems.map((item) => {
-                  const owned = unlockedItems.includes(item.id);
-                  const equipped = isEquipped(item);
-                  const canAfford = availableStars >= item.cost;
-                  const rarity = RARITY_BADGE[item.rarity];
-
-                  return (
-                    <div
-                      key={item.id}
-                      data-shop-item={item.id}
-                      className={`flex flex-col justify-between rounded-2xl border p-2.5 transition-all ${
-                        equipped
-                          ? 'milkfed-elevated border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
-                          : 'milkfed-card'
+              {shopCategory === 'furniture' ? (
+                <>
+                  {/* Filtro por slot de móvel */}
+                  <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        audioEngine.playTap();
+                        setShopFurnitureSlot('all');
+                      }}
+                      className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition-all ${
+                        shopFurnitureSlot === 'all'
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/16 text-[var(--accent-strong)]'
+                          : 'milkfed-elevated milkfed-text-secondary'
                       }`}
                     >
-                      <div className="flex flex-col items-center text-center">
+                      Todos ({FURNITURE_ITEMS.length})
+                    </button>
+                    {FURNITURE_SLOTS.map((slot) => (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        onClick={() => {
+                          audioEngine.playTap();
+                          setShopFurnitureSlot(slot.id);
+                        }}
+                        className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition-all ${
+                          shopFurnitureSlot === slot.id
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/16 text-[var(--accent-strong)]'
+                            : 'milkfed-elevated milkfed-text-secondary'
+                        }`}
+                      >
+                        {slot.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Grade dos 16 Móveis SVG */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {filteredShopFurniture.map((item) => {
+                      const owned = unlockedFurniture.includes(item.id);
+                      const equipped = equippedFurniture[item.slot] === item.id;
+                      const canAfford = availableStars >= item.cost;
+                      const rarity = RARITY_BADGE[item.rarity];
+
+                      return (
                         <div
-                          style={{
-                            background: `radial-gradient(circle at 50% 62%, ${item.accent}44, #0F172A 82%)`,
-                          }}
-                          className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl px-1.5 pt-6 pb-1.5"
+                          key={item.id}
+                          data-shop-item={item.id}
+                          className={`flex flex-col justify-between rounded-2xl border p-2.5 transition-all ${
+                            equipped
+                              ? 'milkfed-elevated border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                              : 'milkfed-card'
+                          }`}
                         >
-                          <span
-                            className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase shadow-xs ${rarity.cls}`}
+                          <div className="flex flex-col items-center text-center">
+                            <div
+                              style={{
+                                background: `radial-gradient(circle at 50% 62%, ${item.accent}44, #0F172A 82%)`,
+                              }}
+                              className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-xl px-2 pt-7 pb-2"
+                            >
+                              <span
+                                className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase shadow-xs ${rarity.cls}`}
+                              >
+                                {rarity.label}
+                              </span>
+                              <span className="absolute top-1.5 right-1.5 z-10 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-200 uppercase">
+                                {SLOT_LABELS[item.slot]}
+                              </span>
+                              <FurnitureSvgPreview
+                                itemId={item.id}
+                                className="h-18 w-24 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
+                              />
+                            </div>
+
+                            <h3 className="milkfed-text-primary mt-2 text-sm leading-tight font-black">
+                              {item.name}
+                            </h3>
+                            <p className="milkfed-text-secondary mt-0.5 line-clamp-2 text-xs leading-snug font-medium">
+                              {item.description}
+                            </p>
+                          </div>
+
+                          <div className="mt-2.5">
+                            {owned ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleEquipFurniture(item.slot, equipped ? null : item.id)
+                                }
+                                className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
+                                  equipped
+                                    ? 'arcade-btn-3d border-b-emerald-700 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                    : 'arcade-btn-3d border-b-orange-800 bg-orange-600 text-white'
+                                }`}
+                              >
+                                {equipped ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5" />
+                                    <span>Equipado • Remover</span>
+                                  </>
+                                ) : (
+                                  <span>Equipar</span>
+                                )}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleBuyFurniture(item)}
+                                className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
+                                  canAfford
+                                    ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
+                                    : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
+                                }`}
+                              >
+                                <Star className="h-3.5 w-3.5 fill-current" />
+                                <span>
+                                  {canAfford
+                                    ? `Trocar ⭐ ${item.cost}`
+                                    : `Faltam ${item.cost - availableStars} ⭐`}
+                                </span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                /* Grade de cosméticos (Avatares, Equipar, Pets) */
+                <div className="grid grid-cols-2 gap-2.5">
+                  {activeShopItems.map((item) => {
+                    const owned = unlockedItems.includes(item.id);
+                    const equipped = isEquipped(item);
+                    const canAfford = availableStars >= item.cost;
+                    const rarity = RARITY_BADGE[item.rarity];
+
+                    return (
+                      <div
+                        key={item.id}
+                        data-shop-item={item.id}
+                        className={`flex flex-col justify-between rounded-2xl border p-2.5 transition-all ${
+                          equipped
+                            ? 'milkfed-elevated border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                            : 'milkfed-card'
+                        }`}
+                      >
+                        <div className="flex flex-col items-center text-center">
+                          <div
+                            style={{
+                              background: `radial-gradient(circle at 50% 62%, ${item.accent}44, #0F172A 82%)`,
+                            }}
+                            className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl px-1.5 pt-6 pb-1.5"
                           >
-                            {rarity.label}
-                          </span>
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="h-22 w-22 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
-                          />
+                            <span
+                              className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase shadow-xs ${rarity.cls}`}
+                            >
+                              {rarity.label}
+                            </span>
+                            <img
+                              src={item.imageUrl}
+                              alt={item.name}
+                              className="h-22 w-22 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
+                            />
+                          </div>
+
+                          <h3 className="milkfed-text-primary mt-2 text-sm leading-tight font-black">
+                            {item.name}
+                          </h3>
+                          <p className="milkfed-text-secondary mt-0.5 line-clamp-2 text-xs leading-snug font-medium">
+                            {item.description}
+                          </p>
                         </div>
 
-                        <h3 className="milkfed-text-primary mt-2 text-sm leading-tight font-black">
-                          {item.name}
-                        </h3>
-                        <p className="milkfed-text-secondary mt-0.5 line-clamp-2 text-xs leading-snug font-medium">
-                          {item.description}
-                        </p>
+                        <div className="mt-2.5">
+                          {owned ? (
+                            <button
+                              type="button"
+                              disabled={equipped}
+                              onClick={() => handleEquip(item.category, item.id, item.name)}
+                              className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
+                                equipped
+                                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                  : 'arcade-btn-3d border-b-violet-800 bg-violet-600 text-white'
+                              }`}
+                            >
+                              {equipped ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5" />
+                                  <span>Equipado</span>
+                                </>
+                              ) : (
+                                <span>Equipar</span>
+                              )}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleBuy(item)}
+                              className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
+                                canAfford
+                                  ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
+                                  : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
+                              }`}
+                            >
+                              <Star className="h-3.5 w-3.5 fill-current" />
+                              <span>
+                                {canAfford
+                                  ? `Trocar ⭐ ${item.cost}`
+                                  : `Faltam ${item.cost - availableStars} ⭐`}
+                              </span>
+                            </button>
+                          )}
+                        </div>
                       </div>
-
-                      <div className="mt-2.5">
-                        {owned ? (
-                          <button
-                            type="button"
-                            disabled={equipped}
-                            onClick={() => handleEquip(item.category, item.id, item.name)}
-                            className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
-                              equipped
-                                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                                : 'arcade-btn-3d border-b-violet-800 bg-violet-600 text-white'
-                            }`}
-                          >
-                            {equipped ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" />
-                                <span>Equipado</span>
-                              </>
-                            ) : (
-                              <span>Equipar</span>
-                            )}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleBuy(item)}
-                            className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-xs font-black transition-all ${
-                              canAfford
-                                ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
-                                : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
-                            }`}
-                          >
-                            <Star className="h-3.5 w-3.5 fill-current" />
-                            <span>
-                              {canAfford
-                                ? `Trocar ⭐ ${item.cost}`
-                                : `Faltam ${item.cost - availableStars} ⭐`}
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -88,20 +88,45 @@ describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
     useGameStore.getState().equipCosmetic('pet', 'pet-cat');
     expect(useGameStore.getState().equippedPetId).toBe('pet-cat');
 
-    // Derrota desconta 1 estrela do saldo disponível sem apagar estrelas históricas nem brindes
+    // Derrota preserva estrelas (política livre de punição), zera sequência e registra derrota
+    const availableBeforeDefeat = getAvailableStars(
+      useGameStore.getState().progress,
+      useGameStore.getState().spentStars,
+      useGameStore.getState().lostStars,
+      useGameStore.getState().bonusStars,
+    );
     const lost = useGameStore.getState().recordDefeat(1);
-    expect(lost).toBe(1);
+    expect(lost).toBe(0);
     const afterDefeat = useGameStore.getState();
-    expect(getAvailableStars(afterDefeat.progress, afterDefeat.spentStars, afterDefeat.lostStars)).toBe(0);
+    expect(
+      getAvailableStars(
+        afterDefeat.progress,
+        afterDefeat.spentStars,
+        afterDefeat.lostStars,
+        afterDefeat.bonusStars,
+      ),
+    ).toBe(availableBeforeDefeat);
+    expect(afterDefeat.lostStars).toBe(0);
+    expect(afterDefeat.totalDefeats).toBe(1);
+    expect(afterDefeat.currentWinStreak).toBe(0);
     expect(getTotalEarnedStars(afterDefeat.progress)).toBe(9);
     expect(afterDefeat.unlockedItems).toContain('pet-cat');
 
-    // Nova derrota com saldo 0 não gera dívida negativa
-    const lostAtZero = useGameStore.getState().recordDefeat(1);
-    expect(lostAtZero).toBe(0);
+    // Nova derrota continua preservando estrelas sem gerar dívida
+    const lostAgain = useGameStore.getState().recordDefeat(2);
+    expect(lostAgain).toBe(0);
+    expect(useGameStore.getState().totalDefeats).toBe(2);
     useGameStore.getState().completeLevel('battleship', 'easy', 2, 500);
     const recovered = useGameStore.getState();
-    expect(getAvailableStars(recovered.progress, recovered.spentStars, recovered.lostStars)).toBe(2);
+    const dailyBonusDelta = recovered.bonusStars - afterDefeat.bonusStars;
+    expect(
+      getAvailableStars(
+        recovered.progress,
+        recovered.spentStars,
+        recovered.lostStars,
+        recovered.bonusStars,
+      ),
+    ).toBe(availableBeforeDefeat + 2 + dailyBonusDelta);
   });
 
   it('alterna todas as 6 trilhas chiptune retrô sem erros em ambiente headless', () => {

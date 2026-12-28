@@ -18,6 +18,36 @@ import {
   type CosmeticCategory,
   type HouseRoomThemeId,
 } from '../data/cosmetics';
+import {
+  DEFAULT_EQUIPPED_FURNITURE,
+  DEFAULT_UNLOCKED_FURNITURE_IDS,
+  FURNITURE_SLOTS,
+  getFurnitureById,
+  type FurnitureSlot,
+} from '../data/furniture';
+import {
+  ACHIEVEMENTS_CATALOG,
+  buildAchievementContext,
+  computeRegeneratedEnergy,
+  createEmptyDailyProgress,
+  DAILY_CHEST_REWARD,
+  ENERGY_COST_NEW_MATCH,
+  ENERGY_FREE_REFILL_AMOUNT,
+  ENERGY_STAR_EXCHANGE_AMOUNT,
+  ENERGY_STAR_EXCHANGE_COST,
+  getDailyChallengeForDate,
+  getDailyMissionsForDate,
+  getIsoWeekKey,
+  getLocalDateKey,
+  getPreviousDateKey,
+  MAX_ENERGY,
+  type DailyProgressState,
+} from '../data/retention';
+import {
+  DEFAULT_ENTITLEMENTS,
+  rewardProvider,
+  type Entitlements,
+} from '../services/rewardProvider';
 import { NATIONAL_TEAMS } from '../games/soccer/teams';
 
 import type { LudoPieceStyle } from '../games/ludo/engine';
@@ -75,7 +105,7 @@ export interface BuyCosmeticResult {
   reason?: 'not_found' | 'already_owned' | 'insufficient_stars';
 }
 
-interface GameStoreState {
+export interface GameStoreState {
   theme: ThemeMode;
   soundEnabled: boolean;
   sfxVolume: number;
@@ -108,6 +138,27 @@ interface GameStoreState {
   houseAvatarPos: RoomPlacement;
   housePetPos: RoomPlacement;
   houseRoomTheme: HouseRoomThemeId;
+
+  // Fase 3: Energia, Retenção, Ofensiva, Conquistas & Minha Casa 2.0
+  energy: number;
+  energyUpdatedAt: number;
+  entitlements: Entitlements;
+  hintTokens: number;
+  lastFreeRefillDate: string | null;
+  currentWinStreak: number;
+  bestWinStreak: number;
+  totalDefeats: number;
+  dailyStreak: number;
+  bestDailyStreak: number;
+  lastActiveDate: string | null;
+  streakHistoryDates: string[];
+  weeklyShieldWeekKey: string | null;
+  dailyChallengesCompletedTotal: number;
+  dailyProgress: DailyProgressState;
+  claimedAchievementIds: string[];
+  unlockedFurniture: string[];
+  equippedFurniture: Record<FurnitureSlot, string | null>;
+
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   toggleSound: () => void;
@@ -145,8 +196,26 @@ interface GameStoreState {
   setHousePetPos: (pos: Partial<RoomPlacement>) => void;
   setHouseRoomTheme: (themeId: HouseRoomThemeId) => void;
   resetHousePositions: () => void;
+
+  // Actions da Fase 3
+  syncEnergy: (nowMs?: number) => number;
+  consumeEnergyForNewMatch: (cost?: number, nowMs?: number) => { ok: boolean; remaining: number };
+  addEnergy: (amount: number) => number;
+  exchangeStarsForEnergy: () => { ok: boolean; reason?: 'insufficient_stars' | 'already_full' };
+  claimDailyFreeRefill: () => { ok: boolean; reason?: 'already_claimed_today' };
+  useHintToken: () => boolean;
+  addHintTokens: (amount: number) => void;
+  ensureDailyProgressFresh: (now?: Date) => void;
+  claimDailyMission: (missionId: string) => { ok: boolean; stars: number; energy: number };
+  claimDailyChest: () => { ok: boolean; stars: number; energy: number; hints: number };
+  claimAchievement: (achievementId: string) => { ok: boolean; stars: number; energy: number };
+  buyFurniture: (itemId: string) => BuyCosmeticResult;
+  equipFurniture: (slot: FurnitureSlot, itemId: string | null) => void;
+
   resetProgress: () => void;
 }
+
+const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const createEmptyProgress = (): DifficultyProgress => ({
   level: 1,
@@ -199,6 +268,40 @@ export function getAvailableStars(
   );
 }
 
+export function getUnclaimedDailyAndAchievementCount(state: GameStoreState): number {
+  const today = getLocalDateKey();
+  const daily =
+    state.dailyProgress.dateKey === today
+      ? state.dailyProgress
+      : createEmptyDailyProgress(today);
+  const missions = getDailyMissionsForDate(today);
+
+  let readyMissions = 0;
+  let allMissionsDone = true;
+  for (const mission of missions) {
+    const done = mission.getProgress(daily) >= mission.target;
+    if (!done) allMissionsDone = false;
+    if (done && !daily.claimedMissionIds.includes(mission.id)) {
+      readyMissions += 1;
+    }
+  }
+
+  const chestReady = allMissionsDone && !daily.chestClaimed ? 1 : 0;
+
+  const ctx = buildAchievementContext(state);
+  let readyAchievements = 0;
+  for (const achievement of ACHIEVEMENTS_CATALOG) {
+    if (
+      !state.claimedAchievementIds.includes(achievement.id) &&
+      achievement.getProgress(ctx) >= achievement.target
+    ) {
+      readyAchievements += 1;
+    }
+  }
+
+  return readyMissions + chestReady + readyAchievements;
+}
+
 function mergeProgress(persisted?: Partial<ProgressMap>): ProgressMap {
   const base = createInitialProgressMap();
   if (!persisted) return base;
@@ -227,6 +330,103 @@ function mergeUnlockedItems(saved?: string[]): string[] {
     }
   }
   return Array.from(merged);
+}
+
+function mergeUnlockedFurniture(saved?: string[]): string[] {
+  const merged = new Set<string>(DEFAULT_UNLOCKED_FURNITURE_IDS);
+  if (Array.isArray(saved)) {
+    for (const id of saved) {
+      if (typeof id === 'string' && getFurnitureById(id)) {
+        merged.add(id);
+      }
+    }
+  }
+  return Array.from(merged);
+}
+
+function mergeEquippedFurniture(
+  saved: Partial<Record<FurnitureSlot, string | null>> | undefined,
+  unlockedFurniture: readonly string[],
+): Record<FurnitureSlot, string | null> {
+  const result: Record<FurnitureSlot, string | null> = { ...DEFAULT_EQUIPPED_FURNITURE };
+  if (!saved || typeof saved !== 'object') return result;
+
+  for (const { id: slot } of FURNITURE_SLOTS) {
+    if (!Object.prototype.hasOwnProperty.call(saved, slot)) continue;
+    const candidate = saved[slot];
+    if (candidate === null) {
+      result[slot] = null;
+      continue;
+    }
+    if (
+      typeof candidate === 'string' &&
+      unlockedFurniture.includes(candidate) &&
+      getFurnitureById(candidate)?.slot === slot
+    ) {
+      result[slot] = candidate;
+    }
+  }
+  return result;
+}
+
+function sanitizeDailyProgress(saved: unknown, today: string): DailyProgressState {
+  if (!saved || typeof saved !== 'object') {
+    return createEmptyDailyProgress(today);
+  }
+  const raw = saved as Partial<DailyProgressState>;
+  if (typeof raw.dateKey !== 'string' || raw.dateKey !== today) {
+    return createEmptyDailyProgress(today);
+  }
+  const validGameIds = new Set<GameId>(ALL_GAME_IDS);
+  const gamesPlayedToday = Array.isArray(raw.gamesPlayedToday)
+    ? Array.from(new Set(raw.gamesPlayedToday.filter((id): id is GameId => validGameIds.has(id))))
+    : [];
+  const claimedMissionIds = Array.isArray(raw.claimedMissionIds)
+    ? Array.from(new Set(raw.claimedMissionIds.filter((id): id is string => typeof id === 'string')))
+    : [];
+
+  return {
+    dateKey: today,
+    winsToday:
+      typeof raw.winsToday === 'number' && Number.isFinite(raw.winsToday)
+        ? Math.max(0, Math.floor(raw.winsToday))
+        : 0,
+    hardWinsToday:
+      typeof raw.hardWinsToday === 'number' && Number.isFinite(raw.hardWinsToday)
+        ? Math.max(0, Math.floor(raw.hardWinsToday))
+        : 0,
+    gamesPlayedToday,
+    dailyChallengeCompleted: Boolean(raw.dailyChallengeCompleted),
+    claimedMissionIds,
+    chestClaimed: Boolean(raw.chestClaimed),
+  };
+}
+
+function sanitizeEntitlements(saved: unknown): Entitlements {
+  if (!saved || typeof saved !== 'object') return { ...DEFAULT_ENTITLEMENTS };
+  const raw = saved as Partial<Entitlements>;
+  const tier = raw.tier === 'vip' ? 'vip' : 'free';
+  return {
+    tier,
+    unlimitedEnergy: Boolean(raw.unlimitedEnergy),
+    adFree: Boolean(raw.adFree),
+  };
+}
+
+function sanitizeStreakHistory(saved: unknown): string[] {
+  if (!Array.isArray(saved)) return [];
+  const unique = Array.from(
+    new Set(saved.filter((d): d is string => typeof d === 'string' && DATE_KEY_PATTERN.test(d))),
+  ).sort();
+  return unique.slice(-60);
+}
+
+function sanitizeClaimedAchievements(saved: unknown): string[] {
+  if (!Array.isArray(saved)) return [];
+  const validIds = new Set(ACHIEVEMENTS_CATALOG.map((a) => a.id));
+  return Array.from(
+    new Set(saved.filter((id): id is string => typeof id === 'string' && validIds.has(id))),
+  );
 }
 
 function mergeChampionshipMap(
@@ -285,6 +485,61 @@ function mirrorGamePrefs(
   };
 }
 
+function computeNextDailyStreak(
+  state: Pick<
+    GameStoreState,
+    'dailyStreak' | 'bestDailyStreak' | 'lastActiveDate' | 'streakHistoryDates' | 'weeklyShieldWeekKey'
+  >,
+  today: string,
+): {
+  dailyStreak: number;
+  bestDailyStreak: number;
+  lastActiveDate: string;
+  streakHistoryDates: string[];
+  weeklyShieldWeekKey: string | null;
+} {
+  const nextHistory = state.streakHistoryDates.includes(today)
+    ? state.streakHistoryDates
+    : [...state.streakHistoryDates, today].sort().slice(-60);
+
+  if (state.lastActiveDate === today) {
+    const keptStreak = Math.max(1, state.dailyStreak);
+    return {
+      dailyStreak: keptStreak,
+      bestDailyStreak: Math.max(state.bestDailyStreak, keptStreak),
+      lastActiveDate: today,
+      streakHistoryDates: nextHistory,
+      weeklyShieldWeekKey: state.weeklyShieldWeekKey,
+    };
+  }
+
+  const yesterday = getPreviousDateKey(today, 1);
+  const twoDaysAgo = getPreviousDateKey(today, 2);
+  let nextStreak = 1;
+  let nextShieldWeekKey = state.weeklyShieldWeekKey;
+
+  if (state.lastActiveDate === yesterday) {
+    nextStreak = Math.max(1, state.dailyStreak + 1);
+  } else if (state.lastActiveDate === twoDaysAgo && state.dailyStreak > 0) {
+    const currentWeekKey = getIsoWeekKey(today);
+    if (state.weeklyShieldWeekKey !== currentWeekKey) {
+      // Escudo Semanal protege automaticamente 1 dia pulado na semana
+      nextStreak = state.dailyStreak + 1;
+      nextShieldWeekKey = currentWeekKey;
+    } else {
+      nextStreak = 1;
+    }
+  }
+
+  return {
+    dailyStreak: nextStreak,
+    bestDailyStreak: Math.max(state.bestDailyStreak, nextStreak),
+    lastActiveDate: today,
+    streakHistoryDates: nextHistory,
+    weeklyShieldWeekKey: nextShieldWeekKey,
+  };
+}
+
 export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
@@ -320,6 +575,26 @@ export const useGameStore = create<GameStoreState>()(
       houseAvatarPos: DEFAULT_AVATAR_POS,
       housePetPos: DEFAULT_PET_POS,
       houseRoomTheme: 'day',
+
+      // Fase 3 defaults
+      energy: MAX_ENERGY,
+      energyUpdatedAt: Date.now(),
+      entitlements: { ...DEFAULT_ENTITLEMENTS },
+      hintTokens: 3,
+      lastFreeRefillDate: null,
+      currentWinStreak: 0,
+      bestWinStreak: 0,
+      totalDefeats: 0,
+      dailyStreak: 0,
+      bestDailyStreak: 0,
+      lastActiveDate: null,
+      streakHistoryDates: [],
+      weeklyShieldWeekKey: null,
+      dailyChallengesCompletedTotal: 0,
+      dailyProgress: createEmptyDailyProgress(getLocalDateKey()),
+      claimedAchievementIds: [],
+      unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+      equippedFurniture: { ...DEFAULT_EQUIPPED_FURNITURE },
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () =>
@@ -479,22 +754,78 @@ export const useGameStore = create<GameStoreState>()(
         }),
 
       completeLevel: (gameId, difficulty, earnedStars, score = 0) => {
+        const nowMs = Date.now();
+        const today = getLocalDateKey(new Date(nowMs));
         const current = get().progress[gameId][difficulty];
         const nextLevel = current.level + 1;
-        set((state) => ({
-          progress: {
-            ...state.progress,
-            [gameId]: {
-              ...state.progress[gameId],
-              [difficulty]: {
-                level: nextLevel,
-                wins: current.wins + 1,
-                stars: current.stars + Math.max(1, Math.min(6, earnedStars)),
-                bestScore: Math.max(current.bestScore, score),
+
+        set((state) => {
+          const nextWinStreak = state.currentWinStreak + 1;
+          const nextBestWinStreak = Math.max(state.bestWinStreak, nextWinStreak);
+
+          const baseDaily =
+            state.dailyProgress.dateKey === today
+              ? state.dailyProgress
+              : createEmptyDailyProgress(today);
+          const isHard = difficulty === 'hard' || difficulty === 'extraHard';
+          const gamesPlayedToday = baseDaily.gamesPlayedToday.includes(gameId)
+            ? baseDaily.gamesPlayedToday
+            : [...baseDaily.gamesPlayedToday, gameId];
+
+          const dailyChallenge = getDailyChallengeForDate(today);
+          const completedDailyChallengeNow =
+            dailyChallenge.gameId === gameId && !baseDaily.dailyChallengeCompleted;
+
+          const nextDailyProgress: DailyProgressState = {
+            ...baseDaily,
+            winsToday: baseDaily.winsToday + 1,
+            hardWinsToday: baseDaily.hardWinsToday + (isHard ? 1 : 0),
+            gamesPlayedToday,
+            dailyChallengeCompleted:
+              baseDaily.dailyChallengeCompleted || completedDailyChallengeNow,
+          };
+
+          const streakUpdate = computeNextDailyStreak(state, today);
+
+          let nextBonusStars = state.bonusStars;
+          let nextEnergy = state.energy;
+          let nextEnergyUpdatedAt = state.energyUpdatedAt;
+          let nextHintTokens = state.hintTokens;
+          let nextDailyChallengesTotal = state.dailyChallengesCompletedTotal;
+
+          if (completedDailyChallengeNow) {
+            const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+            nextBonusStars += dailyChallenge.rewardStars;
+            nextEnergy = synced.energy + dailyChallenge.rewardEnergy;
+            nextEnergyUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+            nextHintTokens += dailyChallenge.rewardHints;
+            nextDailyChallengesTotal += 1;
+          }
+
+          return {
+            progress: {
+              ...state.progress,
+              [gameId]: {
+                ...state.progress[gameId],
+                [difficulty]: {
+                  level: nextLevel,
+                  wins: current.wins + 1,
+                  stars: current.stars + Math.max(1, Math.min(6, earnedStars)),
+                  bestScore: Math.max(current.bestScore, score),
+                },
               },
             },
-          },
-        }));
+            bonusStars: nextBonusStars,
+            energy: nextEnergy,
+            energyUpdatedAt: nextEnergyUpdatedAt,
+            hintTokens: nextHintTokens,
+            currentWinStreak: nextWinStreak,
+            bestWinStreak: nextBestWinStreak,
+            dailyProgress: nextDailyProgress,
+            dailyChallengesCompletedTotal: nextDailyChallengesTotal,
+            ...streakUpdate,
+          };
+        });
         return nextLevel;
       },
 
@@ -564,22 +895,13 @@ export const useGameStore = create<GameStoreState>()(
         };
       },
 
-      recordDefeat: (penalty = 1) => {
-        const state = get();
-        const available = getAvailableStars(
-          state.progress,
-          state.spentStars,
-          state.lostStars,
-          state.bonusStars,
-        );
-        const desired = Math.max(0, Math.round(penalty));
-        const actualLoss = Math.min(available, desired);
-        if (actualLoss > 0) {
-          set((prev) => ({
-            lostStars: prev.lostStars + actualLoss,
-          }));
-        }
-        return actualLoss;
+      // Política livre de punição: derrotas NUNCA subtraem estrelas
+      recordDefeat: (_penalty = 0) => {
+        set((prev) => ({
+          totalDefeats: prev.totalDefeats + 1,
+          currentWinStreak: 0,
+        }));
+        return 0;
       },
 
       buyCosmetic: (itemId) => {
@@ -644,6 +966,304 @@ export const useGameStore = create<GameStoreState>()(
           housePetPos: DEFAULT_PET_POS,
         }),
 
+      // ── Actions da Fase 3 ─────────────────────────────────────────────────
+
+      syncEnergy: (nowMs = Date.now()) => {
+        const state = get();
+        if (state.entitlements.unlimitedEnergy) {
+          return MAX_ENERGY;
+        }
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        if (synced.energy !== state.energy || synced.updatedAt !== state.energyUpdatedAt) {
+          set({ energy: synced.energy, energyUpdatedAt: synced.updatedAt });
+        }
+        return synced.energy;
+      },
+
+      consumeEnergyForNewMatch: (cost = ENERGY_COST_NEW_MATCH, nowMs = Date.now()) => {
+        const state = get();
+        if (state.entitlements.unlimitedEnergy) {
+          return { ok: true, remaining: MAX_ENERGY };
+        }
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        const safeCost = Math.max(0, Math.round(cost));
+
+        if (synced.energy < safeCost) {
+          if (synced.energy !== state.energy || synced.updatedAt !== state.energyUpdatedAt) {
+            set({ energy: synced.energy, energyUpdatedAt: synced.updatedAt });
+          }
+          return { ok: false, remaining: synced.energy };
+        }
+
+        const remaining = synced.energy - safeCost;
+        const nextUpdatedAt =
+          synced.energy >= MAX_ENERGY && remaining < MAX_ENERGY ? nowMs : synced.updatedAt;
+        set({ energy: remaining, energyUpdatedAt: nextUpdatedAt });
+        return { ok: true, remaining };
+      },
+
+      addEnergy: (amount) => {
+        const valid = Math.max(0, Math.round(amount));
+        const nowMs = Date.now();
+        const state = get();
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        if (valid <= 0) {
+          if (synced.energy !== state.energy || synced.updatedAt !== state.energyUpdatedAt) {
+            set({ energy: synced.energy, energyUpdatedAt: synced.updatedAt });
+          }
+          return synced.energy;
+        }
+        const nextEnergy = synced.energy + valid;
+        const nextUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+        set({ energy: nextEnergy, energyUpdatedAt: nextUpdatedAt });
+        return nextEnergy;
+      },
+
+      exchangeStarsForEnergy: () => {
+        const nowMs = Date.now();
+        const state = get();
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+
+        if (state.entitlements.unlimitedEnergy || synced.energy >= MAX_ENERGY) {
+          if (synced.energy !== state.energy || synced.updatedAt !== state.energyUpdatedAt) {
+            set({ energy: synced.energy, energyUpdatedAt: synced.updatedAt });
+          }
+          return { ok: false, reason: 'already_full' };
+        }
+
+        const available = getAvailableStars(
+          state.progress,
+          state.spentStars,
+          state.lostStars,
+          state.bonusStars,
+        );
+        if (available < ENERGY_STAR_EXCHANGE_COST) {
+          return { ok: false, reason: 'insufficient_stars' };
+        }
+
+        const nextEnergy = synced.energy + ENERGY_STAR_EXCHANGE_AMOUNT;
+        const nextUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+        set((prev) => ({
+          spentStars: prev.spentStars + ENERGY_STAR_EXCHANGE_COST,
+          energy: nextEnergy,
+          energyUpdatedAt: nextUpdatedAt,
+        }));
+        return { ok: true };
+      },
+
+      claimDailyFreeRefill: () => {
+        const nowMs = Date.now();
+        const today = getLocalDateKey(new Date(nowMs));
+        const state = get();
+        if (!rewardProvider.canOfferFreeDailyRefill(state.lastFreeRefillDate, today)) {
+          return { ok: false, reason: 'already_claimed_today' };
+        }
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        const nextEnergy = synced.energy + ENERGY_FREE_REFILL_AMOUNT;
+        const nextUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+        set({
+          energy: nextEnergy,
+          energyUpdatedAt: nextUpdatedAt,
+          lastFreeRefillDate: today,
+        });
+        return { ok: true };
+      },
+
+      useHintToken: () => {
+        const state = get();
+        if (state.hintTokens <= 0) return false;
+        set({ hintTokens: state.hintTokens - 1 });
+        return true;
+      },
+
+      addHintTokens: (amount) => {
+        const valid = Math.max(0, Math.round(amount));
+        if (valid <= 0) return;
+        set((prev) => ({ hintTokens: prev.hintTokens + valid }));
+      },
+
+      ensureDailyProgressFresh: (now = new Date()) => {
+        const today = getLocalDateKey(now);
+        const state = get();
+        const updates: Partial<GameStoreState> = {};
+
+        if (state.dailyProgress.dateKey !== today) {
+          updates.dailyProgress = createEmptyDailyProgress(today);
+        }
+
+        if (state.dailyStreak > 0 && state.lastActiveDate && state.lastActiveDate !== today) {
+          const yesterday = getPreviousDateKey(today, 1);
+          const twoDaysAgo = getPreviousDateKey(today, 2);
+          const canUseWeeklyShield =
+            state.lastActiveDate === twoDaysAgo &&
+            state.weeklyShieldWeekKey !== getIsoWeekKey(today);
+          if (state.lastActiveDate !== yesterday && !canUseWeeklyShield) {
+            updates.dailyStreak = 0;
+          }
+        }
+
+        if (Object.keys(updates).length > 0) {
+          set(updates);
+        }
+      },
+
+      claimDailyMission: (missionId) => {
+        const nowMs = Date.now();
+        const today = getLocalDateKey(new Date(nowMs));
+        const state = get();
+        const daily =
+          state.dailyProgress.dateKey === today
+            ? state.dailyProgress
+            : createEmptyDailyProgress(today);
+
+        const mission = getDailyMissionsForDate(today).find((m) => m.id === missionId);
+        if (!mission) return { ok: false, stars: 0, energy: 0 };
+        if (daily.claimedMissionIds.includes(mission.id)) {
+          return { ok: false, stars: 0, energy: 0 };
+        }
+        if (mission.getProgress(daily) < mission.target) {
+          return { ok: false, stars: 0, energy: 0 };
+        }
+
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        const nextEnergy = synced.energy + mission.rewardEnergy;
+        const nextUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+
+        set((prev) => ({
+          bonusStars: prev.bonusStars + mission.rewardStars,
+          energy: nextEnergy,
+          energyUpdatedAt: nextUpdatedAt,
+          dailyProgress: {
+            ...daily,
+            claimedMissionIds: [...daily.claimedMissionIds, mission.id],
+          },
+        }));
+
+        return { ok: true, stars: mission.rewardStars, energy: mission.rewardEnergy };
+      },
+
+      claimDailyChest: () => {
+        const nowMs = Date.now();
+        const today = getLocalDateKey(new Date(nowMs));
+        const state = get();
+        const daily =
+          state.dailyProgress.dateKey === today
+            ? state.dailyProgress
+            : createEmptyDailyProgress(today);
+
+        if (daily.chestClaimed) {
+          return { ok: false, stars: 0, energy: 0, hints: 0 };
+        }
+
+        const missions = getDailyMissionsForDate(today);
+        const allCompleted = missions.every((m) => m.getProgress(daily) >= m.target);
+        if (!allCompleted) {
+          return { ok: false, stars: 0, energy: 0, hints: 0 };
+        }
+
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        const nextEnergy = synced.energy + DAILY_CHEST_REWARD.energy;
+        const nextUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+
+        set((prev) => ({
+          bonusStars: prev.bonusStars + DAILY_CHEST_REWARD.stars,
+          energy: nextEnergy,
+          energyUpdatedAt: nextUpdatedAt,
+          hintTokens: prev.hintTokens + DAILY_CHEST_REWARD.hints,
+          dailyProgress: {
+            ...daily,
+            chestClaimed: true,
+          },
+        }));
+
+        return {
+          ok: true,
+          stars: DAILY_CHEST_REWARD.stars,
+          energy: DAILY_CHEST_REWARD.energy,
+          hints: DAILY_CHEST_REWARD.hints,
+        };
+      },
+
+      claimAchievement: (achievementId) => {
+        const state = get();
+        const spec = ACHIEVEMENTS_CATALOG.find((a) => a.id === achievementId);
+        if (!spec) return { ok: false, stars: 0, energy: 0 };
+        if (state.claimedAchievementIds.includes(spec.id)) {
+          return { ok: false, stars: 0, energy: 0 };
+        }
+        const ctx = buildAchievementContext(state);
+        if (spec.getProgress(ctx) < spec.target) {
+          return { ok: false, stars: 0, energy: 0 };
+        }
+
+        const rewardEnergy = spec.rewardEnergy ?? 0;
+        const nowMs = Date.now();
+        const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+        const nextEnergy = synced.energy + rewardEnergy;
+        const nextUpdatedAt = nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt;
+
+        set((prev) => ({
+          bonusStars: prev.bonusStars + spec.rewardStars,
+          energy: nextEnergy,
+          energyUpdatedAt: nextUpdatedAt,
+          claimedAchievementIds: [...prev.claimedAchievementIds, spec.id],
+        }));
+
+        return { ok: true, stars: spec.rewardStars, energy: rewardEnergy };
+      },
+
+      buyFurniture: (itemId) => {
+        const item = getFurnitureById(itemId);
+        if (!item) return { ok: false, reason: 'not_found' };
+
+        const state = get();
+        if (state.unlockedFurniture.includes(item.id)) {
+          return { ok: false, reason: 'already_owned' };
+        }
+
+        const available = getAvailableStars(
+          state.progress,
+          state.spentStars,
+          state.lostStars,
+          state.bonusStars,
+        );
+        if (available < item.cost) {
+          return { ok: false, reason: 'insufficient_stars' };
+        }
+
+        set((prev) => ({
+          spentStars: prev.spentStars + item.cost,
+          unlockedFurniture: [...prev.unlockedFurniture, item.id],
+          equippedFurniture: {
+            ...prev.equippedFurniture,
+            [item.slot]: item.id,
+          },
+        }));
+        return { ok: true };
+      },
+
+      equipFurniture: (slot, itemId) => {
+        if (itemId === null) {
+          set((prev) => ({
+            equippedFurniture: {
+              ...prev.equippedFurniture,
+              [slot]: null,
+            },
+          }));
+          return;
+        }
+        const item = getFurnitureById(itemId);
+        if (!item || item.slot !== slot) return;
+        if (!get().unlockedFurniture.includes(item.id)) return;
+
+        set((prev) => ({
+          equippedFurniture: {
+            ...prev.equippedFurniture,
+            [slot]: item.id,
+          },
+        }));
+      },
+
       resetProgress: () =>
         set({
           progress: createInitialProgressMap(),
@@ -657,12 +1277,33 @@ export const useGameStore = create<GameStoreState>()(
           equippedPetId: null,
           houseAvatarPos: DEFAULT_AVATAR_POS,
           housePetPos: DEFAULT_PET_POS,
+          energy: MAX_ENERGY,
+          energyUpdatedAt: Date.now(),
+          entitlements: { ...DEFAULT_ENTITLEMENTS },
+          hintTokens: 3,
+          lastFreeRefillDate: null,
+          currentWinStreak: 0,
+          bestWinStreak: 0,
+          totalDefeats: 0,
+          dailyStreak: 0,
+          bestDailyStreak: 0,
+          lastActiveDate: null,
+          streakHistoryDates: [],
+          weeklyShieldWeekKey: null,
+          dailyChallengesCompletedTotal: 0,
+          dailyProgress: createEmptyDailyProgress(getLocalDateKey()),
+          claimedAchievementIds: [],
+          unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+          equippedFurniture: { ...DEFAULT_EQUIPPED_FURNITURE },
         }),
     }),
     {
       name: 'offline-arcade-storage-v1',
       merge: (persistedState, currentState) => {
         const typed = persistedState as Partial<GameStoreState> | undefined;
+        const nowMs = Date.now();
+        const today = getLocalDateKey(new Date(nowMs));
+
         const validTheme: ThemeMode =
           typed?.theme === 'bege' ||
           typed?.theme === 'light' ||
@@ -727,6 +1368,71 @@ export const useGameStore = create<GameStoreState>()(
             ? typed.equippedPetId
             : null;
 
+        // Fase 3 sanitization (compatível com saves v4.0.0)
+        const rawEnergy =
+          typeof typed?.energy === 'number' && Number.isFinite(typed.energy)
+            ? Math.max(0, Math.floor(typed.energy))
+            : MAX_ENERGY;
+        const rawEnergyUpdatedAt =
+          typeof typed?.energyUpdatedAt === 'number' &&
+          Number.isFinite(typed.energyUpdatedAt) &&
+          typed.energyUpdatedAt > 0
+            ? typed.energyUpdatedAt
+            : nowMs;
+        const syncedEnergy = computeRegeneratedEnergy(rawEnergy, rawEnergyUpdatedAt, nowMs);
+
+        const validHintTokens =
+          typeof typed?.hintTokens === 'number' && Number.isFinite(typed.hintTokens)
+            ? Math.max(0, Math.floor(typed.hintTokens))
+            : 3;
+        const validLastFreeRefillDate =
+          typeof typed?.lastFreeRefillDate === 'string' &&
+          DATE_KEY_PATTERN.test(typed.lastFreeRefillDate)
+            ? typed.lastFreeRefillDate
+            : null;
+
+        const validCurrentWinStreak =
+          typeof typed?.currentWinStreak === 'number' && Number.isFinite(typed.currentWinStreak)
+            ? Math.max(0, Math.floor(typed.currentWinStreak))
+            : 0;
+        const validBestWinStreak =
+          typeof typed?.bestWinStreak === 'number' && Number.isFinite(typed.bestWinStreak)
+            ? Math.max(validCurrentWinStreak, Math.floor(typed.bestWinStreak))
+            : validCurrentWinStreak;
+        const validTotalDefeats =
+          typeof typed?.totalDefeats === 'number' && Number.isFinite(typed.totalDefeats)
+            ? Math.max(0, Math.floor(typed.totalDefeats))
+            : 0;
+
+        const validDailyStreak =
+          typeof typed?.dailyStreak === 'number' && Number.isFinite(typed.dailyStreak)
+            ? Math.max(0, Math.floor(typed.dailyStreak))
+            : 0;
+        const validBestDailyStreak =
+          typeof typed?.bestDailyStreak === 'number' && Number.isFinite(typed.bestDailyStreak)
+            ? Math.max(validDailyStreak, Math.floor(typed.bestDailyStreak))
+            : validDailyStreak;
+        const validLastActiveDate =
+          typeof typed?.lastActiveDate === 'string' && DATE_KEY_PATTERN.test(typed.lastActiveDate)
+            ? typed.lastActiveDate
+            : null;
+        const validWeeklyShieldWeekKey =
+          typeof typed?.weeklyShieldWeekKey === 'string' &&
+          /^\d{4}-W\d{2}$/.test(typed.weeklyShieldWeekKey)
+            ? typed.weeklyShieldWeekKey
+            : null;
+        const validDailyChallengesCompletedTotal =
+          typeof typed?.dailyChallengesCompletedTotal === 'number' &&
+          Number.isFinite(typed.dailyChallengesCompletedTotal)
+            ? Math.max(0, Math.floor(typed.dailyChallengesCompletedTotal))
+            : 0;
+
+        const unlockedFurniture = mergeUnlockedFurniture(typed?.unlockedFurniture);
+        const equippedFurniture = mergeEquippedFurniture(
+          typed?.equippedFurniture,
+          unlockedFurniture,
+        );
+
         return {
           ...currentState,
           ...(typed ?? {}),
@@ -774,6 +1480,24 @@ export const useGameStore = create<GameStoreState>()(
           houseRoomTheme: HOUSE_ROOM_THEMES.some((t) => t.id === typed?.houseRoomTheme)
             ? (typed!.houseRoomTheme as HouseRoomThemeId)
             : 'day',
+          energy: syncedEnergy.energy,
+          energyUpdatedAt: syncedEnergy.updatedAt,
+          entitlements: sanitizeEntitlements(typed?.entitlements),
+          hintTokens: validHintTokens,
+          lastFreeRefillDate: validLastFreeRefillDate,
+          currentWinStreak: validCurrentWinStreak,
+          bestWinStreak: validBestWinStreak,
+          totalDefeats: validTotalDefeats,
+          dailyStreak: validDailyStreak,
+          bestDailyStreak: validBestDailyStreak,
+          lastActiveDate: validLastActiveDate,
+          streakHistoryDates: sanitizeStreakHistory(typed?.streakHistoryDates),
+          weeklyShieldWeekKey: validWeeklyShieldWeekKey,
+          dailyChallengesCompletedTotal: validDailyChallengesCompletedTotal,
+          dailyProgress: sanitizeDailyProgress(typed?.dailyProgress, today),
+          claimedAchievementIds: sanitizeClaimedAchievements(typed?.claimedAchievementIds),
+          unlockedFurniture,
+          equippedFurniture,
         };
       },
       onRehydrateStorage: () => (state) => {

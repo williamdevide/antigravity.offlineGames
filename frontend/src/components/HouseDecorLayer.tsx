@@ -1,0 +1,962 @@
+import { useId } from 'react';
+import {
+  getFurnitureById,
+  type FurnitureSlot,
+} from '../data/furniture';
+import type { ProgressMap } from '../store/useGameStore';
+import { GAMES_CATALOG, type GameId } from '../types/game';
+
+export type TrophyTier = 'none' | 'bronze' | 'silver' | 'gold';
+
+export interface TrophyEntry {
+  gameId: GameId;
+  title: string;
+  wins: number;
+  tier: TrophyTier;
+}
+
+export interface TrophySummary {
+  entries: TrophyEntry[];
+  unlockedCount: number;
+  totalCount: number;
+  goldCount: number;
+  silverCount: number;
+  bronzeCount: number;
+}
+
+export function getTrophySummary(progress: ProgressMap): TrophySummary {
+  let unlockedCount = 0;
+  let goldCount = 0;
+  let silverCount = 0;
+  let bronzeCount = 0;
+
+  const entries: TrophyEntry[] = GAMES_CATALOG.map((game) => {
+    const diffs = progress[game.id];
+    const wins =
+      (diffs?.easy.wins ?? 0) +
+      (diffs?.normal.wins ?? 0) +
+      (diffs?.hard.wins ?? 0) +
+      (diffs?.extraHard?.wins ?? 0);
+
+    let tier: TrophyTier = 'none';
+    if (wins >= 10) {
+      tier = 'gold';
+      goldCount += 1;
+      unlockedCount += 1;
+    } else if (wins >= 5) {
+      tier = 'silver';
+      silverCount += 1;
+      unlockedCount += 1;
+    } else if (wins >= 1) {
+      tier = 'bronze';
+      bronzeCount += 1;
+      unlockedCount += 1;
+    }
+
+    return {
+      gameId: game.id,
+      title: game.title,
+      wins,
+      tier,
+    };
+  });
+
+  return {
+    entries,
+    unlockedCount,
+    totalCount: GAMES_CATALOG.length,
+    goldCount,
+    silverCount,
+    bronzeCount,
+  };
+}
+
+interface FurnitureSvgPreviewProps {
+  itemId: string;
+  className?: string;
+}
+
+/**
+ * Renderiza um SVG artesanal nítido e colorido para cada um dos 16 móveis de `furniture.ts`,
+ * usando `item.accent` e `item.secondary` sem depender de imagens externas.
+ */
+export function FurnitureSvgPreview({
+  itemId,
+  className = 'h-full w-full',
+}: FurnitureSvgPreviewProps) {
+  const rawId = useId();
+  const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const item = getFurnitureById(itemId);
+  const accent = item?.accent ?? '#F59E0B';
+  const secondary = item?.secondary ?? '#1E293B';
+  const label = item?.name ?? 'Móvel decorativo';
+
+  switch (itemId) {
+    /* =========================== RUGS (180x64) =========================== */
+    case 'furn-rug-warm':
+      return (
+        <svg
+          viewBox="0 0 180 64"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="180" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          {/* Floor contact shadow */}
+          <ellipse cx="90" cy="57" rx="80" ry="6" fill="#0F172A" fillOpacity="0.34" />
+          {/* Woven fringes */}
+          {[18, 25, 32, 39, 46].map((y) => (
+            <g key={y} stroke="#FDE68A" strokeWidth="2" strokeLinecap="round">
+              <line x1="8" y1={y} x2="17" y2={y} />
+              <line x1="163" y1={y} x2="172" y2={y} />
+            </g>
+          ))}
+          {/* Main trapezoid perspective rug */}
+          <path
+            d="M24 12 L156 12 L166 52 L14 52 Z"
+            fill={`url(#${uid}-bg)`}
+            stroke="#FFFBEB"
+            strokeOpacity="0.65"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {/* Inner woven trim */}
+          <path
+            d="M31 18 L149 18 L156 46 L24 46 Z"
+            fill="none"
+            stroke="#FEF3C7"
+            strokeWidth="1.6"
+            strokeDasharray="5 3"
+          />
+          {/* Geometric diamond medallions */}
+          <polygon points="90,20 108,32 90,44 72,32" fill="#FFFBEB" fillOpacity="0.9" />
+          <polygon points="90,24 100,32 90,40 80,32" fill={accent} />
+          <polygon points="52,24 62,32 52,40 42,32" fill={secondary} stroke="#FEF3C7" strokeWidth="1.4" />
+          <polygon points="128,24 138,32 128,40 118,32" fill={secondary} stroke="#FEF3C7" strokeWidth="1.4" />
+        </svg>
+      );
+
+    case 'furn-rug-checker':
+      return (
+        <svg
+          viewBox="0 0 180 64"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <clipPath id={`${uid}-clip`}>
+              <path d="M22 10 L158 10 L169 52 L11 52 Z" />
+            </clipPath>
+          </defs>
+          <ellipse cx="90" cy="57" rx="82" ry="6" fill="#0F172A" fillOpacity="0.35" />
+          <path
+            d="M22 10 L158 10 L169 52 L11 52 Z"
+            fill={secondary}
+          />
+          <g clipPath={`url(#${uid}-clip)`}>
+            {[0, 1, 2].map((row) =>
+              [0, 1, 2, 3, 4, 5, 6, 7].map((col) => {
+                const isAlt = (row + col) % 2 === 0;
+                return (
+                  <rect
+                    key={`${row}-${col}`}
+                    x={10 + col * 20}
+                    y={10 + row * 14}
+                    width="20"
+                    height="14"
+                    fill={isAlt ? accent : secondary}
+                    fillOpacity={isAlt ? 0.95 : 0.9}
+                  />
+                );
+              }),
+            )}
+          </g>
+          {/* Crisp stitched frame */}
+          <path
+            d="M22 10 L158 10 L169 52 L11 52 Z"
+            fill="none"
+            stroke="#F8FAFC"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {/* Corner stars */}
+          <circle cx="29" cy="17" r="2.2" fill="#FFE600" />
+          <circle cx="151" cy="17" r="2.2" fill="#FFE600" />
+          <circle cx="22" cy="45" r="2.2" fill="#FFE600" />
+          <circle cx="158" cy="45" r="2.2" fill="#FFE600" />
+        </svg>
+      );
+
+    case 'furn-rug-neon':
+      return (
+        <svg
+          viewBox="0 0 180 64"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <radialGradient id={`${uid}-glow`} cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.55" />
+              <stop offset="70%" stopColor={secondary} stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#090D16" stopOpacity="0.96" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="90" cy="56" rx="84" ry="7" fill={accent} fillOpacity="0.22" />
+          {/* Hexagonal cyber mat */}
+          <polygon
+            points="32,10 148,10 172,32 148,54 32,54 8,32"
+            fill={`url(#${uid}-glow)`}
+            stroke={accent}
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="40,17 140,17 159,32 140,47 40,47 21,32"
+            fill="none"
+            stroke={secondary}
+            strokeWidth="1.6"
+            strokeOpacity="0.9"
+          />
+          {/* Neon circuit traces */}
+          <path
+            d="M36 32 H66 L74 24 H106 L114 32 H144"
+            stroke="#F0FDFA"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M66 32 L74 40 H106 L114 32"
+            stroke={accent}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="90" cy="32" r="5" fill={accent} stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="36" cy="32" r="2.6" fill="#FFFFFF" />
+          <circle cx="144" cy="32" r="2.6" fill="#FFFFFF" />
+        </svg>
+      );
+
+    /* =========================== SOFAS (120x80) =========================== */
+    case 'furn-sofa-puff':
+      return (
+        <svg
+          viewBox="0 0 120 80"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <radialGradient id={`${uid}-puff`} cx="38%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
+              <stop offset="35%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </radialGradient>
+          </defs>
+          <ellipse cx="60" cy="72" rx="48" ry="6.5" fill="#0F172A" fillOpacity="0.34" />
+          {/* Plush beanbag body */}
+          <path
+            d="M22 64 C14 54 16 28 32 18 C46 9 74 9 88 18 C104 28 106 54 98 64 C88 72 32 72 22 64 Z"
+            fill={`url(#${uid}-puff)`}
+            stroke="#FFFFFF"
+            strokeOpacity="0.55"
+            strokeWidth="2"
+          />
+          {/* Cozy seat dip & seam lines */}
+          <path
+            d="M31 38 C46 46 74 46 89 38"
+            stroke="#FFFFFF"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M60 15 C58 32 58 50 60 67"
+            stroke={secondary}
+            strokeOpacity="0.35"
+            strokeWidth="1.8"
+            strokeDasharray="3 3"
+          />
+          {/* Highlight gloss */}
+          <ellipse cx="44" cy="25" rx="12" ry="5" transform="rotate(-14 44 25)" fill="#FFFFFF" fillOpacity="0.28" />
+          {/* Tufted center button */}
+          <circle cx="60" cy="43" r="4" fill="#FFFBEB" stroke={secondary} strokeWidth="1.6" />
+          {/* Little accent pillow */}
+          <rect
+            x="72"
+            y="43"
+            width="20"
+            height="15"
+            rx="6"
+            transform="rotate(-12 72 43)"
+            fill={secondary}
+            stroke="#FFFBEB"
+            strokeWidth="1.6"
+          />
+        </svg>
+      );
+
+    case 'furn-sofa-retro':
+      return (
+        <svg
+          viewBox="0 0 120 80"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`${uid}-body`} x1="16" y1="16" x2="104" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="74" rx="50" ry="5" fill="#0F172A" fillOpacity="0.32" />
+          {/* Angled wooden mid-century legs */}
+          <path d="M24 63 L19 73" stroke="#92400E" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M96 63 L101 73" stroke="#92400E" strokeWidth="4.5" strokeLinecap="round" />
+          {/* Backrest */}
+          <rect
+            x="18"
+            y="16"
+            width="84"
+            height="32"
+            rx="10"
+            fill={`url(#${uid}-body)`}
+            stroke="#FFFBEB"
+            strokeOpacity="0.4"
+            strokeWidth="1.8"
+          />
+          {/* Tufted buttons on backrest */}
+          {[36, 60, 84].map((x) => (
+            <circle key={x} cx={x} cy="30" r="2.6" fill="#FEF3C7" stroke={secondary} strokeWidth="1.2" />
+          ))}
+          {/* Seat cushions */}
+          <rect x="20" y="42" width="40" height="17" rx="6" fill={accent} stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.5" />
+          <rect x="60" y="42" width="40" height="17" rx="6" fill={accent} stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.5" />
+          {/* Curved armrests */}
+          <rect x="10" y="34" width="14" height="27" rx="7" fill={secondary} stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5" />
+          <rect x="96" y="34" width="14" height="27" rx="7" fill={secondary} stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5" />
+          {/* Wooden base trim */}
+          <rect x="16" y="58" width="88" height="6" rx="3" fill="#B45309" />
+        </svg>
+      );
+
+    case 'furn-sofa-royal':
+      return (
+        <svg
+          viewBox="0 0 120 80"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`${uid}-velvet`} x1="20" y1="10" x2="100" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="74" rx="52" ry="5" fill="#0F172A" fillOpacity="0.36" />
+          {/* Carved gilded feet */}
+          <rect x="21" y="64" width="8" height="9" rx="3" fill="#F59E0B" />
+          <rect x="91" y="64" width="8" height="9" rx="3" fill="#F59E0B" />
+          {/* Royal scalloped crown backrest */}
+          <path
+            d="M18 44 V26 C18 18 32 16 42 20 C50 10 70 10 78 20 C88 16 102 18 102 26 V44 Z"
+            fill={`url(#${uid}-velvet)`}
+            stroke="#FACC15"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          {/* Crown jewel crest */}
+          <polygon points="60,8 65,15 60,20 55,15" fill="#FFE600" stroke="#92400E" strokeWidth="1.2" />
+          {/* Diamond quilting lines */}
+          <path d="M36 24 L48 40 M60 20 L72 40 M60 20 L48 40 M84 24 L72 40" stroke="#FDE68A" strokeOpacity="0.45" strokeWidth="1.2" />
+          {/* Velvet seat */}
+          <rect x="18" y="42" width="84" height="19" rx="7" fill={accent} stroke="#FACC15" strokeWidth="2.2" />
+          {/* Rolled bolster armrests */}
+          <circle cx="16" cy="48" r="10" fill={secondary} stroke="#FACC15" strokeWidth="2.2" />
+          <circle cx="104" cy="48" r="10" fill={secondary} stroke="#FACC15" strokeWidth="2.2" />
+          <circle cx="16" cy="48" r="3.5" fill="#FDE68A" />
+          <circle cx="104" cy="48" r="3.5" fill="#FDE68A" />
+          {/* Gold apron trim */}
+          <rect x="18" y="59" width="84" height="6" rx="3" fill="#F59E0B" />
+        </svg>
+      );
+
+    /* =========================== LAMPS (84x98) =========================== */
+    case 'furn-lamp-cozy':
+      return (
+        <svg
+          viewBox="0 0 84 98"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <radialGradient id={`${uid}-halo`} cx="50%" cy="62%" r="48%">
+              <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.65" />
+              <stop offset="60%" stopColor={accent} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id={`${uid}-shade`} x1="20" y1="24" x2="64" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FEF9C3" />
+              <stop offset="55%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          {/* Ambient warm glow */}
+          <circle cx="42" cy="60" r="36" fill={`url(#${uid}-halo)`} />
+          {/* Ceiling mount & cord */}
+          <rect x="33" y="2" width="18" height="5" rx="2.5" fill={secondary} />
+          <line x1="42" y1="7" x2="42" y2="26" stroke="#475569" strokeWidth="2.6" />
+          {/* Brass socket cap */}
+          <rect x="34" y="24" width="16" height="7" rx="3" fill="#D97706" />
+          {/* Pleated cozy lantern shade */}
+          <path
+            d="M27 31 L57 31 L67 60 C67 64 17 64 17 60 Z"
+            fill={`url(#${uid}-shade)`}
+            stroke="#FFFBEB"
+            strokeOpacity="0.7"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          {/* Pleat ribs */}
+          <line x1="35" y1="32" x2="30" y2="60" stroke="#FFFBEB" strokeOpacity="0.45" strokeWidth="1.4" />
+          <line x1="42" y1="32" x2="42" y2="61" stroke="#FFFBEB" strokeOpacity="0.45" strokeWidth="1.4" />
+          <line x1="49" y1="32" x2="54" y2="60" stroke="#FFFBEB" strokeOpacity="0.45" strokeWidth="1.4" />
+          {/* Warm glowing bulb peeking underneath */}
+          <circle cx="42" cy="65" r="7" fill="#FEF08A" />
+          <circle cx="42" cy="65" r="4" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'furn-lamp-pixel':
+      return (
+        <svg
+          viewBox="0 0 84 98"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <radialGradient id={`${uid}-px`} cx="50%" cy="55%" r="48%">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.58" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="42" cy="54" r="38" fill={`url(#${uid}-px)`} />
+          {/* Pixel cord */}
+          <rect x="34" y="2" width="16" height="6" fill="#334155" />
+          <rect x="39" y="8" width="6" height="18" fill="#64748B" />
+          {/* Stepped 8-bit block lantern */}
+          <rect x="26" y="26" width="32" height="6" fill={secondary} />
+          <rect x="20" y="32" width="44" height="32" fill={secondary} stroke="#F8FAFC" strokeWidth="2" />
+          {/* Pixel glowing core */}
+          <rect x="26" y="38" width="32" height="20" fill={accent} />
+          <rect x="34" y="42" width="16" height="12" fill="#FFFBEB" />
+          <rect x="38" y="45" width="8" height="6" fill="#FFE600" />
+          {/* Bottom pixel emitter teeth */}
+          <rect x="26" y="64" width="8" height="6" fill={accent} />
+          <rect x="38" y="64" width="8" height="8" fill="#FEF08A" />
+          <rect x="50" y="64" width="8" height="6" fill={accent} />
+          {/* Floating pixel sparkles */}
+          <rect x="14" y="72" width="5" height="5" fill={accent} fillOpacity="0.8" />
+          <rect x="65" y="70" width="5" height="5" fill="#FEF08A" fillOpacity="0.85" />
+        </svg>
+      );
+
+    case 'furn-lamp-astral':
+      return (
+        <svg
+          viewBox="0 0 84 98"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <radialGradient id={`${uid}-ast`} cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.58" />
+              <stop offset="55%" stopColor={accent} stopOpacity="0.28" />
+              <stop offset="100%" stopColor={secondary} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="42" cy="54" r="40" fill={`url(#${uid}-ast)`} />
+          {/* Celestial hanger chain */}
+          <rect x="33" y="2" width="18" height="5" rx="2.5" fill="#FACC15" />
+          <line x1="42" y1="7" x2="42" y2="25" stroke="#FDE68A" strokeWidth="2" strokeDasharray="3 2" />
+          {/* Outer golden orbit ring */}
+          <circle cx="42" cy="50" r="24" stroke="#FACC15" strokeWidth="2.2" strokeOpacity="0.85" />
+          {/* Crescent moon */}
+          <path
+            d="M46 31 C33 32 25 43 27 56 C29 66 40 72 52 67 C42 66 36 58 37 48 C38 40 41 34 46 31 Z"
+            fill="#FEF08A"
+            stroke="#F59E0B"
+            strokeWidth="1.6"
+          />
+          {/* Glowing astral star inside crescent */}
+          <polygon
+            points="51,42 53.5,48 60,48.5 55,52.5 56.5,59 51,55.5 45.5,59 47,52.5 42,48.5 48.5,48"
+            fill={accent}
+            stroke="#FFFFFF"
+            strokeWidth="1.2"
+          />
+          {/* Dangling mini star drops */}
+          <line x1="25" y1="68" x2="25" y2="80" stroke="#FDE68A" strokeWidth="1.4" />
+          <circle cx="25" cy="82" r="3" fill="#FEF08A" />
+          <line x1="59" y1="68" x2="59" y2="83" stroke="#FDE68A" strokeWidth="1.4" />
+          <circle cx="59" cy="85" r="3.2" fill={accent} stroke="#FFFFFF" strokeWidth="1" />
+        </svg>
+      );
+
+    /* =========================== POSTERS (96x72) =========================== */
+    case 'furn-poster-arrows':
+      return (
+        <svg
+          viewBox="0 0 96 72"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          {/* Drop shadow */}
+          <rect x="7" y="7" width="84" height="60" rx="7" fill="#0F172A" fillOpacity="0.35" />
+          {/* Crisp frame */}
+          <rect x="4" y="4" width="84" height="60" rx="6" fill={secondary} stroke="#F8FAFC" strokeWidth="3" />
+          <rect x="10" y="10" width="72" height="48" rx="3" fill="#0F172A" />
+          {/* Geometric puzzle arrows */}
+          <path d="M19 25 H39 M34 19 L40 25 L34 31" stroke={accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M55 18 V37 M49 32 L55 38 L61 32" stroke="#38BDF8" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M74 44 H54 M59 38 L53 44 L59 50" stroke="#FFE600" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M35 50 V34 M29 39 L35 33 L41 39" stroke="#34D399" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Corner puzzle dots */}
+          <circle cx="72" cy="20" r="3" fill={accent} />
+          <circle cx="20" cy="48" r="3" fill="#F8FAFC" fillOpacity="0.6" />
+        </svg>
+      );
+
+    case 'furn-poster-arcade':
+      return (
+        <svg
+          viewBox="0 0 96 72"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`${uid}-sun`} x1="46" y1="14" x2="46" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFE600" />
+              <stop offset="55%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          <rect x="7" y="7" width="84" height="60" rx="7" fill="#0F172A" fillOpacity="0.38" />
+          <rect x="4" y="4" width="84" height="60" rx="6" fill="#1E293B" stroke={accent} strokeWidth="3" />
+          <rect x="10" y="10" width="72" height="48" rx="3" fill="#0B1120" />
+          {/* Synthwave retro sun */}
+          <circle cx="46" cy="34" r="17" fill={`url(#${uid}-sun)`} />
+          {/* Horizontal scanline cuts */}
+          <line x1="26" y1="36" x2="66" y2="36" stroke="#0B1120" strokeWidth="2.2" />
+          <line x1="28" y1="42" x2="64" y2="42" stroke="#0B1120" strokeWidth="2.6" />
+          <line x1="31" y1="47" x2="61" y2="47" stroke="#0B1120" strokeWidth="2.8" />
+          {/* Perspective grid floor */}
+          <path d="M12 56 L30 46 H62 L80 56" stroke="#38BDF8" strokeWidth="1.6" strokeOpacity="0.85" />
+          <line x1="46" y1="46" x2="46" y2="56" stroke="#38BDF8" strokeWidth="1.4" />
+          {/* Arcade star emblem */}
+          <polygon points="46,20 48.5,25.5 54,26 50,29.5 51,35 46,32 41,35 42,29.5 38,26 43.5,25.5" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'furn-poster-galaxy':
+      return (
+        <svg
+          viewBox="0 0 96 72"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`${uid}-sky`} x1="10" y1="10" x2="82" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#090D1F" />
+              <stop offset="55%" stopColor={secondary} />
+              <stop offset="100%" stopColor={accent} stopOpacity="0.85" />
+            </linearGradient>
+          </defs>
+          <rect x="7" y="7" width="84" height="60" rx="7" fill="#0F172A" fillOpacity="0.4" />
+          <rect x="4" y="4" width="84" height="60" rx="6" fill="#0F172A" stroke="#FACC15" strokeWidth="2.8" />
+          <rect x="10" y="10" width="72" height="48" rx="3" fill={`url(#${uid}-sky)`} />
+          {/* Ringed planet */}
+          <ellipse cx="47" cy="35" rx="23" ry="7" transform="rotate(-18 47 35)" stroke="#FEF08A" strokeWidth="2.2" />
+          <circle cx="47" cy="35" r="11" fill={accent} stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1.4" />
+          <path d="M26 42 C36 41 56 35 68 28" stroke="#FEF08A" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Stars & crescent moon */}
+          <circle cx="22" cy="21" r="2.2" fill="#FFFFFF" />
+          <circle cx="71" cy="20" r="3" fill="#FEF08A" />
+          <circle cx="24" cy="48" r="1.6" fill="#38BDF8" />
+          <circle cx="69" cy="47" r="1.8" fill="#FFFFFF" />
+          <circle cx="36" cy="17" r="1.3" fill="#FDE68A" />
+        </svg>
+      );
+
+    /* =========================== CORNERS (88x110) =========================== */
+    case 'furn-corner-bonsai':
+      return (
+        <svg
+          viewBox="0 0 88 110"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <ellipse cx="44" cy="102" rx="30" ry="5.5" fill="#0F172A" fillOpacity="0.34" />
+          {/* Glazed ceramic bonsai pot */}
+          <path d="M22 76 H66 L61 98 H27 Z" fill={secondary} stroke="#FFFBEB" strokeOpacity="0.55" strokeWidth="1.8" strokeLinejoin="round" />
+          <rect x="18" y="71" width="52" height="7" rx="3.5" fill={secondary} stroke="#FFFBEB" strokeOpacity="0.6" strokeWidth="1.5" />
+          {/* Soil */}
+          <ellipse cx="44" cy="71" rx="20" ry="3.5" fill="#57534E" />
+          {/* Sinuous bonsai trunk */}
+          <path
+            d="M44 71 C40 60 52 52 44 41 C38 34 45 27 42 22"
+            stroke="#78350F"
+            strokeWidth="7.5"
+            strokeLinecap="round"
+          />
+          <path d="M45 50 C54 47 58 44 62 41" stroke="#78350F" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M41 44 C32 42 28 38 25 35" stroke="#78350F" strokeWidth="4.5" strokeLinecap="round" />
+          {/* Lush foliage puffs */}
+          <ellipse cx="25" cy="34" rx="15" ry="10" fill={accent} />
+          <ellipse cx="63" cy="39" rx="14" ry="9" fill={accent} />
+          <ellipse cx="44" cy="21" rx="20" ry="13" fill={accent} />
+          {/* Lighter leaf highlights */}
+          <ellipse cx="40" cy="17" rx="11" ry="6" fill="#FFFFFF" fillOpacity="0.22" />
+          <ellipse cx="22" cy="31" rx="7" ry="4" fill="#FFFFFF" fillOpacity="0.2" />
+          {/* Tiny blossoms */}
+          <circle cx="35" cy="22" r="2.6" fill="#FDE68A" />
+          <circle cx="53" cy="19" r="2.4" fill="#FDE68A" />
+          <circle cx="65" cy="37" r="2.2" fill="#FDE68A" />
+        </svg>
+      );
+
+    case 'furn-corner-cabinet':
+      return (
+        <svg
+          viewBox="0 0 88 110"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <ellipse cx="44" cy="103" rx="34" ry="5.5" fill="#0F172A" fillOpacity="0.34" />
+          {/* Wooden feet */}
+          <rect x="19" y="95" width="7" height="7" rx="2" fill="#78350F" />
+          <rect x="62" y="95" width="7" height="7" rx="2" fill="#78350F" />
+          {/* Bookcase carcass */}
+          <rect x="14" y="20" width="60" height="77" rx="6" fill={accent} stroke={secondary} strokeOpacity="0.85" strokeWidth="2" />
+          {/* Shelf niches */}
+          <rect x="20" y="26" width="48" height="19" rx="2.5" fill="#0F172A" fillOpacity="0.6" />
+          <rect x="20" y="50" width="48" height="19" rx="2.5" fill="#0F172A" fillOpacity="0.6" />
+          <rect x="20" y="74" width="48" height="17" rx="2.5" fill={secondary} fillOpacity="0.3" stroke={secondary} strokeOpacity="0.65" strokeWidth="1.2" />
+          {/* Books on top shelf */}
+          <rect x="23" y="30" width="7" height="15" rx="1.5" fill={accent} />
+          <rect x="31" y="28" width="6" height="17" rx="1.5" fill="#38BDF8" />
+          <rect x="38" y="31" width="7" height="14" rx="1.5" fill="#FFE600" />
+          <rect x="47" y="32" width="17" height="13" rx="2" fill="#F8FAFC" fillOpacity="0.85" />
+          <circle cx="55.5" cy="38.5" r="3.2" fill={accent} />
+          {/* Collectibles on middle shelf */}
+          <rect x="24" y="55" width="14" height="14" rx="2.5" fill="#34D399" />
+          <rect x="42" y="53" width="7" height="16" rx="1.5" fill="#FB7185" />
+          <rect x="50" y="55" width="7" height="14" rx="1.5" fill={accent} />
+          <rect x="58" y="52" width="7" height="17" rx="1.5" fill="#FBBF24" />
+          {/* Bottom cabinet drawer knob */}
+          <circle cx="44" cy="82.5" r="3" fill="#FEF08A" />
+          {/* Cute mini plant on top */}
+          <rect x="52" y="13" width="12" height="7" rx="2" fill="#D97706" />
+          <circle cx="58" cy="10" r="6" fill="#10B981" />
+        </svg>
+      );
+
+    case 'furn-corner-arcade':
+      return (
+        <svg
+          viewBox="0 0 88 110"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id={`${uid}-crt`} x1="22" y1="30" x2="66" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="100%" stopColor="#1E3A8A" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="44" cy="103" rx="34" ry="5.5" fill="#0F172A" fillOpacity="0.4" />
+          {/* Cabinet silhouette */}
+          <path
+            d="M18 14 H70 L74 28 V60 L78 70 V99 H10 V70 L14 60 V28 Z"
+            fill={secondary}
+            stroke={accent}
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          {/* Illuminated arcade marquee */}
+          <rect x="20" y="17" width="48" height="10" rx="3" fill={accent} />
+          <rect x="26" y="20" width="36" height="4" rx="2" fill="#FFFBEB" />
+          {/* CRT Screen bezel & mini pixel screen */}
+          <rect x="20" y="31" width="48" height="27" rx="4" fill="#0F172A" stroke="#475569" strokeWidth="1.6" />
+          <rect x="24" y="34" width="40" height="21" rx="2.5" fill={`url(#${uid}-crt)`} />
+          {/* Pixel invaders / arcade star on CRT */}
+          <rect x="30" y="38" width="5" height="4" fill="#FFE600" />
+          <rect x="41" y="38" width="5" height="4" fill="#F43F5E" />
+          <rect x="52" y="38" width="5" height="4" fill="#34D399" />
+          <polygon points="44,45 48,52 40,52" fill="#FFFFFF" />
+          {/* Control deck: joystick & buttons */}
+          <rect x="14" y="61" width="60" height="10" rx="3" fill="#1E293B" stroke={accent} strokeWidth="1.5" />
+          <line x1="28" y1="65" x2="28" y2="57" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="28" cy="56" r="4.2" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1" />
+          <circle cx="48" cy="66" r="3.2" fill="#FFE600" />
+          <circle cx="58" cy="66" r="3.2" fill="#34D399" />
+          {/* Coin door */}
+          <rect x="26" y="77" width="36" height="17" rx="2.5" fill="#0F172A" stroke="#64748B" strokeWidth="1.4" />
+          <rect x="32" y="81" width="8" height="9" rx="1.5" fill="#EF4444" />
+          <rect x="48" y="81" width="8" height="9" rx="1.5" fill="#EF4444" />
+        </svg>
+      );
+
+    case 'furn-corner-globe':
+    default:
+      return (
+        <svg
+          viewBox="0 0 88 110"
+          className={className}
+          role="img"
+          aria-label={label}
+          fill="none"
+        >
+          <defs>
+            <radialGradient id={`${uid}-orb`} cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+              <stop offset="32%" stopColor={accent} />
+              <stop offset="80%" stopColor={secondary} />
+              <stop offset="100%" stopColor="#090D1F" />
+            </radialGradient>
+            <radialGradient id={`${uid}-aura`} cx="50%" cy="42%" r="48%">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.45" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="44" cy="42" r="38" fill={`url(#${uid}-aura)`} />
+          <ellipse cx="44" cy="102" rx="28" ry="5" fill="#0F172A" fillOpacity="0.36" />
+          {/* Ornate brass pedestal */}
+          <path d="M24 98 H64 L58 84 H30 Z" fill="#92400E" stroke="#FACC15" strokeWidth="2" strokeLinejoin="round" />
+          <rect x="39" y="69" width="10" height="16" rx="3" fill="#D97706" stroke="#FDE68A" strokeWidth="1.4" />
+          {/* Meridian cradle arc */}
+          <path
+            d="M44 12 A30 30 0 0 1 44 72"
+            stroke="#FACC15"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          {/* Crystal magic globe */}
+          <circle cx="44" cy="42" r="23" fill={`url(#${uid}-orb)`} stroke="#FEF08A" strokeWidth="2" />
+          {/* Orbiting astral ring */}
+          <ellipse
+            cx="44"
+            cy="42"
+            rx="31"
+            ry="9"
+            transform="rotate(-22 44 42)"
+            stroke="#FEF08A"
+            strokeOpacity="0.85"
+            strokeWidth="1.8"
+          />
+          {/* Star core inside globe */}
+          <polygon
+            points="44,30 46.8,37.2 54,38 48.5,42.8 50,50 44,46.2 38,50 39.5,42.8 34,38 41.2,37.2"
+            fill="#FEF08A"
+          />
+          {/* Floating magic sparkles */}
+          <circle cx="16" cy="26" r="2.4" fill="#FEF08A" />
+          <circle cx="72" cy="24" r="2" fill="#FFFFFF" />
+          <circle cx="70" cy="62" r="2.2" fill={accent} />
+        </svg>
+      );
+  }
+}
+
+const TROPHY_COLORS: Record<
+  Exclude<TrophyTier, 'none'>,
+  { cup: string; rim: string; glow: string }
+> = {
+  gold: { cup: '#FACC15', rim: '#FEF08A', glow: 'rgba(250,204,21,0.75)' },
+  silver: { cup: '#CBD5E1', rim: '#F8FAFC', glow: 'rgba(226,232,240,0.6)' },
+  bronze: { cup: '#D97706', rim: '#FDBA74', glow: 'rgba(217,119,6,0.55)' },
+};
+
+function MiniTrophyCup({ tier }: { tier: TrophyTier }) {
+  if (tier === 'none') {
+    return (
+      <svg viewBox="0 0 14 14" className="h-2.5 w-2.5 opacity-30" aria-hidden="true">
+        <path
+          d="M3 2 H11 V5.5 C11 7.8 9.2 9.2 7 9.2 C4.8 9.2 3 7.8 3 5.5 Z M6 9.2 H8 V11.5 H6 Z M4.5 11.5 H9.5 V13 H4.5 Z"
+          fill="#94A3B8"
+        />
+      </svg>
+    );
+  }
+
+  const palette = TROPHY_COLORS[tier];
+  return (
+    <svg
+      viewBox="0 0 14 14"
+      className="h-2.5 w-2.5"
+      style={{ filter: `drop-shadow(0 0 3px ${palette.glow})` }}
+      aria-hidden="true"
+    >
+      <path
+        d="M3 2 H11 V5.5 C11 7.8 9.2 9.2 7 9.2 C4.8 9.2 3 7.8 3 5.5 Z"
+        fill={palette.cup}
+        stroke={palette.rim}
+        strokeWidth="0.9"
+      />
+      <rect x="6" y="9" width="2" height="2.4" fill={palette.cup} />
+      <rect x="4" y="11.2" width="6" height="1.8" rx="0.8" fill={palette.rim} />
+    </svg>
+  );
+}
+
+function TrophyShelf({ progress }: { progress: ProgressMap }) {
+  const summary = getTrophySummary(progress);
+
+  return (
+    <div
+      data-house-trophy-shelf="true"
+      className="pointer-events-none absolute top-[10%] right-[4%] z-[6] flex w-[74px] flex-col items-center rounded-xl border border-amber-300/45 bg-slate-950/75 px-1.5 pt-1.5 pb-1 shadow-md backdrop-blur-xs"
+    >
+      <div className="grid grid-cols-5 gap-1">
+        {summary.entries.map((entry) => (
+          <div key={entry.gameId} className="flex items-center justify-center">
+            <MiniTrophyCup tier={entry.tier} />
+          </div>
+        ))}
+      </div>
+      {/* Wooden shelf plank */}
+      <div className="mt-1 h-[3px] w-full rounded-full bg-gradient-to-r from-amber-700 via-amber-500 to-amber-700" />
+      <span className="mt-0.5 font-mono text-[9px] leading-none font-black text-amber-200">
+        {summary.unlockedCount}/{summary.totalCount}
+      </span>
+    </div>
+  );
+}
+
+interface HouseDecorLayerProps {
+  equippedFurniture: Record<FurnitureSlot, string | null>;
+  progress: ProgressMap;
+}
+
+/**
+ * Camada decorativa da Minha Casa 2.0: posiciona os 5 slots de móveis SVG
+ * (com `pointer-events-none` para não bloquear o clique de caminhada) + Estante de Troféus.
+ */
+export function HouseDecorLayer({
+  equippedFurniture,
+  progress,
+}: HouseDecorLayerProps) {
+  return (
+    <div
+      data-house-decor-layer="true"
+      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
+    >
+      {/* Slot 1: Quadro / Pôster (parede centro-esquerda) */}
+      {equippedFurniture.poster && (
+        <div
+          data-house-slot="poster"
+          data-equipped-item={equippedFurniture.poster}
+          className="pointer-events-none absolute top-[12%] left-[12%] h-12 w-16"
+        >
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.poster}
+            className="h-full w-full drop-shadow-[0_3px_5px_rgba(15,23,42,0.45)]"
+          />
+        </div>
+      )}
+
+      {/* Slot 2: Luminária (topo centro-direito) */}
+      {equippedFurniture.lamp && (
+        <div
+          data-house-slot="lamp"
+          data-equipped-item={equippedFurniture.lamp}
+          className="pointer-events-none absolute top-[4%] right-[24%] h-14 w-12"
+        >
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.lamp}
+            className="h-full w-full drop-shadow-[0_2px_6px_rgba(250,204,21,0.35)]"
+          />
+        </div>
+      )}
+
+      {/* Estante de Troféus automática (parede superior-direita) */}
+      <TrophyShelf progress={progress} />
+
+      {/* Slot 3: Sofá / Pufe (zona de móveis ao fundo-esquerdo) */}
+      {equippedFurniture.sofa && (
+        <div
+          data-house-slot="sofa"
+          data-equipped-item={equippedFurniture.sofa}
+          className="pointer-events-none absolute bottom-[20%] left-[6%] h-16 w-24"
+        >
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.sofa}
+            className="h-full w-full drop-shadow-[0_5px_6px_rgba(15,23,42,0.45)]"
+          />
+        </div>
+      )}
+
+      {/* Slot 4: Cantinho (canto direito) */}
+      {equippedFurniture.corner && (
+        <div
+          data-house-slot="corner"
+          data-equipped-item={equippedFurniture.corner}
+          className="pointer-events-none absolute right-[5%] bottom-[20%] h-20 w-16"
+        >
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.corner}
+            className="h-full w-full drop-shadow-[0_5px_6px_rgba(15,23,42,0.45)]"
+          />
+        </div>
+      )}
+
+      {/* Slot 5: Tapete (centro do piso atrás do Avatar/Pet) */}
+      {equippedFurniture.rug && (
+        <div
+          data-house-slot="rug"
+          data-equipped-item={equippedFurniture.rug}
+          className="pointer-events-none absolute bottom-[6%] left-1/2 h-10 w-44 -translate-x-1/2"
+        >
+          <FurnitureSvgPreview
+            itemId={equippedFurniture.rug}
+            className="h-full w-full"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

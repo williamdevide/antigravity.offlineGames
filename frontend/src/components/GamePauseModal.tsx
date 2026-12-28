@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Flag, Pause, Play, RotateCcw, Star } from 'lucide-react';
+import { AlertTriangle, Flag, Pause, Play, RotateCcw, ShieldCheck } from 'lucide-react';
 import { audioEngine } from '../utils/audio';
 
 export type PauseOverlayMode = 'none' | 'paused' | 'confirm_surrender';
@@ -15,7 +15,7 @@ interface GamePauseModalProps {
 }
 
 /**
- * Overlay compartilhado de Pausa e Confirmação de Saída (desistência = derrota -1 estrela).
+ * Overlay compartilhado de Pausa e Confirmação de Saída (sem penalidade de estrelas).
  */
 export function GamePauseModal({
   mode,
@@ -106,7 +106,7 @@ export function GamePauseModal({
                   className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-300 border-b-2 border-b-rose-400 bg-rose-50 px-4 py-3 text-sm font-black text-rose-700 transition-transform active:translate-y-0.5 active:scale-[0.98] sm:text-base dark:border-rose-900/60 dark:border-b-rose-950 dark:bg-rose-950/50 dark:text-rose-300"
                 >
                   <Flag className="h-4.5 w-4.5" />
-                  <span>Sair da Partida (Derrota)</span>
+                  <span>Sair da Partida</span>
                 </button>
               </div>
             </motion.div>
@@ -127,15 +127,14 @@ export function GamePauseModal({
                 Sair da Partida?
               </h2>
               <p className="milkfed-text-secondary mt-1.5 text-sm font-medium leading-relaxed">
-                Abandonar a partida agora conta como{' '}
-                <strong className="milkfed-text-primary">derrota</strong> e desconta{' '}
-                <strong className="text-rose-600 dark:text-rose-400">1 estrela</strong> do seu
-                saldo para brindes.
+                Encerrar agora finaliza esta partida e reinicia apenas a sua{' '}
+                <strong className="milkfed-text-primary">sequência atual de vitórias</strong>.
+                Suas estrelas continuam 100% protegidas!
               </p>
 
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-1 text-xs font-black text-rose-700 sm:text-sm dark:bg-rose-950/60 dark:text-rose-300">
-                <Star className="h-4 w-4 fill-rose-500 text-rose-500" />
-                <span>Penalidade: -1 Estrela no saldo</span>
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-700 sm:text-sm dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>Suas estrelas ficam protegidas ⭐</span>
               </div>
 
               <div className="mt-5 flex flex-col gap-2.5">
@@ -162,7 +161,7 @@ export function GamePauseModal({
                   className="arcade-btn-3d flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-b-rose-800 bg-rose-600 px-4 py-3 text-sm font-black text-white shadow-sm sm:text-base"
                 >
                   <Flag className="h-4.5 w-4.5" />
-                  <span>Confirmar Derrota (-1 ⭐)</span>
+                  <span>Confirmar Saída</span>
                 </button>
               </div>
             </motion.div>

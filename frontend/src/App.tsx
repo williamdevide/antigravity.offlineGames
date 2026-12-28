@@ -6,16 +6,27 @@ import {
   type Difficulty,
   type GameId,
 } from './types/game';
-import { getAvailableStars, useGameStore } from './store/useGameStore';
+import {
+  getAvailableStars,
+  getUnclaimedDailyAndAchievementCount,
+  useGameStore,
+} from './store/useGameStore';
+import { ENERGY_COST_NEW_MATCH } from './data/retention';
 import { audioEngine } from './utils/audio';
 import { setHapticsEnabled } from './utils/haptics';
-import { hydrateGameSessions } from './utils/sessionStorage';
+import {
+  buildSessionKey,
+  hasGameSession,
+  hydrateGameSessions,
+} from './utils/sessionStorage';
 import { getGamePlugin } from './games/registry';
 import { SplashScreen } from './components/SplashScreen';
 import { HubScreen } from './components/HubScreen';
+import { DailyScreen } from './components/DailyScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { BottomNavBar, type AppTab } from './components/BottomNavBar';
 import { DifficultyModal } from './components/DifficultyModal';
+import { EnergyModal } from './components/EnergyModal';
 import { SettingsModal } from './components/SettingsModal';
 import { DeveloperModal } from './components/DeveloperModal';
 import { TermsModal } from './components/TermsModal';
@@ -48,28 +59,38 @@ function GameLoadingFallback() {
 }
 
 export function App() {
+  const storeState = useGameStore();
   const {
     theme,
     soundEnabled,
     sfxVolume,
     musicVolume,
     hapticsEnabled,
+    gridFormatMode,
+    ludoHumans,
+    ludoBots,
+    ludoQuickMode,
     progress,
     bonusStars,
     spentStars,
     lostStars,
-  } = useGameStore();
+    syncEnergy,
+    consumeEnergyForNewMatch,
+    ensureDailyProgressFresh,
+  } = storeState;
 
   const [route, setRoute] = useState<ActiveRoute>({ screen: 'hub' });
   const [activeTab, setActiveTab] = useState<AppTab>('games');
   const [modalGameId, setModalGameId] = useState<GameId | null>(null);
   const [showSplash, setShowSplash] = useState(true);
+  const [energyModalOpen, setEnergyModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [developerOpen, setDeveloperOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
 
   const isHandlingPopStateRef = useRef(false);
   const navStateRef = useRef({
+    energyModalOpen: false,
     termsOpen: false,
     developerOpen: false,
     settingsOpen: false,
@@ -79,6 +100,7 @@ export function App() {
   });
 
   navStateRef.current = {
+    energyModalOpen,
     termsOpen,
     developerOpen,
     settingsOpen,
@@ -102,7 +124,9 @@ export function App() {
       const current = navStateRef.current;
       isHandlingPopStateRef.current = true;
       try {
-        if (current.termsOpen) {
+        if (current.energyModalOpen) {
+          setEnergyModalOpen(false);
+        } else if (current.termsOpen) {
           setTermsOpen(false);
         } else if (current.developerOpen) {
           setDeveloperOpen(false);
@@ -130,6 +154,26 @@ export function App() {
   useEffect(() => {
     void hydrateGameSessions();
   }, []);
+
+  // Sincroniza regeneração de energia e loop diário no boot, a cada 30s e ao voltar ao app
+  useEffect(() => {
+    const refreshRetention = () => {
+      syncEnergy();
+      ensureDailyProgressFresh();
+    };
+    refreshRetention();
+    const intervalId = window.setInterval(refreshRetention, 30_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshRetention();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [syncEnergy, ensureDailyProgressFresh]);
 
   // Sincroniza configurações persistidas de áudio, música e vibração
   useEffect(() => {
@@ -195,6 +239,12 @@ export function App() {
     setSettingsOpen(true);
   }, [pushAppHistory]);
 
+  const handleOpenEnergy = useCallback(() => {
+    syncEnergy();
+    pushAppHistory('overlay:energy');
+    setEnergyModalOpen(true);
+  }, [pushAppHistory, syncEnergy]);
+
   const handleOpenDeveloper = useCallback(() => {
     pushAppHistory('overlay:developer');
     setDeveloperOpen(true);
@@ -215,6 +265,27 @@ export function App() {
       quickMode: false,
     },
   ) => {
+    const plugin = getGamePlugin(gameId);
+    const sessionVariant =
+      mode === '2p' && !plugin.metadata.supportsMultiLocal
+        ? '2p'
+        : plugin.getSessionVariant(difficulty, {
+            gridFormatMode,
+            ludoHumans: ludoConfig.humans,
+            ludoBots: ludoConfig.bots,
+            ludoQuickMode: ludoConfig.quickMode,
+          });
+    const hasSavedSession = hasGameSession(buildSessionKey(gameId, sessionVariant));
+
+    if (!hasSavedSession) {
+      const energyResult = consumeEnergyForNewMatch(ENERGY_COST_NEW_MATCH);
+      if (!energyResult.ok) {
+        pushAppHistory('overlay:energy');
+        setEnergyModalOpen(true);
+        return;
+      }
+    }
+
     setModalGameId(null);
     pushAppHistory(`game:${gameId}`);
     setRoute({
@@ -228,7 +299,16 @@ export function App() {
     });
   };
 
+  const handleStartDailyChallenge = (gameId: GameId, difficulty: Difficulty) => {
+    const ludoCfg =
+      gameId === 'ludo' && ludoBots === 0
+        ? { humans: 1 as const, bots: 3 as const, quickMode: ludoQuickMode }
+        : { humans: ludoHumans, bots: ludoBots, quickMode: ludoQuickMode };
+    handleStartGame(gameId, difficulty, '1p', ludoCfg);
+  };
+
   const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
+  const dailyBadgeCount = getUnclaimedDailyAndAchievementCount(storeState);
   const ActiveGame = route.screen === 'game' ? getGamePlugin(route.gameId).Component : null;
 
   return (
@@ -249,6 +329,16 @@ export function App() {
                   onSelectGame={handleOpenGameModal}
                   onOpenShop={() => handleSelectTab('shop')}
                   onOpenSettings={handleOpenSettings}
+                  onOpenEnergy={handleOpenEnergy}
+                  onOpenDaily={() => handleSelectTab('daily')}
+                  dailyBadgeCount={dailyBadgeCount}
+                />
+              )}
+
+              {activeTab === 'daily' && (
+                <DailyScreen
+                  onStartDailyChallenge={handleStartDailyChallenge}
+                  onOpenEnergy={handleOpenEnergy}
                 />
               )}
 
@@ -265,9 +355,12 @@ export function App() {
               {activeTab === 'profile' && (
                 <ProfileScreen
                   onOpenHouse={() => handleSelectTab('house')}
+                  onOpenDaily={() => handleSelectTab('daily')}
+                  onOpenEnergy={handleOpenEnergy}
                   onOpenSettings={handleOpenSettings}
                   onOpenDeveloper={handleOpenDeveloper}
                   onOpenTerms={handleOpenTerms}
+                  dailyBadgeCount={dailyBadgeCount}
                 />
               )}
             </div>
@@ -276,6 +369,7 @@ export function App() {
               activeTab={activeTab}
               onChangeTab={handleSelectTab}
               availableStars={availableStars}
+              dailyBadgeCount={dailyBadgeCount}
             />
           </motion.div>
         ) : (
@@ -311,6 +405,11 @@ export function App() {
         gameId={modalGameId}
         onClose={() => setModalGameId(null)}
         onStart={handleStartGame}
+      />
+
+      <EnergyModal
+        open={energyModalOpen}
+        onClose={() => setEnergyModalOpen(false)}
       />
 
       <SettingsModal

@@ -1,0 +1,256 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  DEFAULT_EQUIPPED_FURNITURE,
+  DEFAULT_UNLOCKED_FURNITURE_IDS,
+  FURNITURE_ITEMS,
+  FURNITURE_SLOTS,
+  getFurnitureById,
+} from '../../data/furniture';
+import {
+  ACHIEVEMENTS_CATALOG,
+  buildAchievementContext,
+  computeRegeneratedEnergy,
+  DAILY_CHEST_REWARD,
+  ENERGY_COST_NEW_MATCH,
+  ENERGY_FREE_REFILL_AMOUNT,
+  ENERGY_REGEN_INTERVAL_MS,
+  ENERGY_STAR_EXCHANGE_AMOUNT,
+  ENERGY_STAR_EXCHANGE_COST,
+  formatEnergyCountdown,
+  getDailyChallengeForDate,
+  getDailyMissionsForDate,
+  getIsoWeekKey,
+  getLocalDateKey,
+  getMsUntilNextEnergy,
+  getPreviousDateKey,
+  MAX_ENERGY,
+} from '../../data/retention';
+import { rewardProvider } from '../../services/rewardProvider';
+import {
+  getAvailableStars,
+  getUnclaimedDailyAndAchievementCount,
+  useGameStore,
+} from '../../store/useGameStore';
+
+describe('Fase 3 — Energia, Retenção, Ofensiva, Conquistas e Minha Casa 2.0', () => {
+  beforeEach(() => {
+    useGameStore.getState().resetProgress();
+  });
+
+  it('regenera energia por timestamp sem ultrapassar MAX_ENERGY e preserva overflow', () => {
+    const t0 = 1_700_000_000_000;
+    const after9Min = computeRegeneratedEnergy(20, t0, t0 + 3 * ENERGY_REGEN_INTERVAL_MS + 30_000);
+    expect(after9Min.energy).toBe(23);
+    expect(after9Min.updatedAt).toBe(t0 + 3 * ENERGY_REGEN_INTERVAL_MS);
+
+    // Cap em MAX_ENERGY
+    const capped = computeRegeneratedEnergy(48, t0, t0 + 10 * ENERGY_REGEN_INTERVAL_MS);
+    expect(capped.energy).toBe(MAX_ENERGY);
+
+    // Preserva overflow vindo de baú/bônus
+    const overflow = computeRegeneratedEnergy(65, t0, t0 + 5 * ENERGY_REGEN_INTERVAL_MS);
+    expect(overflow.energy).toBe(65);
+
+    // Contagem regressiva e formatação MM:SS
+    const msLeft = getMsUntilNextEnergy(20, t0, t0 + 15_000);
+    expect(msLeft).toBe(ENERGY_REGEN_INTERVAL_MS - 15_000);
+    expect(formatEnergyCountdown(msLeft)).toBe('02:45');
+    expect(getMsUntilNextEnergy(MAX_ENERGY, t0, t0 + 10_000)).toBe(0);
+    expect(formatEnergyCountdown(0)).toBe('00:00');
+  });
+
+  it('consome -5 energia em nova partida, troca 5 estrelas por +15 energia e recarga grátis diária', () => {
+    const store = useGameStore.getState();
+    expect(store.energy).toBe(MAX_ENERGY);
+
+    const firstMatch = store.consumeEnergyForNewMatch(ENERGY_COST_NEW_MATCH);
+    expect(firstMatch).toEqual({ ok: true, remaining: MAX_ENERGY - ENERGY_COST_NEW_MATCH });
+
+    // Recarga grátis 1x por dia (+15 ⚡, preservando overflow se passar de 50)
+    const free1 = useGameStore.getState().claimDailyFreeRefill();
+    expect(free1).toEqual({ ok: true });
+    expect(useGameStore.getState().energy).toBe(
+      MAX_ENERGY - ENERGY_COST_NEW_MATCH + ENERGY_FREE_REFILL_AMOUNT,
+    );
+    expect(rewardProvider.canOfferFreeDailyRefill(useGameStore.getState().lastFreeRefillDate, getLocalDateKey())).toBe(
+      false,
+    );
+
+    const free2 = useGameStore.getState().claimDailyFreeRefill();
+    expect(free2).toEqual({ ok: false, reason: 'already_claimed_today' });
+
+    // Troca com energia cheia deve recusar
+    expect(useGameStore.getState().exchangeStarsForEnergy()).toEqual({
+      ok: false,
+      reason: 'already_full',
+    });
+
+    // Reduz energia abaixo do teto para testar troca com saldo insuficiente e suficiente
+    useGameStore.setState({ energy: 10, energyUpdatedAt: Date.now() });
+    expect(useGameStore.getState().exchangeStarsForEnergy()).toEqual({
+      ok: false,
+      reason: 'insufficient_stars',
+    });
+
+    useGameStore.getState().awardBonusStars(ENERGY_STAR_EXCHANGE_COST);
+    expect(useGameStore.getState().exchangeStarsForEnergy()).toEqual({ ok: true });
+    expect(useGameStore.getState().energy).toBe(10 + ENERGY_STAR_EXCHANGE_AMOUNT);
+    expect(useGameStore.getState().spentStars).toBe(ENERGY_STAR_EXCHANGE_COST);
+
+    // Sem energia suficiente para nova partida
+    useGameStore.setState({ energy: 3, energyUpdatedAt: Date.now() });
+    expect(useGameStore.getState().consumeEnergyForNewMatch()).toEqual({ ok: false, remaining: 3 });
+
+    // VIP possui energia ilimitada
+    useGameStore.setState({
+      entitlements: { tier: 'vip', unlimitedEnergy: true, adFree: true },
+    });
+    expect(useGameStore.getState().consumeEnergyForNewMatch()).toEqual({
+      ok: true,
+      remaining: MAX_ENERGY,
+    });
+    expect(rewardProvider.getVipPlans().length).toBeGreaterThan(0);
+  });
+
+  it('gera Desafio Diário determinístico e 3 Missões + Baú Diário coerentes', () => {
+    const d1 = getDailyChallengeForDate('2026-06-15');
+    const d1Again = getDailyChallengeForDate('2026-06-15');
+    const d2 = getDailyChallengeForDate('2026-06-16');
+
+    expect(d1).toEqual(d1Again);
+    expect(d1.gameId).not.toBe(d2.gameId);
+    expect(d1.rewardStars).toBe(5);
+    expect(d1.rewardEnergy).toBe(10);
+    expect(d1.rewardHints).toBe(1);
+
+    const today = getLocalDateKey();
+    const todayChallenge = getDailyChallengeForDate(today);
+    const missions = getDailyMissionsForDate(today);
+    expect(missions).toHaveLength(3);
+
+    // Completa o jogo do Desafio Diário + 2 vitórias variadas + 1 vitória difícil
+    const otherGame = todayChallenge.gameId === 'arrows' ? 'sudoku' : 'arrows';
+    const initialHints = useGameStore.getState().hintTokens;
+    useGameStore.getState().completeLevel(todayChallenge.gameId, 'hard', 3, 500);
+    useGameStore.getState().completeLevel(otherGame, 'normal', 2, 300);
+    useGameStore.getState().completeLevel(otherGame, 'hard', 3, 400);
+
+    const stateAfterWins = useGameStore.getState();
+    expect(stateAfterWins.dailyProgress.dailyChallengeCompleted).toBe(true);
+    expect(stateAfterWins.dailyChallengesCompletedTotal).toBe(1);
+    expect(stateAfterWins.hintTokens).toBe(initialHints + 1);
+    expect(stateAfterWins.bonusStars).toBeGreaterThanOrEqual(5);
+
+    // Resgata as 3 missões e o Baú Diário
+    for (const mission of missions) {
+      const claim = useGameStore.getState().claimDailyMission(mission.id);
+      expect(claim.ok).toBe(true);
+      expect(claim.stars).toBe(mission.rewardStars);
+      expect(claim.energy).toBe(mission.rewardEnergy);
+      // Não permite resgate duplicado
+      expect(useGameStore.getState().claimDailyMission(mission.id).ok).toBe(false);
+    }
+
+    const chest = useGameStore.getState().claimDailyChest();
+    expect(chest).toEqual({
+      ok: true,
+      stars: DAILY_CHEST_REWARD.stars,
+      energy: DAILY_CHEST_REWARD.energy,
+      hints: DAILY_CHEST_REWARD.hints,
+    });
+    expect(useGameStore.getState().claimDailyChest().ok).toBe(false);
+  });
+
+  it('protege ofensiva automaticamente com Escudo Semanal ao pular 1 dia', () => {
+    const today = getLocalDateKey();
+    const twoDaysAgo = getPreviousDateKey(today, 2);
+
+    useGameStore.setState({
+      dailyStreak: 4,
+      bestDailyStreak: 4,
+      lastActiveDate: twoDaysAgo,
+      streakHistoryDates: [twoDaysAgo],
+      weeklyShieldWeekKey: null,
+    });
+
+    useGameStore.getState().completeLevel('arrows', 'easy', 2, 100);
+
+    const afterShield = useGameStore.getState();
+    expect(afterShield.dailyStreak).toBe(5);
+    expect(afterShield.bestDailyStreak).toBe(5);
+    expect(afterShield.weeklyShieldWeekKey).toBe(getIsoWeekKey(today));
+    expect(afterShield.streakHistoryDates).toContain(today);
+
+    // Se o escudo já foi usado nesta semana e pular 1 dia novamente, ofensiva reinicia em 1
+    useGameStore.setState({
+      dailyStreak: 5,
+      lastActiveDate: twoDaysAgo,
+      weeklyShieldWeekKey: getIsoWeekKey(today),
+    });
+    useGameStore.getState().completeLevel('sudoku', 'easy', 2, 100);
+    expect(useGameStore.getState().dailyStreak).toBe(1);
+  });
+
+  it('possui exatamente 30 conquistas únicas, resgatáveis e contabilizadas no badge', () => {
+    expect(ACHIEVEMENTS_CATALOG).toHaveLength(30);
+    const uniqueIds = new Set(ACHIEVEMENTS_CATALOG.map((a) => a.id));
+    expect(uniqueIds.size).toBe(30);
+
+    expect(getUnclaimedDailyAndAchievementCount(useGameStore.getState())).toBe(0);
+
+    useGameStore.getState().completeLevel('chess', 'easy', 3, 200);
+    const ctx = buildAchievementContext(useGameStore.getState());
+    expect(ctx.totalWins).toBe(1);
+    expect(getUnclaimedDailyAndAchievementCount(useGameStore.getState())).toBeGreaterThanOrEqual(1);
+
+    const claimed = useGameStore.getState().claimAchievement('ach-wins-1');
+    expect(claimed.ok).toBe(true);
+    expect(claimed.stars).toBe(2);
+    expect(useGameStore.getState().claimAchievement('ach-wins-1').ok).toBe(false);
+  });
+
+  it('catálogo de móveis possui 16 itens nos 5 slots com compra e equipamento na Minha Casa 2.0', () => {
+    expect(FURNITURE_SLOTS).toHaveLength(5);
+    expect(FURNITURE_ITEMS).toHaveLength(16);
+
+    const uniqueIds = new Set(FURNITURE_ITEMS.map((item) => item.id));
+    expect(uniqueIds.size).toBe(16);
+    for (const slot of FURNITURE_SLOTS) {
+      expect(FURNITURE_ITEMS.some((item) => item.slot === slot.id)).toBe(true);
+    }
+
+    const store = useGameStore.getState();
+    expect(store.unlockedFurniture).toEqual([...DEFAULT_UNLOCKED_FURNITURE_IDS]);
+    expect(store.equippedFurniture).toEqual(DEFAULT_EQUIPPED_FURNITURE);
+
+    // Compra negada sem estrelas
+    expect(store.buyFurniture('furn-sofa-puff')).toEqual({
+      ok: false,
+      reason: 'insufficient_stars',
+    });
+
+    // Concede estrelas e compra sofá
+    const puff = getFurnitureById('furn-sofa-puff')!;
+    store.awardBonusStars(puff.cost + 4);
+    expect(useGameStore.getState().buyFurniture(puff.id)).toEqual({ ok: true });
+
+    const afterBuy = useGameStore.getState();
+    expect(afterBuy.unlockedFurniture).toContain(puff.id);
+    expect(afterBuy.equippedFurniture.sofa).toBe(puff.id);
+    expect(
+      getAvailableStars(
+        afterBuy.progress,
+        afterBuy.spentStars,
+        afterBuy.lostStars,
+        afterBuy.bonusStars,
+      ),
+    ).toBe(4);
+
+    // Recompra bloqueada e desequipar funciona
+    expect(afterBuy.buyFurniture(puff.id)).toEqual({ ok: false, reason: 'already_owned' });
+    afterBuy.equipFurniture('sofa', null);
+    expect(useGameStore.getState().equippedFurniture.sofa).toBeNull();
+    useGameStore.getState().equipFurniture('sofa', puff.id);
+    expect(useGameStore.getState().equippedFurniture.sofa).toBe(puff.id);
+  });
+});

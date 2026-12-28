@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Home, RotateCcw, Sparkles, Star, Trophy, XCircle } from 'lucide-react';
+import { ArrowRight, Home, RotateCcw, ShieldCheck, Sparkles, Star, Trophy, XCircle } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { AvatarCharacter, PetCompanion } from './AvatarCanvas';
@@ -43,7 +43,7 @@ export function GameResultModal({
   title,
   subtitle,
   stars = 0,
-  lostStars = 0,
+  lostStars: _lostStars = 0,
   stats = [],
   onNextLevel,
   onRetry,
@@ -213,18 +213,10 @@ export function GameResultModal({
               <div className="mt-3 flex justify-center">
                 <div
                   data-lost-stars-badge="true"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-black sm:text-sm ${
-                    lostStars > 0
-                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-                      : 'milkfed-muted milkfed-text-secondary border'
-                  }`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-700 sm:text-sm dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                 >
-                  <Star className="h-3.5 w-3.5 fill-current" />
-                  <span>
-                    {lostStars > 0
-                      ? `-${lostStars} Estrela perdida no saldo`
-                      : 'Saldo mantido em 0 ⭐'}
-                  </span>
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  <span>Suas estrelas estão protegidas! ⭐</span>
                 </div>
               </div>
             )}

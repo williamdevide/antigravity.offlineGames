@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Award,
+  CalendarCheck,
   Check,
   ChevronRight,
   Code2,
   FileText,
+  Flame,
   Gamepad2,
-  Heart,
   Home,
   Palette,
   Settings,
   Star,
   Trophy,
   Volume2,
+  Zap,
 } from 'lucide-react';
 import { GAMES_CATALOG, THEME_OPTIONS } from '../types/game';
+import { ACHIEVEMENTS_CATALOG, MAX_ENERGY } from '../data/retention';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { getCosmeticById } from '../data/cosmetics';
 import { audioEngine } from '../utils/audio';
@@ -25,16 +29,22 @@ import { APP_VERSION } from '../version';
 
 interface ProfileScreenProps {
   onOpenHouse: () => void;
+  onOpenDaily: () => void;
+  onOpenEnergy: () => void;
   onOpenSettings: () => void;
   onOpenDeveloper: () => void;
   onOpenTerms: () => void;
+  dailyBadgeCount?: number;
 }
 
 export function ProfileScreen({
   onOpenHouse,
+  onOpenDaily,
+  onOpenEnergy,
   onOpenSettings,
   onOpenDeveloper,
   onOpenTerms,
+  dailyBadgeCount = 0,
 }: ProfileScreenProps) {
   const {
     theme,
@@ -43,7 +53,10 @@ export function ProfileScreen({
     bonusStars,
     spentStars,
     lostStars,
-    favoriteGames,
+    energy,
+    entitlements,
+    dailyStreak,
+    claimedAchievementIds,
     equippedAvatarId,
     equippedOutfitId,
     equippedPetId,
@@ -195,8 +208,8 @@ export function ProfileScreen({
               </div>
             </div>
 
-            {/* Grade de 4 Estatísticas do Jogador */}
-            <div className="grid grid-cols-4 gap-2 p-3">
+            {/* Grade de 6 Estatísticas do Jogador */}
+            <div className="grid grid-cols-3 gap-2 p-3">
               <div className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
                 <span className="mt-1 font-mono text-sm leading-none font-black">
@@ -218,22 +231,60 @@ export function ProfileScreen({
               </div>
 
               <div className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center">
-                <Gamepad2 className="h-4 w-4 text-[var(--accent-violet)]" />
+                <Flame className="h-4 w-4 fill-orange-500 text-orange-500" />
+                <span className="mt-1 font-mono text-sm leading-none font-black">
+                  {dailyStreak}d
+                </span>
+                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                  Ofensiva
+                </span>
+              </div>
+
+              <button
+                type="button"
+                data-profile-energy-btn="true"
+                onClick={() => {
+                  audioEngine.playTap();
+                  triggerHaptic(8);
+                  onOpenEnergy();
+                }}
+                className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center transition-transform active:scale-95"
+              >
+                <Zap className="h-4 w-4 fill-amber-400 text-amber-500" />
+                <span className="mt-1 font-mono text-sm leading-none font-black">
+                  {entitlements.unlimitedEnergy ? '∞' : `${energy}/${MAX_ENERGY}`}
+                </span>
+                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                  Energia
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-profile-achievements-stat-btn="true"
+                onClick={() => {
+                  audioEngine.playTap();
+                  triggerHaptic(8);
+                  onOpenDaily();
+                }}
+                className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center transition-transform active:scale-95"
+              >
+                <Award className="h-4 w-4 text-[var(--accent-violet)]" />
+                <span className="mt-1 font-mono text-sm leading-none font-black">
+                  {claimedAchievementIds.length}/{ACHIEVEMENTS_CATALOG.length}
+                </span>
+                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                  Conquistas
+                </span>
+              </button>
+
+              <div className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center">
+                <Gamepad2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {playedGamesCount}/{GAMES_CATALOG.length}
                 </span>
                 <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
                   Jogados
-                </span>
-              </div>
-
-              <div className="milkfed-muted flex flex-col items-center justify-center rounded-2xl border px-1.5 py-2.5 text-center">
-                <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
-                <span className="mt-1 font-mono text-sm leading-none font-black">
-                  {favoriteGames.length}
-                </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
-                  Favoritos
                 </span>
               </div>
             </div>
@@ -338,6 +389,37 @@ export function ProfileScreen({
 
           {/* Lista de Atalhos estilo App Settings */}
           <section className="milkfed-card overflow-hidden rounded-3xl border">
+            <button
+              type="button"
+              data-profile-daily-btn="true"
+              onClick={() => {
+                audioEngine.playTap();
+                triggerHaptic(8);
+                onOpenDaily();
+              }}
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 text-left transition-colors active:bg-[var(--surface-muted)]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="milkfed-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border text-[var(--accent-primary)]">
+                  <CalendarCheck className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-black">Diário &amp; Conquistas</p>
+                  <p className="milkfed-text-secondary truncate text-xs font-semibold">
+                    Desafio do Dia, 3 missões, baú e 30 medalhas
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {dailyBadgeCount > 0 && (
+                  <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 font-mono text-[10px] font-black text-white">
+                    {dailyBadgeCount}
+                  </span>
+                )}
+                <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
+              </div>
+            </button>
+
             <button
               type="button"
               data-profile-settings-btn="true"

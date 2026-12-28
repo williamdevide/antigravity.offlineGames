@@ -1,21 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  CalendarCheck,
+  ChevronRight,
   Dices,
   Heart,
   Play,
   Search,
   Settings,
+  Sparkles,
   Star,
   Trophy,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   GAMES_CATALOG,
+  getDifficultyLabelForGame,
   sortGamesWithFavorites,
   type GameCategoryFilter,
   type GameId,
 } from '../types/game';
+import {
+  MAX_ENERGY,
+  getDailyChallengeForDate,
+  getLocalDateKey,
+} from '../data/retention';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
@@ -25,6 +35,9 @@ interface HubScreenProps {
   onSelectGame: (gameId: GameId) => void;
   onOpenShop: () => void;
   onOpenSettings: () => void;
+  onOpenEnergy: () => void;
+  onOpenDaily: () => void;
+  dailyBadgeCount?: number;
 }
 
 const FILTER_TABS: readonly { id: GameCategoryFilter; label: string }[] = [
@@ -48,12 +61,18 @@ export function HubScreen({
   onSelectGame,
   onOpenShop,
   onOpenSettings,
+  onOpenEnergy,
+  onOpenDaily,
+  dailyBadgeCount = 0,
 }: HubScreenProps) {
   const {
     progress,
     bonusStars,
     spentStars,
     lostStars,
+    energy,
+    entitlements,
+    dailyProgress,
     favoriteGames,
     toggleFavoriteGame,
   } = useGameStore();
@@ -70,6 +89,12 @@ export function HubScreen({
   }, []);
 
   const availableStars = getAvailableStars(progress, spentStars, lostStars, bonusStars);
+  const todayKey = getLocalDateKey();
+  const dailyChallenge = useMemo(() => getDailyChallengeForDate(todayKey), [todayKey]);
+  const dailyChallengeGame = useMemo(
+    () => GAMES_CATALOG.find((g) => g.id === dailyChallenge.gameId) ?? GAMES_CATALOG[0],
+    [dailyChallenge.gameId],
+  );
 
   const totalWins = Object.values(progress).reduce(
     (sum, gameDiffs) =>
@@ -145,6 +170,27 @@ export function HubScreen({
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
+              data-hub-energy-btn="true"
+              aria-label={
+                entitlements.unlimitedEnergy
+                  ? 'Energia ilimitada — abrir painel de energia'
+                  : `Energia ${energy} de ${MAX_ENERGY} — abrir painel de energia`
+              }
+              onClick={() => {
+                audioEngine.playTap();
+                triggerHaptic(8);
+                onOpenEnergy();
+              }}
+              className="milkfed-muted flex h-10 items-center gap-1 rounded-2xl border px-2.5 shadow-inner transition-transform active:scale-95"
+            >
+              <Zap className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+              <span className="font-mono text-xs font-black sm:text-sm">
+                {entitlements.unlimitedEnergy ? '∞' : `${energy}/${MAX_ENERGY}`}
+              </span>
+            </button>
+
+            <button
+              type="button"
               data-hub-banner-shop-btn="true"
               aria-label={`Saldo de ${availableStars} estrelas — abrir Loja`}
               onClick={() => {
@@ -155,9 +201,9 @@ export function HubScreen({
               className="milkfed-muted flex h-10 items-center gap-1.5 rounded-2xl border px-2.5 shadow-inner transition-transform active:scale-95"
             >
               <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
-              <span className="font-mono text-sm font-black">{availableStars}</span>
-              <span className="h-3.5 w-px bg-[var(--border-subtle)]" />
-              <span className="milkfed-text-secondary inline-flex items-center gap-1 font-mono text-xs font-extrabold">
+              <span className="font-mono text-xs font-black sm:text-sm">{availableStars}</span>
+              <span className="hidden h-3.5 w-px bg-[var(--border-subtle)] sm:inline-block" />
+              <span className="milkfed-text-secondary hidden items-center gap-1 font-mono text-xs font-extrabold sm:inline-flex">
                 <Trophy className="h-3.5 w-3.5 text-[var(--accent-strong)]" />
                 {totalWins}
               </span>
@@ -221,6 +267,68 @@ export function HubScreen({
               <span>Surpreenda-me</span>
             </button>
           </div>
+
+          {/* Card Compacto de Atalho: Desafio do Dia & Missões */}
+          <button
+            type="button"
+            data-hub-daily-banner="true"
+            onClick={() => {
+              audioEngine.playTap();
+              triggerHaptic(8);
+              onOpenDaily();
+            }}
+            className="milkfed-card arcade-card-shadow flex w-full items-center justify-between gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-transform active:scale-[0.98]"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-slate-900">
+                <img
+                  src={dailyChallengeGame.coverUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute right-0.5 bottom-0.5 flex h-4 w-4 items-center justify-center rounded-md bg-[#FF6B00] text-white shadow-xs">
+                  <CalendarCheck className="h-2.5 w-2.5" />
+                </span>
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-black tracking-wider text-[var(--accent-strong)] uppercase">
+                    Desafio do Dia
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-px text-[10px] font-black ${
+                      dailyProgress.dailyChallengeCompleted
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    {dailyProgress.dailyChallengeCompleted ? 'Concluído ✓' : 'Pendente'}
+                  </span>
+                </div>
+                <p className="truncate text-xs font-black sm:text-sm">
+                  {dailyChallengeGame.title} •{' '}
+                  {getDifficultyLabelForGame(
+                    dailyChallenge.gameId,
+                    dailyChallenge.difficulty,
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {dailyBadgeCount > 0 && (
+                <span
+                  data-hub-daily-badge="true"
+                  className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 font-mono text-[10px] font-black text-white shadow-xs"
+                >
+                  <Sparkles className="h-2.5 w-2.5" />
+                  {dailyBadgeCount}
+                </span>
+              )}
+              <ChevronRight className="milkfed-text-secondary h-4 w-4" />
+            </div>
+          </button>
 
           {/* Trilho Horizontal "Continuar Jogando" */}
           {activeSessionGames.length > 0 && normalizedQuery === '' && (
