@@ -6,7 +6,15 @@ import {
   HOUSE_ROOM_THEMES,
   OUTFIT_ITEMS,
   PET_ITEMS,
+  VIP_ANNUAL_EXCLUSIVE_COSMETICS,
+  VIP_LIFETIME_EXCLUSIVE_COSMETICS,
 } from '../../data/cosmetics';
+import {
+  FURNITURE_ITEMS,
+  FURNITURE_SLOTS,
+  VIP_ANNUAL_EXCLUSIVE_FURNITURE,
+  VIP_LIFETIME_EXCLUSIVE_FURNITURE,
+} from '../../data/furniture';
 import {
   DEFAULT_AVATAR_POS,
   DEFAULT_PET_POS,
@@ -21,23 +29,57 @@ describe('Cosméticos, Carteira de Estrelas e Trilhas Retrô', () => {
     useGameStore.getState().resetProgress();
   });
 
-  it('catálogo contém 6 avatares, 8 roupas e 6 pets com IDs únicos', () => {
-    expect(AVATAR_ITEMS).toHaveLength(6);
+  it('catálogo contém 12 avatares, 8 roupas, 12 pets e 30 móveis com IDs únicos e exclusivos VIP', () => {
+    expect(AVATAR_ITEMS).toHaveLength(12);
     expect(OUTFIT_ITEMS).toHaveLength(8);
-    expect(PET_ITEMS).toHaveLength(6);
-    expect(ALL_COSMETICS).toHaveLength(20);
+    expect(PET_ITEMS).toHaveLength(12);
+    expect(ALL_COSMETICS).toHaveLength(32);
 
     const uniqueIds = new Set(ALL_COSMETICS.map((item) => item.id));
-    expect(uniqueIds.size).toBe(20);
+    expect(uniqueIds.size).toBe(32);
     for (const item of ALL_COSMETICS) {
       expect(item.imageUrl.startsWith('/cosmetics/')).toBe(true);
+      const serialized = `${item.name} ${item.description}`.toLowerCase();
+      expect(serialized).not.toContain('cassino');
     }
-    for (const av of AVATAR_ITEMS) {
-      expect(av.walkImageUrl?.endsWith('-walk.webp')).toBe(true);
+    const legacyAvatars = ['av-astro', 'av-luna', 'av-robo', 'av-ninja', 'av-wizard', 'av-king'];
+    for (const id of legacyAvatars) {
+      expect(AVATAR_ITEMS.find((a) => a.id === id)?.walkImageUrl?.endsWith('-walk.webp')).toBe(true);
     }
     expect(PET_ITEMS.find((p) => p.id === 'pet-cat')?.walkImageUrl).toBe('/cosmetics/pets/pet-cat-walk.webp');
     expect(PET_ITEMS.find((p) => p.id === 'pet-dog')?.walkImageUrl).toBe('/cosmetics/pets/pet-dog-walk.webp');
     expect(HOUSE_ROOM_THEMES.length).toBe(4);
+
+    // Móveis: 30 total, 6 por slot, IDs únicos e zero referência a cassino
+    expect(FURNITURE_ITEMS).toHaveLength(30);
+    const uniqueFurnIds = new Set(FURNITURE_ITEMS.map((item) => item.id));
+    expect(uniqueFurnIds.size).toBe(30);
+    for (const slot of FURNITURE_SLOTS) {
+      expect(FURNITURE_ITEMS.filter((item) => item.slot === slot.id)).toHaveLength(6);
+    }
+    for (const furn of FURNITURE_ITEMS) {
+      const serialized = `${furn.name} ${furn.description}`.toLowerCase();
+      expect(serialized).not.toContain('cassino');
+    }
+
+    // Exclusivos Clube VIP Anual vs Vitalício
+    expect(VIP_ANNUAL_EXCLUSIVE_COSMETICS).toEqual(['av-club-cyber', 'pet-phoenix']);
+    expect(VIP_LIFETIME_EXCLUSIVE_COSMETICS).toEqual(['av-eternal-sovereign', 'pet-slime-crown']);
+    expect(VIP_ANNUAL_EXCLUSIVE_FURNITURE).toEqual(['furn-sofa-club-lounge']);
+    expect(VIP_LIFETIME_EXCLUSIVE_FURNITURE).toEqual(['furn-rug-royal-crest']);
+
+    for (const id of VIP_ANNUAL_EXCLUSIVE_COSMETICS) {
+      expect(ALL_COSMETICS.find((item) => item.id === id)?.exclusiveTo).toBe('vip_annual');
+    }
+    for (const id of VIP_LIFETIME_EXCLUSIVE_COSMETICS) {
+      expect(ALL_COSMETICS.find((item) => item.id === id)?.exclusiveTo).toBe('vip_lifetime');
+    }
+    for (const id of VIP_ANNUAL_EXCLUSIVE_FURNITURE) {
+      expect(FURNITURE_ITEMS.find((item) => item.id === id)?.exclusiveTo).toBe('vip_annual');
+    }
+    for (const id of VIP_LIFETIME_EXCLUSIVE_FURNITURE) {
+      expect(FURNITURE_ITEMS.find((item) => item.id === id)?.exclusiveTo).toBe('vip_lifetime');
+    }
   });
 
   it('desconta saldo gastável ao comprar brinde sem zerar estrelas ganhas nos jogos', () => {

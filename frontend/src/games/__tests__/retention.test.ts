@@ -222,12 +222,12 @@ describe('Fase 3 — Energia, Retenção, Ofensiva, Conquistas e Minha Casa 2.0'
     expect(useGameStore.getState().claimAchievement('ach-wins-1').ok).toBe(false);
   });
 
-  it('catálogo de móveis possui 16 itens nos 5 slots com compra e equipamento na Minha Casa 2.0', () => {
+  it('catálogo de móveis possui 30 itens nos 5 slots com compra e equipamento na Minha Casa 2.0', () => {
     expect(FURNITURE_SLOTS).toHaveLength(5);
-    expect(FURNITURE_ITEMS).toHaveLength(16);
+    expect(FURNITURE_ITEMS).toHaveLength(30);
 
     const uniqueIds = new Set(FURNITURE_ITEMS.map((item) => item.id));
-    expect(uniqueIds.size).toBe(16);
+    expect(uniqueIds.size).toBe(30);
     for (const slot of FURNITURE_SLOTS) {
       expect(FURNITURE_ITEMS.some((item) => item.slot === slot.id)).toBe(true);
     }
@@ -334,5 +334,212 @@ describe('Fase 3 — Energia, Retenção, Ofensiva, Conquistas e Minha Casa 2.0'
     expect(afterReset.ownedProductIds).toContain('pack_founder_kit');
     expect(afterReset.ownedProductIds).toContain('vip_lifetime');
     expect(afterReset.bonusStars).toBe(0);
+  });
+
+  it('v5.1.0: Clube VIP Anual concede +5 dicas/dia, 2 escudos, +200 estrelas 1x/ano e 3 exclusivos', () => {
+    useGameStore.setState({
+      privacyConsent: { choice: 'unset', updatedAt: null },
+      entitlements: { tier: 'free', unlimitedEnergy: false, adFree: false },
+      vipPlanId: null,
+      ownedProductIds: [],
+      lastVipDailyHintsDate: null,
+      lastAnnualVipStarsYear: null,
+      streakShields: 1,
+      weeklyShieldWeekKey: null,
+      hintTokens: 2,
+      bonusStars: 0,
+      unlockedItems: ['av-astro', 'out-casual'],
+      unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+    });
+
+    const currentYear = new Date().getFullYear();
+    const res1 = useGameStore.getState().applyPurchasedProduct('vip_annual');
+    expect(res1).toEqual({ ok: true });
+
+    const s1 = useGameStore.getState();
+    expect(s1.vipPlanId).toBe('vip_annual');
+    expect(s1.hintTokens).toBe(7); // 2 + 5
+    expect(s1.streakShields).toBe(2);
+    expect(s1.bonusStars).toBe(200);
+    expect(s1.lastAnnualVipStarsYear).toBe(currentYear);
+    expect(s1.unlockedItems).toContain('av-club-cyber');
+    expect(s1.unlockedItems).toContain('pet-phoenix');
+    expect(s1.unlockedFurniture).toContain('furn-sofa-club-lounge');
+
+    // Chamar de novo no mesmo ano NÃO duplica +200 estrelas nem dicas diárias
+    const res2 = useGameStore.getState().applyPurchasedProduct('vip_annual');
+    expect(res2).toEqual({ ok: true, alreadyOwned: true });
+    expect(useGameStore.getState().bonusStars).toBe(200);
+    expect(useGameStore.getState().claimVipDailyHints()).toBe(0);
+
+    // Virada de semana em refreshRetention concede 2 escudos para VIP Anual
+    useGameStore.setState({ streakShields: 0, weeklyShieldWeekKey: '2025-W01' });
+    useGameStore.getState().refreshRetention();
+    expect(useGameStore.getState().streakShields).toBe(2);
+
+    // resetProgress mantém exclusivos, lastAnnualVipStarsYear e metadados do Cofre
+    useGameStore.getState().setCloudVaultMeta('ARC-TEST-2345', '2026-12-29T20:00:00.000Z');
+    useGameStore.getState().resetProgress();
+    const afterReset = useGameStore.getState();
+    expect(afterReset.unlockedItems).toContain('av-club-cyber');
+    expect(afterReset.unlockedItems).toContain('pet-phoenix');
+    expect(afterReset.unlockedFurniture).toContain('furn-sofa-club-lounge');
+    expect(afterReset.lastAnnualVipStarsYear).toBe(currentYear);
+    expect(afterReset.cloudVaultCode).toBe('ARC-TEST-2345');
+    expect(afterReset.lastCloudBackupAt).toBe('2026-12-29T20:00:00.000Z');
+    expect(afterReset.streakShields).toBe(2);
+  });
+
+  it('v5.1.0: VIP Vitalício concede +3 dicas/dia, 3 exclusivos e bloqueia compra direta de exclusivos', () => {
+    useGameStore.setState({
+      privacyConsent: { choice: 'unset', updatedAt: null },
+      entitlements: { tier: 'free', unlimitedEnergy: false, adFree: false },
+      vipPlanId: null,
+      ownedProductIds: [],
+      lastVipDailyHintsDate: null,
+      lastAnnualVipStarsYear: null,
+      streakShields: 1,
+      weeklyShieldWeekKey: null,
+      hintTokens: 3,
+      bonusStars: 100,
+      unlockedItems: ['av-astro', 'out-casual'],
+      unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+    });
+
+    useGameStore.getState().applyPurchasedProduct('vip_lifetime');
+    const state = useGameStore.getState();
+    expect(state.vipPlanId).toBe('vip_lifetime');
+    expect(state.hintTokens).toBe(6); // 3 + 3
+    expect(state.unlockedItems).toContain('av-eternal-sovereign');
+    expect(state.unlockedItems).toContain('pet-slime-crown');
+    expect(state.unlockedFurniture).toContain('furn-rug-royal-crest');
+
+    // Exclusivos do Clube Anual NÃO podem ser comprados com estrelas
+    expect(useGameStore.getState().buyCosmetic('av-club-cyber')).toEqual({
+      ok: false,
+      reason: 'exclusive_required',
+    });
+    expect(useGameStore.getState().buyFurniture('furn-sofa-club-lounge')).toEqual({
+      ok: false,
+      reason: 'exclusive_required',
+    });
+
+    // Virada de semana concede 1 escudo para Vitalício (sem Anual)
+    useGameStore.setState({ streakShields: 0, weeklyShieldWeekKey: '2025-W01' });
+    useGameStore.getState().refreshRetention();
+    expect(useGameStore.getState().streakShields).toBe(1);
+  });
+
+  it('v5.1.0: combo VIP Anual + Vitalício desbloqueia todos os 6 exclusivos e mantém +5 dicas/dia', () => {
+    useGameStore.setState({
+      privacyConsent: { choice: 'unset', updatedAt: null },
+      entitlements: { tier: 'free', unlimitedEnergy: false, adFree: false },
+      vipPlanId: null,
+      ownedProductIds: [],
+      lastVipDailyHintsDate: null,
+      lastAnnualVipStarsYear: null,
+      streakShields: 1,
+      weeklyShieldWeekKey: null,
+      hintTokens: 0,
+      bonusStars: 0,
+      unlockedItems: ['av-astro', 'out-casual'],
+      unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+    });
+
+    useGameStore.getState().applyPurchasedProduct('vip_annual');
+    useGameStore.getState().applyPurchasedProduct('vip_lifetime');
+
+    const combo = useGameStore.getState();
+    expect(combo.vipPlanId).toBe('vip_lifetime');
+    expect(combo.ownedProductIds).toContain('vip_annual');
+    expect(combo.ownedProductIds).toContain('vip_lifetime');
+    expect(combo.unlockedItems).toContain('av-club-cyber');
+    expect(combo.unlockedItems).toContain('pet-phoenix');
+    expect(combo.unlockedItems).toContain('av-eternal-sovereign');
+    expect(combo.unlockedItems).toContain('pet-slime-crown');
+    expect(combo.unlockedFurniture).toContain('furn-sofa-club-lounge');
+    expect(combo.unlockedFurniture).toContain('furn-rug-royal-crest');
+
+    // Novo dia: +5 dicas/dia graças ao Clube Anual presente em ownedProductIds
+    useGameStore.setState({ lastVipDailyHintsDate: '2025-01-01', hintTokens: 10 });
+    expect(useGameStore.getState().claimVipDailyHints()).toBe(5);
+    expect(useGameStore.getState().hintTokens).toBe(15);
+
+    // applyRestoredPurchases também desbloqueia exclusivos e não duplica bônus anual no mesmo ano
+    const starsBeforeRestore = useGameStore.getState().bonusStars;
+    useGameStore.getState().applyRestoredPurchases(['vip_annual', 'vip_lifetime']);
+    expect(useGameStore.getState().bonusStars).toBe(starsBeforeRestore);
+  });
+
+  it('v5.1.0: exportBackupSnapshot -> resetProgress -> importBackupSnapshot(merge) restaura estado completo', () => {
+    useGameStore.setState({
+      privacyConsent: { choice: 'personalized', updatedAt: '2026-12-29T12:00:00.000Z' },
+      entitlements: { tier: 'free', unlimitedEnergy: false, adFree: false },
+      vipPlanId: null,
+      ownedProductIds: [],
+      lastVipDailyHintsDate: null,
+      lastAnnualVipStarsYear: null,
+      streakShields: 1,
+      weeklyShieldWeekKey: null,
+      hintTokens: 3,
+      bonusStars: 0,
+      spentStars: 0,
+      unlockedItems: ['av-astro', 'out-casual'],
+      unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+      cloudVaultCode: null,
+      lastCloudBackupAt: null,
+      favoriteGames: [],
+    });
+
+    const store = useGameStore.getState();
+    store.completeLevel('chess', 'hard', 3, 1200);
+    store.awardBonusStars(30);
+    store.buyCosmetic('pet-cat');
+    store.buyFurniture('furn-sofa-puff');
+    store.toggleFavoriteGame('chess');
+    store.applyPurchasedProduct('pack_founder_kit');
+    store.applyPurchasedProduct('vip_annual');
+
+    const snapshot = useGameStore.getState().exportBackupSnapshot();
+    expect(snapshot.schemaVersion).toBe(2);
+    expect(snapshot.unlockedItems).toContain('pet-cat');
+    expect(snapshot.unlockedItems).toContain('av-club-cyber');
+    expect(snapshot.unlockedFurniture).toContain('furn-sofa-puff');
+    expect(snapshot.unlockedFurniture).toContain('furn-sofa-club-lounge');
+    expect(snapshot.ownedProductIds).toContain('pack_founder_kit');
+    expect(snapshot.ownedProductIds).toContain('vip_annual');
+    expect(snapshot.favoriteGames).toContain('chess');
+
+    // Simula perda local total (incluindo estado livre de VIP)
+    useGameStore.getState().resetProgress();
+    useGameStore.setState({
+      entitlements: { tier: 'free', unlimitedEnergy: false, adFree: false },
+      vipPlanId: null,
+      ownedProductIds: [],
+      lastAnnualVipStarsYear: null,
+      unlockedItems: ['av-astro', 'out-casual'],
+      unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
+      favoriteGames: [],
+    });
+
+    const importRes = useGameStore.getState().importBackupSnapshot(snapshot, 'merge');
+    expect(importRes.ok).toBe(true);
+    expect(importRes.restoredCosmetics).toBeGreaterThanOrEqual(3);
+    expect(importRes.restoredFurniture).toBeGreaterThanOrEqual(2);
+    expect(importRes.restoredProducts).toBe(2);
+
+    const restored = useGameStore.getState();
+    expect(restored.progress.chess.hard.wins).toBe(1);
+    expect(restored.progress.chess.hard.bestScore).toBe(1200);
+    expect(restored.bonusStars).toBe(snapshot.bonusStars);
+    expect(restored.unlockedItems).toContain('pet-cat');
+    expect(restored.unlockedItems).toContain('av-club-cyber');
+    expect(restored.unlockedFurniture).toContain('furn-sofa-puff');
+    expect(restored.unlockedFurniture).toContain('furn-sofa-club-lounge');
+    expect(restored.ownedProductIds).toContain('pack_founder_kit');
+    expect(restored.ownedProductIds).toContain('vip_annual');
+    expect(restored.vipPlanId).toBe('vip_annual');
+    expect(restored.favoriteGames).toContain('chess');
+    expect(restored.privacyConsent.choice).toBe('personalized');
   });
 });

@@ -6,6 +6,7 @@ import {
   Code2,
   ExternalLink,
   FileText,
+  HardDrive,
   Music,
   Palette,
   RotateCcw,
@@ -28,6 +29,7 @@ interface SettingsModalProps {
   onOpenDeveloper: () => void;
   onOpenTerms: () => void;
   onOpenConsent?: () => void;
+  onOpenBackup?: () => void;
 }
 
 interface PillToggleProps {
@@ -78,6 +80,7 @@ export function SettingsModal({
   onOpenDeveloper,
   onOpenTerms,
   onOpenConsent,
+  onOpenBackup,
 }: SettingsModalProps) {
   const {
     theme,
@@ -440,6 +443,19 @@ export function SettingsModal({
                 >
                   <RotateCcw className={`h-4 w-4 shrink-0 ${restoring ? 'animate-spin' : ''}`} />
                   <span>{restoring ? 'Restaurando...' : 'Restaurar compras'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-settings-backup-btn="true"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    onOpenBackup?.();
+                  }}
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95"
+                >
+                  <HardDrive className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                  <span>Backup e troca de celular</span>
                 </button>
               </div>
 

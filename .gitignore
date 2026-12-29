@@ -24,3 +24,6 @@ frontend/android/**/build/
 frontend/android/local.properties
 *.jks
 *.keystore
+
+# Dados locais persistentes do cofre na nuvem (backend)
+backend/data/

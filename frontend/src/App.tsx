@@ -34,6 +34,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { DeveloperModal } from './components/DeveloperModal';
 import { TermsModal } from './components/TermsModal';
 import { ConsentModal } from './components/ConsentModal';
+import { BackupVaultModal } from './components/BackupVaultModal';
 import { HouseShopModal } from './components/HouseShopModal';
 
 type ActiveRoute =
@@ -92,6 +93,7 @@ export function App() {
   const [modalGameId, setModalGameId] = useState<GameId | null>(null);
   const [showSplash, setShowSplash] = useState(true);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [energyModalOpen, setEnergyModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [developerOpen, setDeveloperOpen] = useState(false);
@@ -99,6 +101,7 @@ export function App() {
 
   const isHandlingPopStateRef = useRef(false);
   const navStateRef = useRef({
+    backupModalOpen: false,
     consentOpen: false,
     energyModalOpen: false,
     termsOpen: false,
@@ -110,6 +113,7 @@ export function App() {
   });
 
   navStateRef.current = {
+    backupModalOpen,
     consentOpen,
     energyModalOpen,
     termsOpen,
@@ -131,6 +135,10 @@ export function App() {
 
   const handleBackNavigation = useCallback((): boolean => {
     const current = navStateRef.current;
+    if (current.backupModalOpen) {
+      setBackupModalOpen(false);
+      return true;
+    }
     if (current.consentOpen) {
       setConsentOpen(false);
       return true;
@@ -335,6 +343,12 @@ export function App() {
     setConsentOpen(true);
   }, [pushAppHistory]);
 
+  const handleOpenBackup = useCallback(() => {
+    setSettingsOpen(false);
+    pushAppHistory('overlay:backup');
+    setBackupModalOpen(true);
+  }, [pushAppHistory]);
+
   const handleSplashFinish = useCallback(() => {
     setShowSplash(false);
     if (useGameStore.getState().privacyConsent.choice === 'unset') {
@@ -447,6 +461,7 @@ export function App() {
                   onOpenDaily={() => handleSelectTab('daily')}
                   onOpenEnergy={handleOpenEnergy}
                   onOpenSettings={handleOpenSettings}
+                  onOpenBackup={handleOpenBackup}
                   onOpenDeveloper={handleOpenDeveloper}
                   onOpenTerms={handleOpenTerms}
                   dailyBadgeCount={dailyBadgeCount}
@@ -508,6 +523,7 @@ export function App() {
         onOpenDeveloper={handleOpenDeveloper}
         onOpenTerms={handleOpenTerms}
         onOpenConsent={handleOpenConsent}
+        onOpenBackup={handleOpenBackup}
       />
 
       <DeveloperModal
@@ -526,6 +542,11 @@ export function App() {
           setConsentOpen(false);
         }}
         onClose={() => setConsentOpen(false)}
+      />
+
+      <BackupVaultModal
+        open={backupModalOpen}
+        onClose={() => setBackupModalOpen(false)}
       />
     </div>
   );

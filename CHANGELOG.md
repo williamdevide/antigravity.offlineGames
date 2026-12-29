@@ -1,5 +1,33 @@
 # Changelog — Offline Arcade Games
 
+## [5.1.0] - 2026-12-29
+
+### Added
+- **Expansão & Redesign Unificado Vetorial HD (Chibi Toy-3D):**
+  - **Avatares (`6 → 12`):** novos `av-chef` (Chef Brioche), `av-skater` (Kaito Skate), `av-mage` (Sora Arcana), `av-pirate` (Capitã Brisa), `av-club-cyber` (Nova Clube — exclusivo `vip_annual`) e `av-eternal-sovereign` (Soberano Eterno — exclusivo `vip_lifetime`).
+  - **Pets (`6 → 12`):** novos `pet-capy` (Capivara Zen), `pet-panda` (Panda Bambu), `pet-penguin` (Pinguim Polar), `pet-axolotl` (Axolote Rosa), `pet-phoenix` (Fênix Solar — exclusivo `vip_annual`) e `pet-slime-crown` (Slime Coroa — exclusivo `vip_lifetime`).
+  - **Móveis (`16 → 30`, `6` por slot):** +`furn-rug-tatami`, `furn-rug-cloud`, `furn-rug-royal-crest` (exclusivo `vip_lifetime`), `furn-sofa-hammock`, `furn-sofa-gaming`, `furn-sofa-club-lounge` (exclusivo `vip_annual`), `furn-lamp-sakura`, `furn-lamp-lava`, `furn-lamp-sun`, `furn-poster-cat`, `furn-poster-trophy`, `furn-poster-window-space`, `furn-corner-vinyl` e `furn-corner-aquarium` — todos com SVG artesanal explícito em `HouseDecorLayer.tsx` (zero fallback genérico).
+  - **`CosmeticArt.tsx` (novo):** `AvatarVectorArt` e `PetVectorArt` em estilo Chibi Toy-3D HD com `useId()` sanitizado, gradientes, brilho especular, olhos piscando, arcos `^ ^` no humor `happy`, postura `sitting` e animação de caminhada — aplicados tanto na Minha Casa (`AvatarCanvas.tsx`) quanto nos cards de palco radial da Loja (`HouseShopModal.tsx`).
+- **Diferenciação Efetiva `vip_annual` vs `vip_lifetime`:**
+  - `vip_monthly`: **R$ 9,90/mês** (`+3` dicas/dia, `1` Escudo/semana).
+  - `vip_annual` (**Clube VIP Anual**): **R$ 49,90/ano** (`Mais completo • 58% OFF`, **`+5` dicas/dia**, **`2` Escudos/semana**, **`+200` estrelas/ano** 1×/ano e **3 exclusivos**: `av-club-cyber`, `pet-phoenix`, `furn-sofa-club-lounge`).
+  - `vip_lifetime` (**VIP Fundador Vitalício**): **R$ 99,90 único** (`Para sempre`, **`+3` dicas/dia eternas**, Selo Coroa Dourada e **3 exclusivos**: `av-eternal-sovereign`, `pet-slime-crown`, `furn-rug-royal-crest`).
+  - Combo `vip_annual` + `vip_lifetime` entrega o melhor dos dois mundos (6 exclusivos + `+5` dicas/dia + `2` Escudos/sem). Itens exclusivos bloqueiam compra por estrelas (`exclusive_required`).
+  - `EnergyModal.tsx` e `ProfileScreen.tsx` exibem comparativo e selos dinâmicos (`Clube VIP Anual`, `VIP Vitalício`, `VIP Vitalício + Clube`, `VIP Mensal`).
+- **Proteção em 3 Camadas na Troca de Celular (Zero Login Obrigatório):**
+  - **Camada 1 (Nativo Android):** `backup_rules.xml`, `data_extraction_rules.xml` (Android 12+) e `AndroidManifest.xml` configurados para Auto Backup/Device Transfer (excluindo `cache/`).
+  - **Camada 2 (Backup Portátil Offline):** `backupService.ts` com export/import de arquivo `.arcade-backup.json` e código `ARC1.<payload>.<sha256>` com verificação estrita de integridade SHA-256 (Web Crypto + fallback JS puro).
+  - **Camada 3 (Cofre na Nuvem Opcional):** `backend/server.mjs` + `syncService.ts` com `FileBackedSyncService` atômico em disco (`SYNC_DATA_DIR`, padrão `./data/vaults` no `.gitignore`), PIN em hash `crypto.scryptSync` + salt 16 bytes + `timingSafeEqual`, rate limit (`10` falhas / `15 min` → `429`), limite `256kb`, endpoints `POST /api/vault/save` e `POST /api/vault/restore`, cliente `cloudVaultService.ts` (com verificação SHA-256 e schema no restore) e modal `BackupVaultModal.tsx` acessível via Perfil e Configurações.
+- **Compliance & Docs:** `privacy.html`, `terms.html` (zero CDNs, Art. 18 LGPD), `PLAY_STORE_CHECKLIST.md`, `.env.example` e `frontend/.env.example` sincronizados com os novos SKUs e Cofre em 3 Camadas.
+
+### Fixed & Polished
+- **`HouseShopModal.tsx`:** barra de recarga rápida agora exibe `Energia Ilimitada (VIP ativo)` quando VIP está ativo (em vez de `Atual: 64 / 50`).
+- **`cosmetics.ts`:** descrição de `out-tuxedo` higienizada (removida menção a `"cassino"`).
+- **Segurança (`cloudVaultService.ts`):** validação de checksum SHA-256 e schema via `parseAndVerifyBackup` adicionada no retorno de `restoreSnapshotFromCloudVault`.
+
+### Tests & QA
+- `node execution/run_full_qa.mjs`: exit `0` (`31/31` arquivos / `247/247` testes Vitest, incluindo `backupVault.test.ts` com 11 testes e novos testes em `cosmetics.test.ts`, `monetization.test.ts` e `retention.test.ts`; PWA `219 entries`, `4576.41 KiB`).
+
 ## [5.0.0] - 2026-12-29
 
 ### Added

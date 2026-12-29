@@ -235,9 +235,9 @@
           atualização: 29 de dezembro de 2026
         </p>
         <div class="summary-box">
-          Resumo direto: todos os 50 jogos funcionam 100% offline, sem conta obrigatória e sem
-          envio do seu progresso para servidores próprios. Anúncios premiados são sempre opcionais
-          e respeitam sua escolha de consentimento.
+          Resumo direto: todos os 50 jogos funcionam 100% offline, sem conta obrigatória e com
+          progresso salvo localmente por padrão. Backup na nuvem (via código anônimo + PIN) e
+          anúncios premiados são sempre opcionais e respeitam sua escolha de consentimento.
         </div>
       </header>
 
@@ -275,7 +275,35 @@
       </section>
 
       <section class="section">
-        <h2>3. Anúncios premiados opcionais (Google AdMob e LGPD/UMP)</h2>
+        <h2>3. Backup e Troca de Celular (3 Camadas Opcionais)</h2>
+        <p>
+          Seu progresso permanece no dispositivo por padrão. Para ajudar você a trocar de celular
+          ou reinstalar o aplicativo sem exigir e-mail, nome ou login, disponibilizamos três
+          camadas de backup:
+        </p>
+        <ul>
+          <li>
+            <strong>Android Auto Backup:</strong> utiliza o recurso nativo de backup automático
+            da sua própria conta Google no aparelho Android (quando ativado nas configurações do
+            sistema). A Milkfed Devs não tem acesso a essa cópia.
+          </li>
+          <li>
+            <strong>Backup Portátil Offline:</strong> permite exportar e importar um arquivo ou
+            código local diretamente no seu dispositivo, validado por verificação de integridade
+            <code>SHA-256</code> (zero servidor envolvido).
+          </li>
+          <li>
+            <strong>Cofre na Nuvem Opcional:</strong> disponível apenas se você optar por
+            utilizá-lo (e quando o endpoint de sincronização estiver habilitado no app). Funciona
+            por meio de um código anônimo (<code>ARC-XXXX-XXXX</code>) e um PIN pessoal. O PIN é
+            armazenado apenas como hash <code>scrypt</code> com <em>salt</em> (nunca em texto puro)
+            e nenhum e-mail, nome, telefone ou login é exigido.
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2>4. Anúncios premiados opcionais (Google AdMob e LGPD/UMP)</h2>
         <p>
           O aplicativo não exibe anúncios obrigatórios entre fases nem interrompe suas partidas.
           Anúncios premiados (<em>Rewarded Ads</em>) via <strong>Google AdMob</strong> existem
@@ -307,7 +335,7 @@
       </section>
 
       <section class="section">
-        <h2>4. Compras na Google Play Store</h2>
+        <h2>5. Compras na Google Play Store</h2>
         <p>
           Assinaturas opcionais (Passe VIP) e pacotes digitais cosméticos ou de estrelas são
           processados exclusivamente pela <strong>Google Play Billing</strong>. A Milkfed Devs
@@ -322,7 +350,7 @@
       </section>
 
       <section class="section">
-        <h2>5. Classificação Livre e proteção de crianças e adolescentes</h2>
+        <h2>6. Classificação Livre e proteção de crianças e adolescentes</h2>
         <p>
           O Offline Arcade Games possui conteúdo casual de classificação <strong>Livre</strong>,
           sem violência gráfica, sem chat entre jogadores, sem apostas e sem dinheiro real. Não
@@ -335,7 +363,7 @@
       </section>
 
       <section class="section">
-        <h2>6. Direitos do titular (Art. 18 da LGPD)</h2>
+        <h2>7. Direitos do titular (Art. 18 da LGPD)</h2>
         <p>Nos termos do Art. 18 da LGPD, você tem direito a:</p>
         <ul>
           <li>Confirmação da existência de tratamento e acesso aos seus dados;</li>
@@ -348,16 +376,17 @@
           </li>
         </ul>
         <p>
-          Como a Milkfed Devs não mantém banco de dados com cadastros pessoais em servidor próprio,
-          a maioria desses direitos é exercida diretamente no seu dispositivo. Para solicitações
-          adicionais ou dúvidas sobre dados tratados por parceiros (Google AdMob / Google Play),
-          escreva para
+          Como a Milkfed Devs não mantém cadastros pessoais vinculados a nome ou e-mail em
+          servidor próprio, a maioria desses direitos é exercida diretamente no seu dispositivo
+          (incluindo apagar o progresso local ou o backup portátil). Caso tenha criado um Cofre na
+          Nuvem opcional ou tenha dúvidas sobre dados tratados por parceiros (Google AdMob /
+          Google Play), escreva para
           <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>.
         </p>
       </section>
 
       <section class="section">
-        <h2>7. Como alterar ou revogar seu consentimento</h2>
+        <h2>8. Como alterar ou revogar seu consentimento</h2>
         <p>Você pode alterar sua preferência de privacidade a qualquer momento:</p>
         <ul>
           <li>
@@ -377,7 +406,7 @@
       </section>
 
       <section class="section">
-        <h2>8. Segurança e alterações nesta Política</h2>
+        <h2>9. Segurança e alterações nesta Política</h2>
         <p>
           Adotamos boas práticas de minimização de dados: o aplicativo solicita apenas as
           permissões técnicas estritamente necessárias (<code>INTERNET</code>,

@@ -1,5 +1,6 @@
 export type CosmeticCategory = 'avatar' | 'outfit' | 'pet';
 export type CosmeticRarity = 'comum' | 'raro' | 'epico' | 'lendario';
+export type CosmeticExclusiveSource = 'vip_annual' | 'vip_lifetime' | 'founder_kit';
 export type HouseRoomThemeId = 'day' | 'night' | 'kitchen' | 'garden';
 
 export interface CosmeticItem {
@@ -13,6 +14,7 @@ export interface CosmeticItem {
   walkImageUrl?: string;
   rarity: CosmeticRarity;
   defaultUnlocked?: boolean;
+  exclusiveTo?: CosmeticExclusiveSource;
 }
 
 export interface HouseRoomTheme {
@@ -119,6 +121,68 @@ export const AVATAR_ITEMS: readonly CosmeticItem[] = [
     walkImageUrl: '/cosmetics/avatars/av-king-walk.webp',
     rarity: 'lendario',
   },
+  {
+    id: 'av-chef',
+    category: 'avatar',
+    name: 'Chef Brioche',
+    description: 'Mestre da confeitaria com toque branco alto, avental listrado e bom humor.',
+    cost: 6,
+    accent: '#EA580C',
+    imageUrl: '/cosmetics/avatars/av-chef.webp',
+    rarity: 'comum',
+  },
+  {
+    id: 'av-skater',
+    category: 'avatar',
+    name: 'Kaito Skate',
+    description: 'Skatista urbano de boné invertido, moletom celeste e shape estiloso.',
+    cost: 10,
+    accent: '#0EA5E9',
+    imageUrl: '/cosmetics/avatars/av-skater.webp',
+    rarity: 'raro',
+  },
+  {
+    id: 'av-mage',
+    category: 'avatar',
+    name: 'Sora Arcana',
+    description: 'Maga estelar de chapéu pontudo com runas luminosas e cajado cristalino.',
+    cost: 18,
+    accent: '#8B5CF6',
+    imageUrl: '/cosmetics/avatars/av-mage.webp',
+    rarity: 'epico',
+  },
+  {
+    id: 'av-pirate',
+    category: 'avatar',
+    name: 'Capitã Brisa',
+    description: 'Navegadora destemida de chapéu tricórnio, capa marinha e tapa-olho charmoso.',
+    cost: 20,
+    accent: '#0D9488',
+    imageUrl: '/cosmetics/avatars/av-pirate.webp',
+    rarity: 'epico',
+  },
+  {
+    id: 'av-club-cyber',
+    category: 'avatar',
+    name: 'Nova Clube',
+    description: 'Visual exclusivo do Clube VIP Anual com jaqueta cyber esmeralda e visor holo.',
+    cost: 0,
+    accent: '#10B981',
+    imageUrl: '/cosmetics/avatars/av-club-cyber.webp',
+    rarity: 'lendario',
+    exclusiveTo: 'vip_annual',
+  },
+  {
+    id: 'av-eternal-sovereign',
+    category: 'avatar',
+    name: 'Soberano Eterno',
+    description: 'Edição Vitalícia com coroa dourada flutuante, manto imperial e aura solar.',
+    cost: 0,
+    accent: '#F59E0B',
+    imageUrl: '/cosmetics/avatars/av-eternal-sovereign.webp',
+    rarity: 'lendario',
+    exclusiveTo: 'vip_lifetime',
+  },
 ];
 
 export const OUTFIT_ITEMS: readonly CosmeticItem[] = [
@@ -157,7 +221,7 @@ export const OUTFIT_ITEMS: readonly CosmeticItem[] = [
     id: 'out-tuxedo',
     category: 'outfit',
     name: 'Grimório Rubi',
-    description: 'Aura escarlate mística com energia clássica de cassino.',
+    description: 'Aura escarlate mística inspirada nos salões clássicos de cartas.',
     cost: 9,
     accent: '#DC2626',
     imageUrl: '/cosmetics/outfits/out-tuxedo.webp',
@@ -268,6 +332,74 @@ export const PET_ITEMS: readonly CosmeticItem[] = [
     imageUrl: '/cosmetics/pets/pet-dragon.webp',
     rarity: 'lendario',
   },
+  {
+    id: 'pet-capy',
+    category: 'pet',
+    name: 'Capivara Zen',
+    description: 'Companheira tranquila e carinhosa que equilibra uma laranjinha na cabeça.',
+    cost: 6,
+    accent: '#B45309',
+    imageUrl: '/cosmetics/pets/pet-capy.webp',
+    rarity: 'comum',
+  },
+  {
+    id: 'pet-panda',
+    category: 'pet',
+    name: 'Panda Bambu',
+    description: 'Urso fofinho de olhos brilhantes que nunca larga seu ramo de bambu.',
+    cost: 11,
+    accent: '#16A34A',
+    imageUrl: '/cosmetics/pets/pet-panda.webp',
+    rarity: 'raro',
+  },
+  {
+    id: 'pet-penguin',
+    category: 'pet',
+    name: 'Pinguim Polar',
+    description: 'Pequeno explorador ártico aquecido por um cachecol listrado azul.',
+    cost: 13,
+    accent: '#0284C7',
+    imageUrl: '/cosmetics/pets/pet-penguin.webp',
+    rarity: 'raro',
+  },
+  {
+    id: 'pet-axolotl',
+    category: 'pet',
+    name: 'Axolote Rosa',
+    description: 'Mascote aquático radiante com guelras rosadas e sorriso contagioso.',
+    cost: 17,
+    accent: '#EC4899',
+    imageUrl: '/cosmetics/pets/pet-axolotl.webp',
+    rarity: 'epico',
+  },
+  {
+    id: 'pet-phoenix',
+    category: 'pet',
+    name: 'Fênix Solar',
+    description: 'Ave mítica exclusiva do Clube VIP Anual com asas douradas e chamas vivas.',
+    cost: 0,
+    accent: '#F97316',
+    imageUrl: '/cosmetics/pets/pet-phoenix.webp',
+    rarity: 'lendario',
+    exclusiveTo: 'vip_annual',
+  },
+  {
+    id: 'pet-slime-crown',
+    category: 'pet',
+    name: 'Slime Coroa',
+    description: 'Mascote Vitalício de gelatina dourada reluzente com coroa real.',
+    cost: 0,
+    accent: '#EAB308',
+    imageUrl: '/cosmetics/pets/pet-slime-crown.webp',
+    rarity: 'lendario',
+    exclusiveTo: 'vip_lifetime',
+  },
+];
+
+export const VIP_ANNUAL_EXCLUSIVE_COSMETICS: readonly string[] = ['av-club-cyber', 'pet-phoenix'];
+export const VIP_LIFETIME_EXCLUSIVE_COSMETICS: readonly string[] = [
+  'av-eternal-sovereign',
+  'pet-slime-crown',
 ];
 
 export const ALL_COSMETICS: readonly CosmeticItem[] = [

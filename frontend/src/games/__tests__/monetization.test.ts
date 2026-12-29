@@ -15,11 +15,14 @@ import {
   createEmptyRewardedAdLog,
   DEFAULT_ENTITLEMENTS,
   DEFAULT_REWARDED_AD_LOG,
+  DEFAULT_WEEKLY_SHIELDS,
   getProductById,
   getRewardedAdCooldownRemaining,
   getRewardedAdRemainingToday,
   getShopProducts,
+  getVipDailyHintsBonus,
   getVipPlans,
+  getWeeklyShieldAllowance,
   GOOGLE_ADMOB_TEST_REWARDED_ID_ANDROID,
   PRODUCT_CATALOG,
   REWARDED_AD_COOLDOWN_MS,
@@ -28,7 +31,12 @@ import {
   REWARDED_ENERGY_BONUS,
   REWARDED_HINTS_BONUS,
   rewardProvider,
+  VIP_ANNUAL_DAILY_HINTS_BONUS,
+  VIP_ANNUAL_STARS_BONUS,
+  VIP_ANNUAL_WEEKLY_SHIELDS,
   VIP_DAILY_HINTS_BONUS,
+  VIP_LIFETIME_DAILY_HINTS_BONUS,
+  VIP_MONTHLY_DAILY_HINTS_BONUS,
   WebSandboxRewardProvider,
   type Entitlements,
   type IRewardProvider,
@@ -74,27 +82,48 @@ describe('monetization-core: catalog & retrocompatibility', () => {
     expect(PRODUCT_CATALOG).toHaveLength(6);
     expect(PRODUCT_CATALOG.map((p) => p.id)).toEqual(expectedIds);
 
-    expect(getProductById('vip_monthly')).toMatchObject({
+    const monthly = getProductById('vip_monthly');
+    const annual = getProductById('vip_annual');
+    const lifetime = getProductById('vip_lifetime');
+
+    expect(monthly).toMatchObject({
       category: 'vip',
+      name: 'VIP Mensal',
       priceLabel: 'R$ 9,90/mês',
       priceBrl: 9.9,
       grantsVip: true,
       consumable: false,
+      dailyHintsBonus: 3,
+      weeklyShields: 1,
     });
-    expect(getProductById('vip_annual')).toMatchObject({
+    expect(annual).toMatchObject({
       category: 'vip',
-      priceLabel: 'R$ 59,90/ano',
-      priceBrl: 59.9,
+      name: 'Clube VIP Anual',
+      priceLabel: 'R$ 49,90/ano',
+      priceBrl: 49.9,
+      badge: 'Mais completo • 58% OFF',
       grantsVip: true,
       consumable: false,
+      dailyHintsBonus: 5,
+      weeklyShields: 2,
+      annualStarsBonus: 200,
+      exclusiveCosmeticIds: ['av-club-cyber', 'pet-phoenix'],
+      exclusiveFurnitureIds: ['furn-sofa-club-lounge'],
     });
-    expect(getProductById('vip_lifetime')).toMatchObject({
+    expect(lifetime).toMatchObject({
       category: 'vip',
-      priceLabel: 'R$ 39,90',
-      priceBrl: 39.9,
+      name: 'VIP Fundador Vitalício',
+      priceLabel: 'R$ 99,90',
+      priceBrl: 99.9,
+      badge: 'Para sempre',
       grantsVip: true,
       consumable: false,
+      dailyHintsBonus: 3,
+      weeklyShields: 1,
+      exclusiveCosmeticIds: ['av-eternal-sovereign', 'pet-slime-crown'],
+      exclusiveFurnitureIds: ['furn-rug-royal-crest'],
     });
+    expect(annual!.priceBrl).toBeLessThan(lifetime!.priceBrl);
     expect(getProductById('pack_founder_kit')).toMatchObject({
       category: 'bundle',
       priceLabel: 'R$ 14,90',
@@ -125,6 +154,54 @@ describe('monetization-core: catalog & retrocompatibility', () => {
     expect(getProductById('missing_sku')).toBeUndefined();
   });
 
+  it('differentiates VIP annual vs lifetime helpers, exclusives, and plan previews', () => {
+    expect(getVipDailyHintsBonus('vip_annual')).toBe(5);
+    expect(getVipDailyHintsBonus('vip_monthly')).toBe(3);
+    expect(getVipDailyHintsBonus('vip_lifetime')).toBe(3);
+    expect(getVipDailyHintsBonus(null)).toBe(0);
+    expect(getVipDailyHintsBonus(undefined)).toBe(0);
+
+    expect(getWeeklyShieldAllowance('vip_annual')).toBe(2);
+    expect(getWeeklyShieldAllowance('vip_monthly')).toBe(1);
+    expect(getWeeklyShieldAllowance('vip_lifetime')).toBe(1);
+    expect(getWeeklyShieldAllowance(null)).toBe(1);
+    expect(getWeeklyShieldAllowance(undefined)).toBe(1);
+
+    const annual = getProductById('vip_annual')!;
+    const lifetime = getProductById('vip_lifetime')!;
+    expect(annual.annualStarsBonus).toBe(200);
+    expect(
+      (annual.exclusiveCosmeticIds?.length ?? 0) + (annual.exclusiveFurnitureIds?.length ?? 0),
+    ).toBe(3);
+    expect(annual.exclusiveCosmeticIds).toEqual(['av-club-cyber', 'pet-phoenix']);
+    expect(annual.exclusiveFurnitureIds).toEqual(['furn-sofa-club-lounge']);
+
+    expect(
+      (lifetime.exclusiveCosmeticIds?.length ?? 0) +
+        (lifetime.exclusiveFurnitureIds?.length ?? 0),
+    ).toBe(3);
+    expect(lifetime.exclusiveCosmeticIds).toEqual(['av-eternal-sovereign', 'pet-slime-crown']);
+    expect(lifetime.exclusiveFurnitureIds).toEqual(['furn-rug-royal-crest']);
+
+    const plans = getVipPlans();
+    expect(plans.find((p) => p.id === 'vip_monthly')).toMatchObject({
+      dailyHintsBonus: 3,
+      weeklyShields: 1,
+      exclusiveItemCount: 0,
+    });
+    expect(plans.find((p) => p.id === 'vip_annual')).toMatchObject({
+      dailyHintsBonus: 5,
+      weeklyShields: 2,
+      annualStarsBonus: 200,
+      exclusiveItemCount: 3,
+    });
+    expect(plans.find((p) => p.id === 'vip_lifetime')).toMatchObject({
+      dailyHintsBonus: 3,
+      weeklyShields: 1,
+      exclusiveItemCount: 3,
+    });
+  });
+
   it('exports the expected economy constants and official AdMob test ID fallback', () => {
     expect(REWARDED_AD_COOLDOWN_MS).toBe(120_000);
     expect(REWARDED_AD_MAX_ENERGY_PER_DAY).toBe(6);
@@ -132,6 +209,12 @@ describe('monetization-core: catalog & retrocompatibility', () => {
     expect(REWARDED_ENERGY_BONUS).toBe(15);
     expect(REWARDED_HINTS_BONUS).toBe(2);
     expect(VIP_DAILY_HINTS_BONUS).toBe(3);
+    expect(VIP_MONTHLY_DAILY_HINTS_BONUS).toBe(3);
+    expect(VIP_ANNUAL_DAILY_HINTS_BONUS).toBe(5);
+    expect(VIP_LIFETIME_DAILY_HINTS_BONUS).toBe(3);
+    expect(VIP_ANNUAL_STARS_BONUS).toBe(200);
+    expect(VIP_ANNUAL_WEEKLY_SHIELDS).toBe(2);
+    expect(DEFAULT_WEEKLY_SHIELDS).toBe(1);
     expect(GOOGLE_ADMOB_TEST_REWARDED_ID_ANDROID).toBe(
       'ca-app-pub-3940256099942544/5224354917',
     );

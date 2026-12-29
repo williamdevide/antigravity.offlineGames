@@ -91,9 +91,9 @@ Configure os produtos exatamente com os IDs abaixo (sincronizados com `frontend/
 
 | Product ID (SKU) | Tipo na Play Console | Nome amigável | Preço BRL | Conteúdo / Política Ética |
 | --- | --- | --- | --- | --- |
-| `vip_monthly` | Assinatura (mensal) | Passe VIP Mensal | R$ 9,90/mês | Energia/dicas bônus diárias e benefícios VIP sem anúncios opcionais. |
-| `vip_annual` | Assinatura (anual) | Passe VIP Anual | R$ 59,90/ano | Mesmos benefícios do VIP Mensal com desconto anual (melhor valor). |
-| `vip_lifetime` | Produto único (não consumível) | Passe VIP Vitalício | R$ 39,90 | Benefícios VIP permanentes vinculados à conta Google Play. |
+| `vip_monthly` | Assinatura (mensal) | VIP Mensal | R$ 9,90/mês | Energia ∞, zero anúncios, `+3` dicas extras/dia e `1` Escudo de Ofensiva/semana. |
+| `vip_annual` | Assinatura (anual) | Clube VIP Anual | R$ 49,90/ano | ~R$ 4,16/mês (58% OFF), Energia ∞, zero anúncios, `+5` dicas/dia, `2` Escudos/semana, `+200` estrelas/ano e 3 exclusivos do Clube (`av-club-cyber`, `pet-phoenix`, `furn-sofa-club-lounge`). |
+| `vip_lifetime` | Produto único (não consumível) | VIP Fundador Vitalício | R$ 99,90 | Compra única sem mensalidades, Energia ∞, zero anúncios, `+3` dicas/dia eternas, Selo Coroa Dourada Vitalícia e 3 exclusivos Vitalício (`av-eternal-sovereign`, `pet-slime-crown`, `furn-rug-royal-crest`). |
 | `pack_founder_kit` | Produto único (não consumível) | Kit Fundador | R$ 14,90 | Kit cosmético exclusivo + 150 ⭐ + 5 💡 (100% não-P2W). |
 | `pack_stars_100` | Produto único (consumível) | Pacote 100 Estrelas | R$ 4,90 | Entrega imediata de +100 estrelas virtuais recreativas. |
 | `pack_stars_300` | Produto único (consumível) | Pacote 300 Estrelas | R$ 11,90 | Entrega imediata de +300 estrelas virtuais recreativas. |
@@ -112,7 +112,8 @@ Configure os produtos exatamente com os IDs abaixo (sincronizados com `frontend/
 
 | Pergunta da Play Console | Resposta recomendada |
 | --- | --- |
-| O app coleta ou compartilha algum dos tipos de dados exigidos? | **Sim** (somente por meio de SDKs de terceiros: Google AdMob para anúncios opcionais e Google Play Billing para compras). Nenhum dado é coletado em servidores próprios da Milkfed Devs. |
+| O app coleta ou compartilha algum dos tipos de dados exigidos? | **Sim** (SDKs de terceiros: Google AdMob para anúncios opcionais e Google Play Billing para compras; e, somente se o usuário ativar manualmente o Cofre na Nuvem opcional, um snapshot de progresso de jogo vinculado a código anônimo `ARC-XXXX-XXXX` + hash `scrypt` do PIN). Nenhum e-mail, nome ou login é coletado. |
+| Backup em 3 camadas | **Android Auto Backup** (conta Google do aparelho), **Backup Portátil Offline** (arquivo/código local assinado SHA-256, zero servidor) e **Cofre na Nuvem Opcional** (`VITE_CLOUD_SYNC_URL` / `SYNC_DATA_DIR`, sem dados pessoais). |
 | Todos os dados coletados são criptografados em trânsito? | **Sim** (HTTPS/TLS pelos SDKs do Google). |
 | O app permite criar conta? | **Não** (100% sem login/conta obrigatória). |
 | O usuário pode solicitar exclusão de dados / revogar consentimento? | **Sim** — consentimento revogável em *Perfil → Configurações → Privacidade e Anúncios*, dados locais apagáveis nas configurações do Android/app e suporte em `suporte@milkfeddevs.com`. |
@@ -196,6 +197,8 @@ Configure em **GitHub → Settings → Secrets and variables → Actions**:
 | `VITE_MONETIZATION_MODE` | Variable | `sandbox` (testes) ou `native` (produção Android) | Recomendado (`sandbox` padrão) |
 | `VITE_BILLING_PROVIDER` | Variable | `sandbox` (testes) ou `play_billing` (quando ativado) | Recomendado (`sandbox` padrão) |
 | `VITE_SUPPORT_EMAIL` | Variable | `suporte@milkfeddevs.com` | Opcional |
+| `VITE_CLOUD_SYNC_URL` | Variable | Vazio (desabilitado) ou URL HTTPS do Cofre na Nuvem opcional | Opcional |
+| `SYNC_DATA_DIR` | Env (backend) | `./data/vaults` (diretório de persistência dos cofres anônimos) | Opcional (backend) |
 
 > **Atenção:** nunca use IDs reais do AdMob para clicar nos próprios anúncios durante testes. Cadastre seu dispositivo como *Test Device* no console do AdMob ou mantenha os IDs de teste do Google.
 

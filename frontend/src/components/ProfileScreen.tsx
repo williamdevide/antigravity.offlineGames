@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   Check,
   ChevronRight,
+  Cloud,
   Code2,
   Crown,
   FileText,
@@ -22,7 +23,11 @@ import {
 } from 'lucide-react';
 import { ALL_GAME_IDS, GAMES_CATALOG, THEME_OPTIONS } from '../types/game';
 import { ACHIEVEMENTS_CATALOG, MAX_ENERGY, getLocalDateKey } from '../data/retention';
-import { VIP_DAILY_HINTS_BONUS, rewardProvider } from '../services/rewardProvider';
+import {
+  getVipDailyHintsBonus,
+  getWeeklyShieldAllowance,
+  rewardProvider,
+} from '../services/rewardProvider';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { getCosmeticById } from '../data/cosmetics';
 import { audioEngine } from '../utils/audio';
@@ -38,6 +43,7 @@ interface ProfileScreenProps {
   onOpenSettings: () => void;
   onOpenDeveloper: () => void;
   onOpenTerms: () => void;
+  onOpenBackup?: () => void;
   dailyBadgeCount?: number;
 }
 
@@ -48,6 +54,7 @@ export function ProfileScreen({
   onOpenSettings,
   onOpenDeveloper,
   onOpenTerms,
+  onOpenBackup,
   dailyBadgeCount = 0,
 }: ProfileScreenProps) {
   const {
@@ -59,7 +66,9 @@ export function ProfileScreen({
     lostStars,
     energy,
     entitlements,
+    vipPlanId,
     ownedProductIds,
+    cloudVaultCode,
     lastVipDailyHintsDate,
     dailyStreak,
     claimedAchievementIds,
@@ -78,6 +87,42 @@ export function ProfileScreen({
   const isVip = entitlements.tier === 'vip';
   const todayKey = getLocalDateKey();
   const vipHintsClaimedToday = isVip && lastVipDailyHintsDate === todayKey;
+  const hasAnnualVip =
+    vipPlanId === 'vip_annual' || ownedProductIds.includes('vip_annual');
+  const hasLifetimeVip =
+    vipPlanId === 'vip_lifetime' || ownedProductIds.includes('vip_lifetime');
+  const effectiveHintsPlanId = hasAnnualVip
+    ? 'vip_annual'
+    : hasLifetimeVip
+      ? 'vip_lifetime'
+      : (vipPlanId ?? entitlements.activePlanId ?? 'vip_monthly');
+  const vipDailyHintsCount = getVipDailyHintsBonus(effectiveHintsPlanId) || 3;
+  const vipWeeklyShields = getWeeklyShieldAllowance(effectiveHintsPlanId);
+
+  const vipBadgeMeta =
+    ownedProductIds.includes('vip_annual') && ownedProductIds.includes('vip_lifetime')
+      ? {
+          label: 'VIP Vitalício + Clube',
+          detail: `+${vipDailyHintsCount} dicas diárias • ${vipWeeklyShields} Escudos/sem`,
+          badgeCls: 'bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950',
+        }
+      : vipPlanId === 'vip_lifetime'
+        ? {
+            label: 'VIP Vitalício',
+            detail: `Coroa Dourada • +${vipDailyHintsCount} dicas diárias`,
+            badgeCls: 'bg-amber-400 text-slate-950',
+          }
+        : hasAnnualVip
+          ? {
+              label: 'Clube VIP Anual',
+              detail: `+${vipDailyHintsCount} dicas diárias • ${vipWeeklyShields} Escudos/sem`,
+              badgeCls: 'bg-emerald-400 text-slate-950',
+            }
+          : {
+              label: 'VIP Mensal',
+              detail: `+${vipDailyHintsCount} dicas diárias VIP`,
+              badgeCls: 'bg-sky-400 text-slate-950',
+            };
 
   const handleRestorePurchases = async () => {
     if (restoring) return;
@@ -185,7 +230,7 @@ export function ProfileScreen({
       </header>
 
       {/* Conteúdo rolável com folga inferior para a BottomNavBar */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pt-3.5 pb-8">
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3.5 pt-3.5 pb-8">
         <div className="mx-auto flex w-full max-w-md flex-col gap-4">
           {/* Card Hero do Jogador */}
           <motion.section
@@ -225,10 +270,10 @@ export function ProfileScreen({
                   {isVip && (
                     <span
                       data-profile-vip-badge="true"
-                      className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[13px] font-black text-slate-950 shadow-xs"
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-black shadow-xs ${vipBadgeMeta.badgeCls}`}
                     >
                       <Crown className="h-3.5 w-3.5 shrink-0" />
-                      <span>VIP Apoiador</span>
+                      <span>{vipBadgeMeta.label}</span>
                     </span>
                   )}
                 </div>
@@ -254,13 +299,13 @@ export function ProfileScreen({
                         triggerHaptic(12);
                       }
                     }}
-                    className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-emerald-500/25 px-2.5 py-1 text-[13px] font-extrabold text-emerald-100 backdrop-blur-xs"
+                    className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-500/25 px-3 py-1.5 text-[13px] font-extrabold text-emerald-100 backdrop-blur-xs"
                   >
                     <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-300" />
                     <span>
                       {vipHintsClaimedToday
-                        ? `+${VIP_DAILY_HINTS_BONUS} dicas VIP resgatadas hoje`
-                        : `Resgatar +${VIP_DAILY_HINTS_BONUS} dicas diárias VIP`}
+                        ? `+${vipDailyHintsCount} dicas VIP resgatadas hoje`
+                        : `Resgatar +${vipDailyHintsCount} dicas diárias VIP`}
                     </span>
                   </button>
                 )}
@@ -273,7 +318,7 @@ export function ProfileScreen({
                     triggerHaptic(10);
                     onOpenHouse();
                   }}
-                  className="arcade-btn-3d mt-2.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-b-[#C2410C] bg-[#FF6B00] px-3 py-1.5 text-[13px] font-black text-white shadow-sm"
+                  className="arcade-btn-3d mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-b-[#C2410C] bg-[#FF6B00] px-3 py-1.5 text-[13px] font-black text-white shadow-sm"
                 >
                   <Home className="h-3.5 w-3.5" />
                   <span>Personalizar Casa</span>
@@ -565,8 +610,40 @@ export function ProfileScreen({
                   </p>
                   <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                     {isVip
-                      ? `VIP Apoiador ativo • +${VIP_DAILY_HINTS_BONUS} dicas diárias`
+                      ? `${vipBadgeMeta.label} • ${vipBadgeMeta.detail}`
                       : 'Recarga grátis, anúncio opcional e planos VIP'}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              data-profile-backup-btn="true"
+              onClick={() => {
+                audioEngine.playTap();
+                triggerHaptic(8);
+                onOpenBackup?.();
+              }}
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 text-left transition-colors active:bg-[var(--surface-muted)]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="milkfed-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border text-sky-600 dark:text-sky-400">
+                  <Cloud className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-black">
+                    Backup &amp; Troca de Celular
+                  </p>
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
+                    {cloudVaultCode ? (
+                      <span className="font-mono font-bold text-[var(--text-primary)]">
+                        {cloudVaultCode}
+                      </span>
+                    ) : (
+                      'Proteja compras e progresso'
+                    )}
                   </p>
                 </div>
               </div>

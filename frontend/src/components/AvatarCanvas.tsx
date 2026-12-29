@@ -6,6 +6,7 @@ import {
   type HouseRoomThemeId,
 } from '../data/cosmetics';
 import type { HousePose } from '../utils/housePhysics';
+import { AvatarVectorArt, PetVectorArt } from './CosmeticArt';
 
 export type CharacterMood = 'idle' | 'happy' | 'sad';
 
@@ -71,7 +72,6 @@ export function AvatarCharacter({
   size = 84,
   className = '',
 }: AvatarCharacterProps) {
-  const avatar = getCosmeticById(avatarId);
   const outfit = getCosmeticById(outfitId);
   const aura = OUTFIT_AURA[outfitId] ?? OUTFIT_AURA['out-casual'];
   const height = Math.round(size * (400 / 320));
@@ -154,7 +154,7 @@ export function AvatarCharacter({
         style={{ transformOrigin: '50% 100%' }}
         className="relative z-10 h-full w-full"
       >
-        {/* Sprite RGBA de corpo inteiro (estático ou spritesheet 4 quadros em movimento) */}
+        {/* Ilustração vetorial Chibi Toy-3D HD */}
         <div
           style={{
             transform: flipX ? 'scaleX(-1)' : undefined,
@@ -162,22 +162,13 @@ export function AvatarCharacter({
           }}
           className="relative h-full w-full overflow-hidden"
         >
-          {walking && !isPickedUp && !isSitting && avatar?.walkImageUrl ? (
-            <img
-              src={avatar.walkImageUrl}
-              alt={avatar.name}
-              draggable={false}
-              style={{ width: '400%', maxWidth: 'none' }}
-              className="animate-sprite-walk-4 h-full object-contain object-left-bottom"
-            />
-          ) : (
-            <img
-              src={avatar?.imageUrl ?? '/cosmetics/avatars/av-astro.webp'}
-              alt={avatar?.name ?? 'Avatar Anime'}
-              draggable={false}
-              className="h-full w-full object-contain object-bottom"
-            />
-          )}
+          <AvatarVectorArt
+            avatarId={avatarId}
+            mood={mood}
+            walking={walking && !isPickedUp && !isSitting}
+            pose={pose}
+            className="h-full w-full"
+          />
         </div>
       </motion.div>
 
@@ -263,8 +254,6 @@ export function PetCompanion({
   size = 56,
   className = '',
 }: PetCompanionProps) {
-  const pet = getCosmeticById(petId);
-  const hasWalkSheet = Boolean(pet?.walkImageUrl);
   const isPickedUp = pose === 'pickedUp';
   const isSitting = pose === 'sitting';
 
@@ -273,9 +262,7 @@ export function PetCompanion({
     : isSitting
       ? { y: [4, 5, 4], scaleY: [0.92, 0.94, 0.92], scaleX: 1.04, rotate: 0 }
       : walking
-        ? hasWalkSheet
-          ? { y: [0, -3, 0], rotate: 0, scaleY: 1, scaleX: 1 }
-          : { y: [0, -7, 0], rotate: [-4, 4, -4], scaleY: [0.95, 1.05, 0.95], scaleX: 1 }
+        ? { y: [0, -6, 0], rotate: [-3.5, 3.5, -3.5], scaleY: [0.96, 1.04, 0.96], scaleX: 1 }
         : mood === 'happy'
           ? { y: [0, -7, 0], rotate: [0, 5, -5, 0], scaleY: 1, scaleX: 1 }
           : mood === 'sad'
@@ -333,22 +320,13 @@ export function PetCompanion({
           }}
           className="relative h-full w-full overflow-hidden"
         >
-          {walking && !isPickedUp && !isSitting && pet?.walkImageUrl ? (
-            <img
-              src={pet.walkImageUrl}
-              alt={pet.name}
-              draggable={false}
-              style={{ width: '400%', maxWidth: 'none' }}
-              className="animate-sprite-walk-4 h-full object-contain object-left-bottom"
-            />
-          ) : (
-            <img
-              src={pet?.imageUrl ?? '/cosmetics/pets/pet-cat.webp'}
-              alt={pet?.name ?? 'Pet'}
-              draggable={false}
-              className="h-full w-full object-contain object-bottom"
-            />
-          )}
+          <PetVectorArt
+            petId={petId}
+            mood={mood}
+            walking={walking && !isPickedUp && !isSitting}
+            pose={pose}
+            className="h-full w-full"
+          />
         </div>
       </motion.div>
 

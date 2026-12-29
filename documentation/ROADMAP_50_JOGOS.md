@@ -1,7 +1,7 @@
 # Roadmap — Offline Arcade Games (Meta: 50 Jogos + Play Store)
 
 > Documento vivo de planejamento salvo para continuidade entre máquinas.
-> **Estado atual:** `v5.0.0` (`main`) • **8/8 fases concluídas** • **50/50 jogos jogáveis 100% offline** + Capacitor 7 Android • Produção: `https://arcade.147.15.2.73.sslip.io`
+> **Estado atual:** `v5.1.0` (`main`) • **8/8 fases concluídas** • **50/50 jogos offline** + **12/12/30 cosméticos HD**, **Clube VIP Anual vs Vitalício** e **Cofre 3 Camadas** • Produção: `https://arcade.147.15.2.73.sslip.io`
 
 ---
 

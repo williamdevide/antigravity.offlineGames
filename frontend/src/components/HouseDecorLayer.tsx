@@ -78,7 +78,7 @@ interface FurnitureSvgPreviewProps {
 }
 
 /**
- * Renderiza um SVG artesanal nítido e colorido para cada um dos 16 móveis de `furniture.ts`,
+ * Renderiza um SVG artesanal nítido e colorido para cada um dos 30 móveis de `furniture.ts`,
  * usando `item.accent` e `item.secondary` sem depender de imagens externas.
  */
 export function FurnitureSvgPreview({
@@ -249,6 +249,100 @@ export function FurnitureSvgPreview({
         </svg>
       );
 
+    case 'furn-rug-tatami':
+      return (
+        <svg viewBox="0 0 180 64" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-tat`} x1="16" y1="10" x2="164" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor={secondary} />
+              <stop offset="55%" stopColor="#BEF264" />
+              <stop offset="100%" stopColor="#A3E635" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="90" cy="57" rx="82" ry="6" fill="#0F172A" fillOpacity="0.34" />
+          {/* Dark green cloth tatami border */}
+          <path d="M18 10 H162 L171 52 H9 Z" fill={accent} stroke="#14532D" strokeWidth="2.2" strokeLinejoin="round" />
+          {/* Inner woven reed mat */}
+          <path d="M26 14 H154 L161 48 H19 Z" fill={`url(#${uid}-tat)`} stroke="#4D7C0F" strokeWidth="1.2" />
+          {/* Fine bamboo weave lines */}
+          {[20, 26, 32, 38, 44].map((y) => (
+            <line key={y} x1="22" y1={y} x2="158" y2={y} stroke="#4D7C0F" strokeOpacity="0.26" strokeWidth="1.2" />
+          ))}
+          {/* Center split seam with green binding */}
+          <line x1="90" y1="14" x2="90" y2="48" stroke={accent} strokeWidth="5" />
+          <line x1="90" y1="14" x2="90" y2="48" stroke="#D9F99D" strokeWidth="1.2" strokeDasharray="3 3" />
+          {/* Subtle zenith leaf emblem */}
+          <ellipse cx="56" cy="31" rx="9" ry="4" transform="rotate(-14 56 31)" fill={accent} fillOpacity="0.24" />
+          <ellipse cx="124" cy="31" rx="9" ry="4" transform="rotate(14 124 31)" fill={accent} fillOpacity="0.24" />
+        </svg>
+      );
+
+    case 'furn-rug-cloud':
+      return (
+        <svg viewBox="0 0 180 64" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-cld`} x1="16" y1="10" x2="164" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="65%" stopColor={secondary} />
+              <stop offset="100%" stopColor={accent} stopOpacity="0.85" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="90" cy="56" rx="80" ry="6.5" fill="#0F172A" fillOpacity="0.25" />
+          {/* Fluffy cloud silhouette */}
+          <path
+            d="M36 52 C14 52 8 38 22 30 C24 14 48 10 62 19 C76 6 106 6 120 19 C136 10 158 16 158 30 C172 38 166 52 144 52 Z"
+            fill={`url(#${uid}-cld)`}
+            stroke={accent}
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+          {/* Plush inner shine */}
+          <path
+            d="M44 45 C30 45 27 36 37 31 C40 21 56 18 67 25 C78 16 102 16 113 25 C124 18 140 21 143 31 C153 36 150 45 136 45 Z"
+            fill="#FFFFFF"
+            fillOpacity="0.58"
+          />
+          {/* Tiny sky stars */}
+          <circle cx="58" cy="34" r="2.2" fill={accent} />
+          <circle cx="122" cy="34" r="2.2" fill={accent} />
+          <polygon points="90,26 92.2,31.5 98,32 93.5,35.6 95,41 90,38 85,41 86.5,35.6 82,32 87.8,31.5" fill="#FEF08A" stroke={accent} strokeWidth="1" />
+        </svg>
+      );
+
+    case 'furn-rug-royal-crest':
+      return (
+        <svg viewBox="0 0 180 64" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-rc`} x1="16" y1="8" x2="164" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#991B1B" />
+              <stop offset="50%" stopColor={secondary} />
+              <stop offset="100%" stopColor="#450A0A" />
+            </linearGradient>
+            <linearGradient id={`${uid}-rgold`} x1="20" y1="10" x2="160" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FEF08A" />
+              <stop offset="50%" stopColor={accent} />
+              <stop offset="100%" stopColor="#B45309" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="90" cy="57" rx="84" ry="6.5" fill="#0F172A" fillOpacity="0.4" />
+          {/* Gilded fringes */}
+          {[18, 25, 32, 39, 46].map((y) => (
+            <g key={y} stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round">
+              <line x1="6" y1={y} x2="16" y2={y} />
+              <line x1="164" y1={y} x2="174" y2={y} />
+            </g>
+          ))}
+          <path d="M22 10 H158 L168 52 H12 Z" fill={`url(#${uid}-rc)`} stroke={`url(#${uid}-rgold)`} strokeWidth="3.2" strokeLinejoin="round" />
+          <path d="M30 16 H150 L158 46 H22 Z" fill="none" stroke="#FEF08A" strokeWidth="1.5" strokeDasharray="6 3" />
+          {/* Imperial medallion crest */}
+          <ellipse cx="90" cy="31" rx="26" ry="13" fill={secondary} stroke="#FACC15" strokeWidth="2.4" />
+          <path d="M77 35 L75 24 L84 29 L90 21 L96 29 L105 24 L103 35 Z" fill="#FEF08A" stroke="#92400E" strokeWidth="1.4" strokeLinejoin="round" />
+          <circle cx="90" cy="29" r="2.2" fill="#EF4444" />
+          <circle cx="44" cy="31" r="3" fill="#FACC15" />
+          <circle cx="136" cy="31" r="3" fill="#FACC15" />
+        </svg>
+      );
+
     /* =========================== SOFAS (120x80) =========================== */
     case 'furn-sofa-puff':
       return (
@@ -398,6 +492,100 @@ export function FurnitureSvgPreview({
         </svg>
       );
 
+    case 'furn-sofa-hammock':
+      return (
+        <svg viewBox="0 0 120 80" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-ham`} x1="18" y1="30" x2="102" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor={secondary} />
+              <stop offset="50%" stopColor={accent} />
+              <stop offset="100%" stopColor="#0F766E" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="74" rx="50" ry="4.8" fill="#0F172A" fillOpacity="0.3" />
+          {/* Wooden hammock stand frame */}
+          <path d="M12 72 L24 22 M108 72 L96 22 M14 68 H106" stroke="#92400E" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Support ropes */}
+          <line x1="24" y1="24" x2="36" y2="40" stroke="#FDE68A" strokeWidth="2.2" />
+          <line x1="96" y1="24" x2="84" y2="40" stroke="#FDE68A" strokeWidth="2.2" />
+          {/* Curved tropical striped cloth */}
+          <path d="M26 30 C44 62 76 62 94 30 C82 36 38 36 26 30 Z" fill={`url(#${uid}-ham)`} stroke="#FFFBEB" strokeWidth="2" strokeLinejoin="round" />
+          {/* Woven stripes */}
+          <path d="M38 37 Q60 54 82 37" stroke="#FEF08A" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+          <path d="M44 43 Q60 56 76 43" stroke={secondary} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          {/* Cozy pillow */}
+          <ellipse cx="38" cy="36" rx="9" ry="6" transform="rotate(24 38 36)" fill="#FFFBEB" stroke={accent} strokeWidth="1.8" />
+          {/* Stand end caps */}
+          <circle cx="24" cy="22" r="4" fill="#FACC15" stroke="#78350F" strokeWidth="1.4" />
+          <circle cx="96" cy="22" r="4" fill="#FACC15" stroke="#78350F" strokeWidth="1.4" />
+        </svg>
+      );
+
+    case 'furn-sofa-gaming':
+      return (
+        <svg viewBox="0 0 120 80" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-gam`} x1="18" y1="10" x2="102" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="74" rx="50" ry="5" fill="#0F172A" fillOpacity="0.4" />
+          {/* Neon cyan underglow */}
+          <ellipse cx="60" cy="67" rx="44" ry="4" fill={accent} fillOpacity="0.45" />
+          {/* Feet */}
+          <rect x="20" y="63" width="10" height="8" rx="2.5" fill="#0F172A" stroke={accent} strokeWidth="1.5" />
+          <rect x="90" y="63" width="10" height="8" rx="2.5" fill="#0F172A" stroke={accent} strokeWidth="1.5" />
+          {/* High ergonomic backrest */}
+          <path d="M22 46 L18 18 C18 12 24 10 30 10 H90 C96 10 102 12 102 18 L98 46 Z" fill={`url(#${uid}-gam)`} stroke={accent} strokeWidth="2.4" strokeLinejoin="round" />
+          {/* LED V-stripes */}
+          <path d="M36 16 L46 42 M84 16 L74 42" stroke={accent} strokeWidth="3" strokeLinecap="round" />
+          {/* Headrest cushion */}
+          <rect x="44" y="13" width="32" height="10" rx="5" fill="#1E293B" stroke="#22D3EE" strokeWidth="1.8" />
+          {/* Seat cushions */}
+          <rect x="18" y="42" width="84" height="20" rx="6" fill={`url(#${uid}-gam)`} stroke={accent} strokeWidth="2" />
+          <line x1="60" y1="44" x2="60" y2="60" stroke="#475569" strokeWidth="1.8" />
+          {/* Side gaming armrests */}
+          <rect x="9" y="34" width="13" height="28" rx="5" fill={secondary} stroke={accent} strokeWidth="2" />
+          <rect x="98" y="34" width="13" height="28" rx="5" fill={secondary} stroke={accent} strokeWidth="2" />
+          <line x1="15.5" y1="39" x2="15.5" y2="57" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" />
+          <line x1="104.5" y1="39" x2="104.5" y2="57" stroke="#22D3EE" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'furn-sofa-club-lounge':
+      return (
+        <svg viewBox="0 0 120 80" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-clb`} x1="16" y1="12" x2="104" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#34D399" />
+              <stop offset="48%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="74" rx="53" ry="5.5" fill="#0F172A" fillOpacity="0.38" />
+          {/* Gold brass tapered legs */}
+          <rect x="20" y="63" width="8" height="10" rx="3" fill="#FACC15" stroke="#92400E" strokeWidth="1.2" />
+          <rect x="92" y="63" width="8" height="10" rx="3" fill="#FACC15" stroke="#92400E" strokeWidth="1.2" />
+          {/* Sculpted emerald VIP lounge backrest */}
+          <path d="M16 44 C14 22 28 12 60 12 C92 12 106 22 104 44 Z" fill={`url(#${uid}-clb)`} stroke="#FACC15" strokeWidth="2.8" strokeLinejoin="round" />
+          {/* Vertical fluted velvet seams */}
+          {[36, 48, 60, 72, 84].map((x) => (
+            <line key={x} x1={x} y1="16" x2={x} y2="42" stroke={secondary} strokeOpacity="0.55" strokeWidth="2" />
+          ))}
+          {/* Velvet seat */}
+          <rect x="16" y="42" width="88" height="20" rx="8" fill={accent} stroke="#FACC15" strokeWidth="2.2" />
+          <rect x="24" y="45" width="72" height="5" rx="2.5" fill="#FFFFFF" fillOpacity="0.22" />
+          {/* Gold diamond VIP crest */}
+          <polygon points="60,8 65,14 60,20 55,14" fill="#FEF08A" stroke="#92400E" strokeWidth="1.3" />
+          {/* Curved plush armrests */}
+          <rect x="9" y="34" width="14" height="28" rx="7" fill={secondary} stroke="#FACC15" strokeWidth="2" />
+          <rect x="97" y="34" width="14" height="28" rx="7" fill={secondary} stroke="#FACC15" strokeWidth="2" />
+          {/* Golden trim base */}
+          <rect x="17" y="59" width="86" height="5" rx="2.5" fill="#FACC15" />
+        </svg>
+      );
+
     /* =========================== LAMPS (84x98) =========================== */
     case 'furn-lamp-cozy':
       return (
@@ -526,6 +714,114 @@ export function FurnitureSvgPreview({
         </svg>
       );
 
+    case 'furn-lamp-sakura':
+      return (
+        <svg viewBox="0 0 84 98" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <radialGradient id={`${uid}-skglow`} cx="50%" cy="54%" r="48%">
+              <stop offset="0%" stopColor="#FBCFE8" stopOpacity="0.72" />
+              <stop offset="65%" stopColor={accent} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={`${uid}-sk`} cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stopColor="#FFF1F2" />
+              <stop offset="60%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </radialGradient>
+          </defs>
+          <circle cx="42" cy="54" r="38" fill={`url(#${uid}-skglow)`} />
+          {/* Cord */}
+          <rect x="34" y="2" width="16" height="5" rx="2.5" fill={secondary} />
+          <line x1="42" y1="7" x2="42" y2="23" stroke="#475569" strokeWidth="2.4" />
+          {/* Top & bottom lacquer caps */}
+          <rect x="28" y="22" width="28" height="7" rx="3.5" fill={secondary} stroke="#FCE7F3" strokeWidth="1.2" />
+          {/* Round paper lantern */}
+          <ellipse cx="42" cy="52" rx="26" ry="24" fill={`url(#${uid}-sk)`} stroke={secondary} strokeWidth="2" />
+          {/* Lantern ribs */}
+          <path d="M18 44 Q42 36 66 44 M16 52 Q42 46 68 52 M19 61 Q42 56 65 61" stroke="#FCE7F3" strokeOpacity="0.55" strokeWidth="1.4" fill="none" />
+          {/* Sakura blossom motifs */}
+          <circle cx="34" cy="48" r="4.2" fill="#FFFFFF" fillOpacity="0.88" />
+          <circle cx="51" cy="56" r="3.6" fill="#FFFFFF" fillOpacity="0.85" />
+          <circle cx="42" cy="42" r="2.6" fill="#FEF08A" />
+          {/* Bottom cap & silk tassel */}
+          <rect x="30" y="73" width="24" height="6" rx="3" fill={secondary} />
+          <line x1="42" y1="79" x2="42" y2="92" stroke={accent} strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="42" cy="83" r="2.6" fill="#FEF08A" />
+        </svg>
+      );
+
+    case 'furn-lamp-lava':
+      return (
+        <svg viewBox="0 0 84 98" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-lv`} x1="28" y1="22" x2="56" y2="76" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#9333EA" />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+            <radialGradient id={`${uid}-lvglow`} cx="50%" cy="54%" r="48%">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.62" />
+              <stop offset="100%" stopColor={secondary} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="42" cy="54" r="36" fill={`url(#${uid}-lvglow)`} />
+          <rect x="34" y="2" width="16" height="5" rx="2.5" fill="#475569" />
+          <line x1="42" y1="7" x2="42" y2="20" stroke="#64748B" strokeWidth="2.4" />
+          {/* Chrome top cap */}
+          <path d="M32 20 H52 L56 30 H28 Z" fill="#94A3B8" stroke="#1E293B" strokeWidth="1.8" strokeLinejoin="round" />
+          {/* Glass lava cylinder */}
+          <path d="M28 30 H56 L61 72 H23 Z" fill={`url(#${uid}-lv)`} stroke="#FDE68A" strokeOpacity="0.7" strokeWidth="2" strokeLinejoin="round" />
+          {/* Glowing floating lava blobs */}
+          <ellipse cx="38" cy="64" rx="10" ry="7" fill={accent} />
+          <ellipse cx="47" cy="49" rx="8" ry="10" fill="#FBBF24" />
+          <circle cx="35" cy="40" r="5" fill={accent} />
+          <circle cx="49" cy="66" r="4.5" fill="#FEF08A" />
+          {/* Specular glass reflection */}
+          <path d="M31 34 L27 68" stroke="#FFFFFF" strokeOpacity="0.48" strokeWidth="2.8" strokeLinecap="round" />
+          {/* Chrome bottom cap */}
+          <path d="M23 72 H61 L55 86 H29 Z" fill="#94A3B8" stroke="#1E293B" strokeWidth="1.8" strokeLinejoin="round" />
+          <rect x="32" y="85" width="20" height="4" rx="2" fill="#475569" />
+        </svg>
+      );
+
+    case 'furn-lamp-sun':
+      return (
+        <svg viewBox="0 0 84 98" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <radialGradient id={`${uid}-sung`} cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
+              <stop offset="40%" stopColor={accent} stopOpacity="0.48" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={`${uid}-sunb`} cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="45%" stopColor={secondary} />
+              <stop offset="100%" stopColor={accent} />
+            </radialGradient>
+          </defs>
+          <circle cx="42" cy="54" r="41" fill={`url(#${uid}-sung)`} />
+          <rect x="33" y="2" width="18" height="5" rx="2.5" fill="#B45309" />
+          <line x1="42" y1="7" x2="42" y2="22" stroke="#F59E0B" strokeWidth="2.6" />
+          {/* Golden starburst rays */}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <line
+              key={deg}
+              x1="42"
+              y1="54"
+              x2={42 + Math.cos((deg * Math.PI) / 180) * 33}
+              y2={54 + Math.sin((deg * Math.PI) / 180) * 33}
+              stroke="#FACC15"
+              strokeWidth={deg % 90 === 0 ? '4' : '2.8'}
+              strokeLinecap="round"
+            />
+          ))}
+          {/* Brass equatorial band */}
+          <ellipse cx="42" cy="54" rx="25" ry="9" stroke="#B45309" strokeWidth="2" transform="rotate(-16 42 54)" />
+          {/* Solar orb core */}
+          <circle cx="42" cy="54" r="19" fill={`url(#${uid}-sunb)`} stroke="#FFFBEB" strokeWidth="2.4" />
+          <ellipse cx="36" cy="47" rx="6" ry="3" transform="rotate(-24 36 47)" fill="#FFFFFF" fillOpacity="0.82" />
+        </svg>
+      );
+
     /* =========================== POSTERS (96x72) =========================== */
     case 'furn-poster-arrows':
       return (
@@ -614,6 +910,101 @@ export function FurnitureSvgPreview({
           <circle cx="24" cy="48" r="1.6" fill="#38BDF8" />
           <circle cx="69" cy="47" r="1.8" fill="#FFFFFF" />
           <circle cx="36" cy="17" r="1.3" fill="#FDE68A" />
+        </svg>
+      );
+
+    case 'furn-poster-cat':
+      return (
+        <svg viewBox="0 0 96 72" className={className} role="img" aria-label={label} fill="none">
+          <rect x="7" y="7" width="84" height="60" rx="7" fill="#0F172A" fillOpacity="0.34" />
+          <rect x="4" y="4" width="84" height="60" rx="6" fill={accent} stroke={secondary} strokeWidth="3" />
+          <rect x="10" y="10" width="72" height="48" rx="3" fill={secondary} />
+          {/* Warm cafe table */}
+          <rect x="10" y="46" width="72" height="12" fill="#D97706" fillOpacity="0.4" />
+          {/* Cute coffee cup with steam */}
+          <path d="M54 34 H70 V44 C70 48 66 50 62 50 C58 50 54 48 54 44 Z" fill="#FFFFFF" stroke={accent} strokeWidth="2" />
+          <path d="M70 37 C75 37 75 44 70 44" stroke={accent} strokeWidth="2" fill="none" />
+          <path d="M59 30 Q57 25 60 22 M65 30 Q63 25 66 22" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          {/* Cute smiling cat peeking */}
+          <polygon points="24,28 22,16 33,23" fill={accent} />
+          <polygon points="46,28 48,16 37,23" fill={accent} />
+          <circle cx="35" cy="36" r="13" fill={accent} />
+          <circle cx="30" cy="35" r="2" fill="#FFFBEB" />
+          <circle cx="40" cy="35" r="2" fill="#FFFBEB" />
+          <path d="M32 40 Q35 43 38 40" stroke="#FFFBEB" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          <circle cx="26" cy="39" r="2.2" fill="#FB7185" fillOpacity="0.7" />
+          <circle cx="44" cy="39" r="2.2" fill="#FB7185" fillOpacity="0.7" />
+        </svg>
+      );
+
+    case 'furn-poster-trophy':
+      return (
+        <svg viewBox="0 0 96 72" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-trbg`} x1="10" y1="10" x2="82" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+          </defs>
+          <rect x="7" y="7" width="84" height="60" rx="7" fill="#0F172A" fillOpacity="0.38" />
+          <rect x="4" y="4" width="84" height="60" rx="6" fill={secondary} stroke={accent} strokeWidth="3" />
+          <rect x="10" y="10" width="72" height="48" rx="3" fill={`url(#${uid}-trbg)`} />
+          {/* Victory ribbons */}
+          <path d="M36 56 L42 36 H50 L56 56 Z" fill="#EF4444" fillOpacity="0.75" />
+          {/* Center gold trophy cup */}
+          <path d="M34 19 H58 V30 C58 37 52 41 46 41 C40 41 34 37 34 30 Z" fill={accent} stroke="#FEF08A" strokeWidth="1.8" />
+          <path d="M34 22 C28 22 28 30 34 30 M58 22 C64 22 64 30 58 30" stroke="#FEF08A" strokeWidth="2" fill="none" />
+          <rect x="43" y="41" width="6" height="6" fill={accent} />
+          <rect x="37" y="47" width="18" height="5" rx="2" fill="#FEF08A" />
+          {/* Star on cup & corner sparkles */}
+          <polygon points="46,24 47.6,27.8 51.6,28.2 48.6,30.8 49.4,34.6 46,32.6 42.6,34.6 43.4,30.8 40.4,28.2 44.4,27.8" fill="#FFFBEB" />
+          <circle cx="22" cy="22" r="2.2" fill="#FEF08A" />
+          <circle cx="70" cy="22" r="2.2" fill="#FEF08A" />
+          <circle cx="24" cy="44" r="1.6" fill={accent} />
+          <circle cx="68" cy="44" r="1.6" fill={accent} />
+        </svg>
+      );
+
+    case 'furn-poster-window-space':
+      return (
+        <svg viewBox="0 0 96 72" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <radialGradient id={`${uid}-sp`} cx="45%" cy="42%" r="60%">
+              <stop offset="0%" stopColor="#1E3A8A" />
+              <stop offset="65%" stopColor="#0F172A" />
+              <stop offset="100%" stopColor={secondary} />
+            </radialGradient>
+            <clipPath id={`${uid}-pclip`}>
+              <circle cx="48" cy="36" r="21" />
+            </clipPath>
+          </defs>
+          <circle cx="50" cy="38" r="29" fill="#0F172A" fillOpacity="0.4" />
+          {/* Heavy spacecraft porthole bezel */}
+          <circle cx="48" cy="36" r="28" fill="#475569" stroke="#CBD5E1" strokeWidth="2.8" />
+          {/* Rivets */}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <circle
+              key={deg}
+              cx={48 + Math.cos((deg * Math.PI) / 180) * 24.2}
+              cy={36 + Math.sin((deg * Math.PI) / 180) * 24.2}
+              r="1.8"
+              fill="#E2E8F0"
+            />
+          ))}
+          {/* Outer space viewport */}
+          <circle cx="48" cy="36" r="21" fill={`url(#${uid}-sp)`} stroke={accent} strokeWidth="2" />
+          <g clipPath={`url(#${uid}-pclip)`}>
+            {/* Curved blue planet horizon */}
+            <circle cx="52" cy="60" r="22" fill={accent} />
+            <path d="M32 52 Q48 44 68 50" stroke="#E0F2FE" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+            {/* Distant stars & moon */}
+            <circle cx="38" cy="26" r="2.2" fill="#FEF08A" />
+            <circle cx="58" cy="23" r="1.6" fill="#FFFFFF" />
+            <circle cx="48" cy="21" r="1.3" fill="#FFFFFF" />
+            <circle cx="62" cy="34" r="3.4" fill="#CBD5E1" />
+          </g>
+          {/* Curved glass reflection */}
+          <path d="M34 26 A16 16 0 0 1 48 18" stroke="#FFFFFF" strokeOpacity="0.52" strokeWidth="2.6" strokeLinecap="round" fill="none" />
         </svg>
       );
 
@@ -743,7 +1134,6 @@ export function FurnitureSvgPreview({
       );
 
     case 'furn-corner-globe':
-    default:
       return (
         <svg
           viewBox="0 0 88 110"
@@ -798,6 +1188,86 @@ export function FurnitureSvgPreview({
           <circle cx="16" cy="26" r="2.4" fill="#FEF08A" />
           <circle cx="72" cy="24" r="2" fill="#FFFFFF" />
           <circle cx="70" cy="62" r="2.2" fill={accent} />
+        </svg>
+      );
+
+    case 'furn-corner-vinyl':
+      return (
+        <svg viewBox="0 0 88 110" className={className} role="img" aria-label={label} fill="none">
+          <ellipse cx="44" cy="103" rx="34" ry="5.5" fill="#0F172A" fillOpacity="0.36" />
+          {/* Retro wooden legs */}
+          <path d="M22 86 L17 101 M66 86 L71 101" stroke={secondary} strokeWidth="5.5" strokeLinecap="round" />
+          {/* Console cabinet */}
+          <rect x="13" y="48" width="62" height="40" rx="6" fill="#9A3412" stroke="#FDE68A" strokeOpacity="0.7" strokeWidth="2" />
+          {/* Record sleeve shelf */}
+          <rect x="19" y="57" width="50" height="25" rx="3" fill={secondary} />
+          <rect x="23" y="60" width="7" height="20" rx="1.5" fill={accent} />
+          <rect x="31" y="59" width="7" height="21" rx="1.5" fill="#38BDF8" />
+          <rect x="39" y="61" width="7" height="19" rx="1.5" fill="#FACC15" />
+          <rect x="48" y="60" width="17" height="20" rx="2" fill="#FED7AA" />
+          <circle cx="56.5" cy="70" r="4.5" fill={secondary} />
+          <circle cx="56.5" cy="70" r="1.8" fill={accent} />
+          {/* Turntable platter on top */}
+          <rect x="16" y="34" width="56" height="15" rx="4" fill="#FDE68A" stroke={secondary} strokeWidth="2" />
+          {/* Vinyl record */}
+          <ellipse cx="39" cy="34" rx="18" ry="6" fill="#0F172A" stroke="#334155" strokeWidth="1.4" />
+          <ellipse cx="39" cy="34" rx="6.5" ry="2.2" fill={accent} />
+          <circle cx="39" cy="34" r="1.4" fill="#FFFBEB" />
+          {/* Tone arm */}
+          <circle cx="63" cy="30" r="4" fill="#CBD5E1" stroke="#334155" strokeWidth="1.4" />
+          <path d="M63 30 L49 35" stroke="#E2E8F0" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Floating music notes */}
+          <circle cx="24" cy="18" r="3" fill={accent} />
+          <path d="M27 18 V9 L35 12 V20" stroke={accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <circle cx="32" cy="20" r="2.8" fill={accent} />
+        </svg>
+      );
+
+    case 'furn-corner-aquarium':
+      return (
+        <svg viewBox="0 0 88 110" className={className} role="img" aria-label={label} fill="none">
+          <defs>
+            <linearGradient id={`${uid}-aq`} x1="16" y1="22" x2="72" y2="68" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="55%" stopColor={accent} />
+              <stop offset="100%" stopColor={secondary} />
+            </linearGradient>
+          </defs>
+          <ellipse cx="44" cy="103" rx="34" ry="5.5" fill="#0F172A" fillOpacity="0.38" />
+          {/* Stand cabinet */}
+          <rect x="14" y="66" width="60" height="35" rx="5" fill={secondary} stroke="#38BDF8" strokeOpacity="0.5" strokeWidth="1.8" />
+          <rect x="20" y="73" width="22" height="21" rx="2.5" fill="#0F172A" fillOpacity="0.5" />
+          <rect x="46" y="73" width="22" height="21" rx="2.5" fill="#0F172A" fillOpacity="0.5" />
+          <circle cx="38" cy="83.5" r="2" fill="#E0F2FE" />
+          <circle cx="50" cy="83.5" r="2" fill="#E0F2FE" />
+          {/* Glass tank water */}
+          <rect x="12" y="20" width="64" height="47" rx="5" fill={`url(#${uid}-aq)`} stroke="#E0F2FE" strokeWidth="2.6" />
+          {/* LED light bar */}
+          <rect x="16" y="16" width="56" height="5" rx="2.5" fill="#0F172A" />
+          <rect x="22" y="19" width="44" height="2.4" rx="1" fill="#7DD3FC" />
+          {/* Sandy seabed & corals */}
+          <path d="M14 58 Q30 53 46 59 Q60 63 74 57 V65 H14 Z" fill="#FDE68A" />
+          <path d="M24 58 C20 48 25 42 29 50 C31 43 36 47 31 58 Z" fill="#F472B6" />
+          <path d="M58 58 Q56 46 60 39 M63 58 Q66 47 64 41" stroke="#34D399" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          {/* Cute orange clownfish */}
+          <ellipse cx="44" cy="41" rx="8.5" ry="5.5" fill="#F97316" stroke="#FFFFFF" strokeWidth="1.2" />
+          <polygon points="36,41 30,36 30,46" fill="#F97316" />
+          <path d="M43 36 V46" stroke="#FFFFFF" strokeWidth="2.2" />
+          <circle cx="48" cy="39.5" r="1.4" fill="#0F172A" />
+          {/* Rising bubbles */}
+          <circle cx="28" cy="31" r="2.4" stroke="#E0F2FE" strokeWidth="1.4" fill="none" />
+          <circle cx="56" cy="29" r="2" stroke="#E0F2FE" strokeWidth="1.3" fill="none" />
+          <circle cx="33" cy="26" r="1.5" fill="#FFFFFF" fillOpacity="0.8" />
+          {/* Glass highlight */}
+          <path d="M18 25 V55" stroke="#FFFFFF" strokeOpacity="0.38" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    default:
+      return (
+        <svg viewBox="0 0 88 110" className={className} role="img" aria-label={label} fill="none">
+          <ellipse cx="44" cy="102" rx="28" ry="5" fill="#0F172A" fillOpacity="0.34" />
+          <rect x="20" y="28" width="48" height="68" rx="10" fill={accent} stroke={secondary} strokeWidth="2.6" />
         </svg>
       );
   }

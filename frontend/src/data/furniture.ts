@@ -1,4 +1,4 @@
-import type { CosmeticRarity } from './cosmetics';
+import type { CosmeticExclusiveSource, CosmeticRarity } from './cosmetics';
 
 export type FurnitureSlot = 'rug' | 'sofa' | 'lamp' | 'poster' | 'corner';
 
@@ -12,6 +12,7 @@ export interface FurnitureItem {
   accent: string;
   secondary: string;
   defaultUnlocked?: boolean;
+  exclusiveTo?: CosmeticExclusiveSource;
 }
 
 export const FURNITURE_SLOTS: readonly { id: FurnitureSlot; label: string }[] = [
@@ -23,7 +24,7 @@ export const FURNITURE_SLOTS: readonly { id: FurnitureSlot; label: string }[] = 
 ] as const;
 
 export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
-  // Tapetes (3)
+  // Tapetes (6)
   {
     id: 'furn-rug-warm',
     slot: 'rug',
@@ -55,8 +56,39 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     accent: '#06B6D4',
     secondary: '#7C3AED',
   },
+  {
+    id: 'furn-rug-tatami',
+    slot: 'rug',
+    name: 'Tapete Tatame Zen',
+    description: 'Esteira trançada em bambu verde com borda suave de serenidade oriental.',
+    cost: 10,
+    rarity: 'raro',
+    accent: '#16A34A',
+    secondary: '#D9F99D',
+  },
+  {
+    id: 'furn-rug-cloud',
+    slot: 'rug',
+    name: 'Tapete Nuvem Celeste',
+    description: 'Tapete felpudo em formato de nuvem fofa com tons suaves de céu.',
+    cost: 16,
+    rarity: 'epico',
+    accent: '#38BDF8',
+    secondary: '#E0F2FE',
+  },
+  {
+    id: 'furn-rug-royal-crest',
+    slot: 'rug',
+    name: 'Brasão Real Vitalício',
+    description: 'Tapete cerimonial exclusivo Vitalício com emblema dourado imperial.',
+    cost: 0,
+    rarity: 'lendario',
+    accent: '#D97706',
+    secondary: '#7F1D1D',
+    exclusiveTo: 'vip_lifetime',
+  },
 
-  // Sofás (3)
+  // Sofás (6)
   {
     id: 'furn-sofa-puff',
     slot: 'sofa',
@@ -87,8 +119,39 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     accent: '#D97706',
     secondary: '#7F1D1D',
   },
+  {
+    id: 'furn-sofa-hammock',
+    slot: 'sofa',
+    name: 'Rede Tropical',
+    description: 'Rede listrada suspensa que traz clima de brisa e descanso.',
+    cost: 14,
+    rarity: 'raro',
+    accent: '#0D9488',
+    secondary: '#CCFBF1',
+  },
+  {
+    id: 'furn-sofa-gaming',
+    slot: 'sofa',
+    name: 'Sofá Gamer Pro',
+    description: 'Poltrona ergonômica com LEDs ciano e apoio lateral de campeão.',
+    cost: 22,
+    rarity: 'epico',
+    accent: '#06B6D4',
+    secondary: '#0F172A',
+  },
+  {
+    id: 'furn-sofa-club-lounge',
+    slot: 'sofa',
+    name: 'Lounge Clube Anual',
+    description: 'Sofá VIP exclusivo do Clube Anual em veludo esmeralda e friso dourado.',
+    cost: 0,
+    rarity: 'lendario',
+    accent: '#10B981',
+    secondary: '#064E3B',
+    exclusiveTo: 'vip_annual',
+  },
 
-  // Luminárias (3)
+  // Luminárias (6)
   {
     id: 'furn-lamp-cozy',
     slot: 'lamp',
@@ -120,8 +183,38 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     accent: '#818CF8',
     secondary: '#312E81',
   },
+  {
+    id: 'furn-lamp-sakura',
+    slot: 'lamp',
+    name: 'Lanterna Sakura',
+    description: 'Lanterna de papel delicada decorada com pétalas de cerejeira.',
+    cost: 12,
+    rarity: 'raro',
+    accent: '#F472B6',
+    secondary: '#831843',
+  },
+  {
+    id: 'furn-lamp-lava',
+    slot: 'lamp',
+    name: 'Luminária Lava',
+    description: 'Bolhas laranjas hipnóticas flutuando em cilindro cósmico.',
+    cost: 18,
+    rarity: 'epico',
+    accent: '#F97316',
+    secondary: '#3B0764',
+  },
+  {
+    id: 'furn-lamp-sun',
+    slot: 'lamp',
+    name: 'Globo Solar Dourado',
+    description: 'Esfera solar radiante com coroa de raios quentes e brilho nobre.',
+    cost: 28,
+    rarity: 'lendario',
+    accent: '#F59E0B',
+    secondary: '#FEF3C7',
+  },
 
-  // Quadros (3)
+  // Quadros (6)
   {
     id: 'furn-poster-arrows',
     slot: 'poster',
@@ -152,8 +245,38 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     accent: '#0EA5E9',
     secondary: '#0F172A',
   },
+  {
+    id: 'furn-poster-cat',
+    slot: 'poster',
+    name: 'Quadro Gatinho Café',
+    description: 'Ilustração aconchegante de um gatinho feliz com xícara fumegante.',
+    cost: 7,
+    rarity: 'comum',
+    accent: '#B45309',
+    secondary: '#FEF3C7',
+  },
+  {
+    id: 'furn-poster-trophy',
+    slot: 'poster',
+    name: 'Mural dos Campeões',
+    description: 'Quadro emoldurado com troféus dourados e fitas de vitória.',
+    cost: 20,
+    rarity: 'epico',
+    accent: '#EAB308',
+    secondary: '#1E293B',
+  },
+  {
+    id: 'furn-poster-window-space',
+    slot: 'poster',
+    name: 'Escotilha Espacial',
+    description: 'Vigía circular blindada com vista panorâmica para a órbita estelar.',
+    cost: 30,
+    rarity: 'lendario',
+    accent: '#38BDF8',
+    secondary: '#020617',
+  },
 
-  // Cantinho (4)
+  // Cantinho (6)
   {
     id: 'furn-corner-bonsai',
     slot: 'corner',
@@ -194,7 +317,30 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     accent: '#F59E0B',
     secondary: '#4C1D95',
   },
+  {
+    id: 'furn-corner-vinyl',
+    slot: 'corner',
+    name: 'Vitrola Retrô',
+    description: 'Toca-discos clássico de madeira com disco de vinil pronto para girar.',
+    cost: 15,
+    rarity: 'raro',
+    accent: '#EA580C',
+    secondary: '#431407',
+  },
+  {
+    id: 'furn-corner-aquarium',
+    slot: 'corner',
+    name: 'Aquário Coral',
+    description: 'Tanque iluminado com recife colorido, bolhas e peixinho vibrante.',
+    cost: 24,
+    rarity: 'epico',
+    accent: '#0EA5E9',
+    secondary: '#082F49',
+  },
 ] as const;
+
+export const VIP_ANNUAL_EXCLUSIVE_FURNITURE: readonly string[] = ['furn-sofa-club-lounge'];
+export const VIP_LIFETIME_EXCLUSIVE_FURNITURE: readonly string[] = ['furn-rug-royal-crest'];
 
 export const DEFAULT_UNLOCKED_FURNITURE_IDS: readonly string[] = FURNITURE_ITEMS.filter(
   (item) => item.defaultUnlocked,

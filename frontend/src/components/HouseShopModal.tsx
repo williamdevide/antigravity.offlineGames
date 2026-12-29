@@ -8,6 +8,7 @@ import {
   ChevronUp,
   Crown,
   Home,
+  Infinity as InfinityIcon,
   Lightbulb,
   Palette,
   PlayCircle,
@@ -30,6 +31,7 @@ import {
   PET_ITEMS,
   getCosmeticById,
   type CosmeticCategory,
+  type CosmeticExclusiveSource,
   type CosmeticItem,
   type CosmeticRarity,
 } from '../data/cosmetics';
@@ -59,6 +61,7 @@ import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
 import { AvatarCharacter, HomeSceneBackdrop, PetCompanion } from './AvatarCanvas';
+import { AvatarVectorArt, PetVectorArt } from './CosmeticArt';
 import {
   FurnitureSvgPreview,
   HouseDecorLayer,
@@ -151,6 +154,39 @@ const RARITY_BADGE: Record<CosmeticRarity, { label: string; cls: string }> = {
   raro: { label: 'Raro', cls: 'bg-sky-100 text-sky-900 dark:bg-sky-900/80 dark:text-sky-100' },
   epico: { label: 'Épico', cls: 'bg-violet-100 text-violet-900 dark:bg-violet-900/80 dark:text-violet-100' },
   lendario: { label: 'Lendário', cls: 'bg-amber-200 text-amber-950 dark:bg-amber-500/35 dark:text-amber-100' },
+};
+
+const RARITY_CARD_STYLE: Record<CosmeticRarity, string> = {
+  comum: 'border-[var(--border-subtle)]',
+  raro: 'border-sky-400/55 shadow-[0_0_0_1px_rgba(56,189,248,0.16),0_6px_18px_-10px_rgba(14,165,233,0.45)]',
+  epico: 'border-violet-400/60 shadow-[0_0_0_1px_rgba(167,139,250,0.22),0_8px_22px_-10px_rgba(139,92,246,0.5)]',
+  lendario: 'border-amber-400/80 shadow-[0_0_0_1px_rgba(251,191,36,0.3),0_10px_26px_-10px_rgba(245,158,11,0.58)]',
+};
+
+const EXCLUSIVE_META: Record<
+  CosmeticExclusiveSource,
+  { label: string; badgeCls: string; unlockHint: string; btnCls: string }
+> = {
+  vip_annual: {
+    label: 'Clube Anual',
+    badgeCls:
+      'border border-emerald-400/60 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200',
+    unlockHint: 'Exclusivo do Clube VIP Anual — ative em Energia / VIP.',
+    btnCls: 'arcade-btn-3d border-b-emerald-800 bg-emerald-600 text-white shadow-xs',
+  },
+  vip_lifetime: {
+    label: 'VIP Vitalício',
+    badgeCls:
+      'border border-amber-400/70 bg-amber-500/20 text-amber-900 dark:text-amber-200',
+    unlockHint: 'Exclusivo do VIP Fundador Vitalício — ative em Energia / VIP.',
+    btnCls: 'arcade-btn-3d border-b-amber-700 bg-amber-400 text-slate-950 shadow-xs',
+  },
+  founder_kit: {
+    label: 'Kit Fundador',
+    badgeCls: 'border border-sky-400/60 bg-sky-500/15 text-sky-800 dark:text-sky-200',
+    unlockHint: 'Exclusivo do Kit Fundador — disponível em Apoio & Kits.',
+    btnCls: 'arcade-btn-3d border-b-sky-800 bg-sky-600 text-white shadow-xs',
+  },
 };
 
 /**
@@ -757,6 +793,14 @@ export function HouseShopModal({
       triggerHaptic([20, 30, 40]);
       setStageHappy(true);
       setFeedback(`${item.name} desbloqueado e equipado!`);
+    } else if (res.reason === 'exclusive_required') {
+      audioEngine.playTap();
+      triggerHaptic(12);
+      setFeedback(
+        item.exclusiveTo
+          ? EXCLUSIVE_META[item.exclusiveTo].unlockHint
+          : 'Este item é exclusivo de um plano VIP — ative em Energia / VIP.',
+      );
     } else if (res.reason === 'insufficient_stars') {
       audioEngine.playError();
       triggerHaptic(20);
@@ -779,11 +823,25 @@ export function HouseShopModal({
       triggerHaptic([20, 30, 40]);
       setStageHappy(true);
       setFeedback(`${item.name} comprado e colocado em ${SLOT_LABELS[item.slot]}!`);
+    } else if (res.reason === 'exclusive_required') {
+      audioEngine.playTap();
+      triggerHaptic(12);
+      setFeedback(
+        item.exclusiveTo
+          ? EXCLUSIVE_META[item.exclusiveTo].unlockHint
+          : 'Este móvel é exclusivo de um plano VIP — ative em Energia / VIP.',
+      );
     } else if (res.reason === 'insufficient_stars') {
       audioEngine.playError();
       triggerHaptic(20);
       setFeedback(`Faltam ${item.cost - availableStars} estrelas para ${item.name}.`);
     }
+  };
+
+  const handleExclusiveLockedClick = (source: CosmeticExclusiveSource) => {
+    audioEngine.playTap();
+    triggerHaptic(10);
+    setFeedback(EXCLUSIVE_META[source].unlockHint);
   };
 
   const handleEquipFurniture = (slot: FurnitureSlot, itemId: string | null) => {
@@ -1642,13 +1700,13 @@ export function HouseShopModal({
                       setShopCategory('furniture');
                       handleTabSwitch('shop');
                     }}
-                    className="milkfed-muted flex min-h-[40px] items-center gap-1 rounded-xl border border-dashed border-[var(--accent-primary)]/60 px-2.5 py-1.5 text-[13px] font-extrabold text-[var(--accent-strong)] active:scale-95"
+                    className="milkfed-muted flex min-h-[44px] items-center gap-1 rounded-xl border border-dashed border-[var(--accent-primary)]/60 px-2.5 py-1.5 text-[13px] font-extrabold text-[var(--accent-strong)] active:scale-95"
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {unlockedForActiveSlot.length === 0
-                        ? `Comprar ${SLOT_LABELS[activeDecorSlot]} ⭐`
-                        : 'Mais móveis ⭐'}
+                        ? `Comprar ${SLOT_LABELS[activeDecorSlot]}`
+                        : 'Mais móveis'}
                     </span>
                   </button>
                 </div>
@@ -1764,11 +1822,13 @@ export function HouseShopModal({
                             : 'milkfed-elevated milkfed-text-primary'
                         }`}
                       >
-                        <img
-                          src={item.imageUrl}
-                          alt=""
-                          className="h-7 w-7 rounded-lg bg-slate-900/80 object-contain"
-                        />
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-900/85 p-0.5">
+                          <AvatarVectorArt
+                            avatarId={item.id}
+                            mood="idle"
+                            className="h-full w-full"
+                          />
+                        </span>
                         <span>{item.name}</span>
                       </button>
                     ))}
@@ -1786,7 +1846,7 @@ export function HouseShopModal({
                         key={item.id}
                         type="button"
                         onClick={() => handleEquip('outfit', item.id, item.name)}
-                        className={`flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
+                        className={`flex min-h-[44px] items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
                           equippedOutfitId === item.id
                             ? 'milkfed-elevated border-[var(--accent-primary)] text-[var(--accent-strong)] ring-2 ring-[var(--accent-primary)]/35'
                             : 'milkfed-elevated milkfed-text-primary'
@@ -1816,16 +1876,17 @@ export function HouseShopModal({
                         setShopCategory('pet');
                         handleTabSwitch('shop');
                       }}
-                      className="milkfed-card w-full rounded-2xl border border-dashed border-[var(--accent-primary)]/60 py-3 text-[13px] font-extrabold text-[var(--accent-strong)] active:scale-[0.99]"
+                      className="milkfed-card flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--accent-primary)]/60 py-3 text-[13px] font-extrabold text-[var(--accent-strong)] active:scale-[0.99]"
                     >
-                      Nenhum pet ainda — visitar Loja ⭐
+                      <Star className="h-4 w-4 shrink-0 fill-current" />
+                      <span>Nenhum pet ainda — visitar Loja</span>
                     </button>
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => handleEquip('pet', null, 'Sem Pet')}
-                        className={`rounded-2xl border px-3 py-2 text-[13px] font-extrabold ${
+                        className={`min-h-[44px] rounded-2xl border px-3 py-2 text-[13px] font-extrabold ${
                           equippedPetId === null
                             ? 'border-transparent bg-[var(--text-primary)] text-[var(--surface-bg)]'
                             : 'milkfed-elevated milkfed-text-primary'
@@ -1838,17 +1899,19 @@ export function HouseShopModal({
                           key={item.id}
                           type="button"
                           onClick={() => handleEquip('pet', item.id, item.name)}
-                          className={`flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
+                          className={`flex min-h-[44px] items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
                             equippedPetId === item.id
                               ? 'milkfed-elevated border-[var(--accent-primary)] text-[var(--accent-strong)] ring-2 ring-[var(--accent-primary)]/35'
                               : 'milkfed-elevated milkfed-text-primary'
                           }`}
                         >
-                          <img
-                            src={item.imageUrl}
-                            alt=""
-                            className="h-7 w-7 rounded-lg bg-slate-900/80 object-contain"
-                          />
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-900/85 p-0.5">
+                            <PetVectorArt
+                              petId={item.id}
+                              mood="idle"
+                              className="h-full w-full"
+                            />
+                          </span>
                           <span>{item.name}</span>
                         </button>
                       ))}
@@ -1862,37 +1925,70 @@ export function HouseShopModal({
               {/* Card compacto de Recarga Rápida de Energia */}
               <div
                 data-shop-energy-refill="true"
-                className="milkfed-card flex items-center justify-between gap-2.5 rounded-2xl border p-2.5"
+                className={`milkfed-card flex items-center justify-between gap-2.5 rounded-2xl border p-2.5 ${
+                  entitlements.unlimitedEnergy
+                    ? 'border-emerald-500/50 bg-gradient-to-r from-emerald-500/10 via-[var(--surface-card)] to-amber-500/10'
+                    : ''
+                }`}
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-300">
-                    <Zap className="h-4.5 w-4.5 fill-current" />
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                      entitlements.unlimitedEnergy
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+                        : 'bg-amber-400/20 text-amber-600 dark:text-amber-300'
+                    }`}
+                  >
+                    {entitlements.unlimitedEnergy ? (
+                      <Crown className="h-4.5 w-4.5" />
+                    ) : (
+                      <Zap className="h-4.5 w-4.5 fill-current" />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <p className="milkfed-text-primary text-[13px] leading-tight font-black">
                       Recarga Rápida de Energia
                     </p>
-                    <p className="milkfed-text-secondary font-mono text-[13px] font-bold">
-                      Atual: ⚡ {energy}/{MAX_ENERGY}
-                    </p>
+                    {entitlements.unlimitedEnergy ? (
+                      <p
+                        data-shop-energy-unlimited="true"
+                        className="mt-0.5 flex items-center gap-1 text-[13px] font-extrabold text-emerald-700 dark:text-emerald-300"
+                      >
+                        <InfinityIcon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">Energia Ilimitada (VIP ativo)</span>
+                      </p>
+                    ) : (
+                      <p className="milkfed-text-secondary flex items-center gap-1 font-mono text-[13px] font-bold">
+                        <Zap className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />
+                        <span>
+                          Atual: {energy}/{MAX_ENERGY}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  data-shop-energy-refill-btn="true"
-                  onClick={handleExchangeStarsForEnergy}
-                  className={`flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] font-black transition-all ${
-                    availableStars >= ENERGY_STAR_EXCHANGE_COST && energy < MAX_ENERGY
-                      ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
-                      : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
-                  }`}
-                >
-                  <Zap className="h-3.5 w-3.5 fill-current" />
-                  <span>
-                    +{ENERGY_STAR_EXCHANGE_AMOUNT} por {ENERGY_STAR_EXCHANGE_COST} ⭐
+                {entitlements.unlimitedEnergy ? (
+                  <span className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-[13px] font-black text-emerald-700 dark:text-emerald-300">
+                    <Check className="h-4 w-4 shrink-0 stroke-[3]" />
+                    <span>Ativo</span>
                   </span>
-                </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-shop-energy-refill-btn="true"
+                    onClick={handleExchangeStarsForEnergy}
+                    className={`flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] font-black transition-all ${
+                      availableStars >= ENERGY_STAR_EXCHANGE_COST && energy < MAX_ENERGY
+                        ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
+                        : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
+                    }`}
+                  >
+                    <Zap className="h-3.5 w-3.5 shrink-0 fill-current" />
+                    <span>+{ENERGY_STAR_EXCHANGE_AMOUNT} por {ENERGY_STAR_EXCHANGE_COST}</span>
+                    <Star className="h-3.5 w-3.5 shrink-0 fill-current" />
+                  </button>
+                )}
               </div>
 
               {/* Filtros da Loja (5 categorias sem overflow) */}
@@ -1959,46 +2055,60 @@ export function HouseShopModal({
                     ))}
                   </div>
 
-                  {/* Grade dos 16 Móveis SVG */}
+                  {/* Grade dos 30 Móveis SVG */}
                   <div className="grid grid-cols-2 gap-2.5">
                     {filteredShopFurniture.map((item) => {
                       const owned = unlockedFurniture.includes(item.id);
                       const equipped = equippedFurniture[item.slot] === item.id;
                       const canAfford = availableStars >= item.cost;
                       const rarity = RARITY_BADGE[item.rarity];
+                      const exclusiveMeta = item.exclusiveTo
+                        ? EXCLUSIVE_META[item.exclusiveTo]
+                        : null;
 
                       return (
                         <div
                           key={item.id}
                           data-shop-item={item.id}
-                          className={`flex flex-col justify-between rounded-2xl border p-2.5 transition-all ${
+                          className={`flex min-w-0 flex-col justify-between rounded-2xl border p-2.5 transition-all ${
                             equipped
                               ? 'milkfed-elevated border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
-                              : 'milkfed-card'
+                              : `milkfed-card ${RARITY_CARD_STYLE[item.rarity]}`
                           }`}
                         >
                           <div className="flex flex-col items-center text-center">
                             <div
                               style={{
-                                background: `radial-gradient(circle at 50% 62%, ${item.accent}44, #0F172A 82%)`,
+                                background: `radial-gradient(circle at 50% 60%, ${item.accent}55 0%, ${item.accent}1F 42%, #0F172A 88%)`,
                               }}
-                              className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-xl px-2 pt-7 pb-2"
+                              className="relative flex h-28 w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 px-2 pt-8 pb-2"
                             >
-                              <span
-                                className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[13px] font-black uppercase shadow-xs ${rarity.cls}`}
-                              >
-                                {rarity.label}
-                              </span>
-                              <span className="absolute top-1.5 right-1.5 z-10 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[13px] font-extrabold text-slate-200 uppercase">
-                                {SLOT_LABELS[item.slot]}
-                              </span>
+                              <div className="absolute inset-x-1.5 top-1.5 z-10 flex items-center justify-between gap-1">
+                                <span
+                                  className={`rounded-md px-1.5 py-0.5 text-[13px] leading-none font-black uppercase shadow-xs ${rarity.cls}`}
+                                >
+                                  {rarity.label}
+                                </span>
+                                <span className="truncate rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[13px] leading-none font-extrabold text-slate-200 uppercase">
+                                  {SLOT_LABELS[item.slot]}
+                                </span>
+                              </div>
                               <FurnitureSvgPreview
                                 itemId={item.id}
-                                className="h-18 w-24 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
+                                className="h-18 w-24 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.5)]"
                               />
                             </div>
 
-                            <h3 className="milkfed-text-primary mt-2 text-[15px] leading-tight font-black">
+                            {exclusiveMeta && (
+                              <span
+                                className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-black ${exclusiveMeta.badgeCls}`}
+                              >
+                                <Crown className="h-3.5 w-3.5 shrink-0" />
+                                <span>{exclusiveMeta.label}</span>
+                              </span>
+                            )}
+
+                            <h3 className="milkfed-text-primary mt-1.5 text-[15px] leading-tight font-black">
                               {item.name}
                             </h3>
                             <p className="milkfed-text-secondary mt-0.5 line-clamp-2 text-[13px] leading-snug font-medium">
@@ -2013,7 +2123,7 @@ export function HouseShopModal({
                                 onClick={() =>
                                   handleEquipFurniture(item.slot, equipped ? null : item.id)
                                 }
-                                className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-[13px] font-black transition-all ${
+                                className={`flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-[13px] font-black transition-all ${
                                   equipped
                                     ? 'arcade-btn-3d border-b-emerald-700 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                     : 'arcade-btn-3d border-b-orange-800 bg-orange-600 text-white'
@@ -2021,28 +2131,38 @@ export function HouseShopModal({
                               >
                                 {equipped ? (
                                   <>
-                                    <Check className="h-3.5 w-3.5" />
-                                    <span>Equipado • Remover</span>
+                                    <Check className="h-4 w-4 shrink-0" />
+                                    <span>Equipado</span>
                                   </>
                                 ) : (
                                   <span>Equipar</span>
                                 )}
                               </button>
+                            ) : exclusiveMeta && item.exclusiveTo ? (
+                              <button
+                                type="button"
+                                data-shop-exclusive-btn={item.id}
+                                onClick={() => handleExclusiveLockedClick(item.exclusiveTo!)}
+                                className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[13px] leading-tight font-black transition-transform active:scale-95 ${exclusiveMeta.btnCls}`}
+                              >
+                                <Crown className="h-4 w-4 shrink-0" />
+                                <span>Desbloquear no VIP</span>
+                              </button>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => handleBuyFurniture(item)}
-                                className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-[13px] font-black transition-all ${
+                                className={`flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-[13px] font-black transition-all ${
                                   canAfford
                                     ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
                                     : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
                                 }`}
                               >
-                                <Star className="h-3.5 w-3.5 fill-current" />
+                                <Star className="h-3.5 w-3.5 shrink-0 fill-current" />
                                 <span>
                                   {canAfford
-                                    ? `Trocar ⭐ ${item.cost}`
-                                    : `Faltam ${item.cost - availableStars} ⭐`}
+                                    ? `Trocar ${item.cost}`
+                                    : `Faltam ${item.cost - availableStars}`}
                                 </span>
                               </button>
                             )}
@@ -2053,44 +2173,74 @@ export function HouseShopModal({
                   </div>
                 </>
               ) : (
-                /* Grade de cosméticos (Avatares, Equipar, Pets) */
+                /* Grade de cosméticos (Avatares 12, Equipar 8, Pets 12) */
                 <div className="grid grid-cols-2 gap-2.5">
                   {activeShopItems.map((item) => {
                     const owned = unlockedItems.includes(item.id);
                     const equipped = isEquipped(item);
                     const canAfford = availableStars >= item.cost;
                     const rarity = RARITY_BADGE[item.rarity];
+                    const exclusiveMeta = item.exclusiveTo
+                      ? EXCLUSIVE_META[item.exclusiveTo]
+                      : null;
 
                     return (
                       <div
                         key={item.id}
                         data-shop-item={item.id}
-                        className={`flex flex-col justify-between rounded-2xl border p-2.5 transition-all ${
+                        className={`flex min-w-0 flex-col justify-between rounded-2xl border p-2.5 transition-all ${
                           equipped
                             ? 'milkfed-elevated border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
-                            : 'milkfed-card'
+                            : `milkfed-card ${RARITY_CARD_STYLE[item.rarity]}`
                         }`}
                       >
                         <div className="flex flex-col items-center text-center">
                           <div
                             style={{
-                              background: `radial-gradient(circle at 50% 62%, ${item.accent}44, #0F172A 82%)`,
+                              background: `radial-gradient(circle at 50% 60%, ${item.accent}55 0%, ${item.accent}1F 42%, #0F172A 88%)`,
                             }}
-                            className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl px-1.5 pt-6 pb-1.5"
+                            className="relative flex h-34 w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 px-1.5 pt-8 pb-1.5"
                           >
                             <span
-                              className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[13px] font-black uppercase shadow-xs ${rarity.cls}`}
+                              className={`absolute top-1.5 left-1.5 z-10 rounded-md px-1.5 py-0.5 text-[13px] leading-none font-black uppercase shadow-xs ${rarity.cls}`}
                             >
                               {rarity.label}
                             </span>
-                            <img
-                              src={item.imageUrl}
-                              alt={item.name}
-                              className="h-22 w-22 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
-                            />
+                            {item.category === 'avatar' ? (
+                              <div className="h-24 w-24 drop-shadow-[0_6px_12px_rgba(0,0,0,0.52)]">
+                                <AvatarVectorArt
+                                  avatarId={item.id}
+                                  mood="idle"
+                                  className="h-full w-full"
+                                />
+                              </div>
+                            ) : item.category === 'pet' ? (
+                              <div className="h-24 w-24 drop-shadow-[0_6px_12px_rgba(0,0,0,0.52)]">
+                                <PetVectorArt
+                                  petId={item.id}
+                                  mood="idle"
+                                  className="h-full w-full"
+                                />
+                              </div>
+                            ) : (
+                              <img
+                                src={item.imageUrl}
+                                alt={item.name}
+                                className="h-22 w-22 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
+                              />
+                            )}
                           </div>
 
-                          <h3 className="milkfed-text-primary mt-2 text-[15px] leading-tight font-black">
+                          {exclusiveMeta && (
+                            <span
+                              className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-black ${exclusiveMeta.badgeCls}`}
+                            >
+                              <Crown className="h-3.5 w-3.5 shrink-0" />
+                              <span>{exclusiveMeta.label}</span>
+                            </span>
+                          )}
+
+                          <h3 className="milkfed-text-primary mt-1.5 text-[15px] leading-tight font-black">
                             {item.name}
                           </h3>
                           <p className="milkfed-text-secondary mt-0.5 line-clamp-2 text-[13px] leading-snug font-medium">
@@ -2104,7 +2254,7 @@ export function HouseShopModal({
                               type="button"
                               disabled={equipped}
                               onClick={() => handleEquip(item.category, item.id, item.name)}
-                              className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-[13px] font-black transition-all ${
+                              className={`flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-[13px] font-black transition-all ${
                                 equipped
                                   ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                   : 'arcade-btn-3d border-b-violet-800 bg-violet-600 text-white'
@@ -2112,28 +2262,38 @@ export function HouseShopModal({
                             >
                               {equipped ? (
                                 <>
-                                  <Check className="h-3.5 w-3.5" />
+                                  <Check className="h-4 w-4 shrink-0" />
                                   <span>Equipado</span>
                                 </>
                               ) : (
                                 <span>Equipar</span>
                               )}
                             </button>
+                          ) : exclusiveMeta && item.exclusiveTo ? (
+                            <button
+                              type="button"
+                              data-shop-exclusive-btn={item.id}
+                              onClick={() => handleExclusiveLockedClick(item.exclusiveTo!)}
+                              className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[13px] leading-tight font-black transition-transform active:scale-95 ${exclusiveMeta.btnCls}`}
+                            >
+                              <Crown className="h-4 w-4 shrink-0" />
+                              <span>Desbloquear no VIP</span>
+                            </button>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleBuy(item)}
-                              className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl py-2 text-[13px] font-black transition-all ${
+                              className={`flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl px-2 py-2 text-[13px] font-black transition-all ${
                                 canAfford
                                   ? 'arcade-btn-3d border-b-amber-600 bg-amber-400 text-slate-950 shadow-xs'
                                   : 'milkfed-elevated milkfed-text-secondary border active:scale-95'
                               }`}
                             >
-                              <Star className="h-3.5 w-3.5 fill-current" />
+                              <Star className="h-3.5 w-3.5 shrink-0 fill-current" />
                               <span>
                                 {canAfford
-                                  ? `Trocar ⭐ ${item.cost}`
-                                  : `Faltam ${item.cost - availableStars} ⭐`}
+                                  ? `Trocar ${item.cost}`
+                                  : `Faltam ${item.cost - availableStars}`}
                               </span>
                             </button>
                           )}

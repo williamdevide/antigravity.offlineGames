@@ -7,8 +7,10 @@ import {
   Gift,
   Infinity as InfinityIcon,
   Info,
+  Lightbulb,
   PlayCircle,
   RotateCcw,
+  Shield,
   Sparkles,
   Star,
   WifiOff,
@@ -28,6 +30,7 @@ import {
 import {
   REWARDED_AD_MAX_ENERGY_PER_DAY,
   REWARDED_ENERGY_BONUS,
+  VIP_ANNUAL_STARS_BONUS,
   canWatchRewardedAd,
   getVipPlans,
   rewardProvider,
@@ -197,7 +200,11 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
           tone: 'success',
           message: applied.alreadyOwned
             ? `${planName} já está ativo na sua conta!`
-            : `${planName} ativado com sucesso${res.simulated ? ' (Modo teste, sem cobrança real).' : '!'}`,
+            : planId === 'vip_annual'
+              ? `${planName} ativado! +${VIP_ANNUAL_STARS_BONUS} estrelas anuais e os 3 itens exclusivos (Nova Clube, Fênix Solar e sofá Lounge Clube Anual) foram desbloqueados${res.simulated ? ' (Modo teste, sem cobrança real).' : '!'}`
+              : planId === 'vip_lifetime'
+                ? `${planName} ativado! Selo Coroa Dourada e os 3 itens exclusivos (Soberano Eterno, Slime Coroa e tapete Brasão Real Vitalício) foram desbloqueados${res.simulated ? ' (Modo teste, sem cobrança real).' : '!'}`
+                : `${planName} ativado com sucesso${res.simulated ? ' (Modo teste, sem cobrança real).' : '!'}`,
         });
       } else {
         setFeedback({
@@ -451,13 +458,23 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     data-energy-free-refill-btn="true"
                     disabled={!canClaimFreeToday}
                     onClick={handleFreeRefill}
-                    className={`min-h-[44px] shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-black transition-transform active:scale-95 ${
+                    className={`flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl px-3.5 py-2 text-[13px] font-black transition-transform active:scale-95 ${
                       canClaimFreeToday
                         ? 'arcade-btn-3d border-b-emerald-700 bg-emerald-500 text-white shadow-sm'
                         : 'milkfed-muted milkfed-text-secondary cursor-not-allowed border opacity-75'
                     }`}
                   >
-                    {canClaimFreeToday ? `+${ENERGY_FREE_REFILL_AMOUNT} ⚡ Grátis` : 'Usada ✓'}
+                    {canClaimFreeToday ? (
+                      <>
+                        <Zap className="h-4 w-4 shrink-0 fill-current" />
+                        <span>+{ENERGY_FREE_REFILL_AMOUNT} Grátis</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-4 w-4 shrink-0 stroke-[3]" />
+                        <span>Usada</span>
+                      </>
+                    )}
                   </button>
                 </div>
 
@@ -484,13 +501,14 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     type="button"
                     data-energy-star-refill-btn="true"
                     onClick={handleStarExchange}
-                    className={`arcade-btn-3d min-h-[44px] shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-black shadow-sm ${
+                    className={`arcade-btn-3d flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl px-3.5 py-2 text-[13px] font-black shadow-sm ${
                       availableStars >= ENERGY_STAR_EXCHANGE_COST && energy < MAX_ENERGY
                         ? 'border-b-[#C2410C] bg-[#FF6B00] text-white'
                         : 'milkfed-muted milkfed-text-secondary border border-b-2'
                     }`}
                   >
-                    Trocar {ENERGY_STAR_EXCHANGE_COST} ⭐
+                    <Star className="h-4 w-4 shrink-0 fill-current" />
+                    <span>Trocar {ENERGY_STAR_EXCHANGE_COST}</span>
                   </button>
                 </div>
 
@@ -564,7 +582,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                             Planos VIP Apoio Ético
                           </h3>
                           <p className="milkfed-text-secondary text-[13px] font-semibold">
-                            Energia ilimitada, zero anúncios e +3 dicas/dia
+                            Compare os planos e apoie sem pay-to-win
                           </p>
                         </div>
                       </div>
@@ -576,31 +594,71 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                       )}
                     </div>
 
-                    <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-col gap-3">
                       {vipPlans.map((plan) => {
                         const planId = plan.id as ProductId;
                         const isOwned =
                           ownedProductIds.includes(planId) || activeVipPlanId === planId;
                         const isActivePlan = activeVipPlanId === planId;
                         const isBuying = buyingPlanId === planId;
+                        const isAnnual = plan.id === 'vip_annual';
+                        const isLifetime = plan.id === 'vip_lifetime';
+
+                        const cardStyle = isActivePlan
+                          ? 'border-emerald-500 ring-2 ring-emerald-500/30 bg-[var(--surface-elevated)]'
+                          : isAnnual
+                            ? 'border-emerald-500/75 bg-gradient-to-br from-emerald-500/14 via-[var(--surface-elevated)] to-amber-500/10 shadow-sm'
+                            : isLifetime
+                              ? 'border-amber-500/80 bg-gradient-to-br from-amber-500/16 via-[var(--surface-elevated)] to-yellow-500/8 shadow-sm'
+                              : 'milkfed-elevated border-[var(--border-subtle)]';
+
+                        const badgeStyle = isAnnual
+                          ? 'bg-emerald-500 text-white shadow-2xs'
+                          : isLifetime
+                            ? 'bg-amber-400 text-slate-950 shadow-2xs'
+                            : 'bg-sky-500/15 text-sky-700 dark:text-sky-300';
+
+                        const buttonStyle = isActivePlan
+                          ? 'milkfed-muted cursor-default border text-emerald-700 dark:text-emerald-300'
+                          : isOwned
+                            ? 'milkfed-elevated milkfed-text-primary border border-b-2'
+                            : isAnnual
+                              ? 'arcade-btn-3d border-b-emerald-800 bg-emerald-600 text-white shadow-sm'
+                              : isLifetime
+                                ? 'arcade-btn-3d border-b-amber-700 bg-amber-400 text-slate-950 shadow-sm'
+                                : 'arcade-btn-3d border-b-[#C2410C] bg-[#FF6B00] text-white shadow-xs';
 
                         return (
                           <div
                             key={plan.id}
-                            className={`milkfed-elevated flex min-w-0 flex-col gap-2 rounded-2xl border p-3 ${
-                              isActivePlan
-                                ? 'border-emerald-500 ring-2 ring-emerald-500/25'
-                                : 'border-[var(--border-subtle)]'
-                            }`}
+                            data-vip-plan-card={plan.id}
+                            className={`flex min-w-0 flex-col gap-2.5 rounded-2xl border-2 p-3.5 transition-all ${cardStyle}`}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
+                                  {(isAnnual || isLifetime) && (
+                                    <span
+                                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
+                                        isAnnual
+                                          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+                                          : 'bg-amber-400/25 text-amber-600 dark:text-amber-300'
+                                      }`}
+                                    >
+                                      {isAnnual ? (
+                                        <Sparkles className="h-3.5 w-3.5" />
+                                      ) : (
+                                        <Crown className="h-3.5 w-3.5" />
+                                      )}
+                                    </span>
+                                  )}
                                   <h4 className="text-[15px] leading-tight font-black">
                                     {plan.name}
                                   </h4>
                                   {plan.badge && !isActivePlan && (
-                                    <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[13px] font-black text-sky-700 dark:text-sky-300">
+                                    <span
+                                      className={`rounded-full px-2 py-0.5 text-[13px] font-black ${badgeStyle}`}
+                                    >
                                       {plan.badge}
                                     </span>
                                   )}
@@ -610,28 +668,93 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                                       Ativo
                                     </span>
                                   )}
+                                  {isOwned && !isActivePlan && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-500/20 px-2 py-0.5 text-[13px] font-black text-[var(--text-primary)]">
+                                      <Check className="h-3.5 w-3.5 stroke-[3]" />
+                                      Adquirido
+                                    </span>
+                                  )}
                                 </div>
-                                <p className="milkfed-text-secondary mt-0.5 text-[13px] font-semibold">
+                                <p className="milkfed-text-secondary mt-1 text-[13px] leading-snug font-semibold">
                                   {plan.tagline}
                                 </p>
                               </div>
-                              <span className="shrink-0 font-mono text-sm font-black text-[var(--accent-strong)]">
+                              <span
+                                className={`shrink-0 font-mono text-sm font-black ${
+                                  isAnnual
+                                    ? 'text-emerald-700 dark:text-emerald-300'
+                                    : isLifetime
+                                      ? 'text-amber-700 dark:text-amber-300'
+                                      : 'text-[var(--accent-strong)]'
+                                }`}
+                              >
                                 {plan.priceLabel}
                               </span>
                             </div>
+
+                            {/* Chips comparativos vindos de getVipPlans() */}
+                            <div className="flex flex-wrap gap-1.5">
+                              {typeof plan.dailyHintsBonus === 'number' && plan.dailyHintsBonus > 0 && (
+                                <span className="milkfed-muted inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[13px] font-extrabold text-[var(--text-primary)]">
+                                  <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                                  +{plan.dailyHintsBonus} dicas/dia
+                                </span>
+                              )}
+                              {typeof plan.weeklyShields === 'number' && plan.weeklyShields > 0 && (
+                                <span className="milkfed-muted inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[13px] font-extrabold text-[var(--text-primary)]">
+                                  <Shield className="h-3.5 w-3.5 shrink-0 text-sky-500" />
+                                  {plan.weeklyShields} {plan.weeklyShields === 1 ? 'Escudo' : 'Escudos'}/sem
+                                </span>
+                              )}
+                              {typeof plan.annualStarsBonus === 'number' && plan.annualStarsBonus > 0 && (
+                                <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/50 bg-amber-400/15 px-2 py-0.5 text-[13px] font-extrabold text-amber-800 dark:text-amber-200">
+                                  <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />
+                                  +{plan.annualStarsBonus} estrelas/ano
+                                </span>
+                              )}
+                              {typeof plan.exclusiveItemCount === 'number' && plan.exclusiveItemCount > 0 && (
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[13px] font-extrabold ${
+                                    isAnnual
+                                      ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
+                                      : 'border-amber-400/60 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                                  }`}
+                                >
+                                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                                  {plan.exclusiveItemCount} itens exclusivos
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Lista de benefícios vinda de getVipPlans() */}
+                            {plan.perks.length > 0 && (
+                              <ul className="flex flex-col gap-1 border-t border-[var(--border-subtle)] pt-2">
+                                {plan.perks.map((perk) => (
+                                  <li
+                                    key={perk}
+                                    className="milkfed-text-secondary flex items-start gap-1.5 text-[13px] leading-snug font-semibold"
+                                  >
+                                    <Check
+                                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 stroke-[3] ${
+                                        isAnnual
+                                          ? 'text-emerald-500'
+                                          : isLifetime
+                                            ? 'text-amber-500'
+                                            : 'text-sky-500'
+                                      }`}
+                                    />
+                                    <span className="min-w-0">{perk}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
 
                             <button
                               type="button"
                               data-vip-plan-btn={plan.id}
                               disabled={isActivePlan || isBuying}
                               onClick={() => void handleBuyVipPlan(planId, plan.name)}
-                              className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-black transition-transform active:scale-95 ${
-                                isActivePlan
-                                  ? 'milkfed-muted cursor-default border text-emerald-700 dark:text-emerald-300'
-                                  : isOwned
-                                    ? 'milkfed-elevated milkfed-text-primary border border-b-2'
-                                    : 'arcade-btn-3d border-b-[#C2410C] bg-[#FF6B00] text-white shadow-xs'
-                              }`}
+                              className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-black transition-transform active:scale-95 ${buttonStyle}`}
                             >
                               {isActivePlan ? (
                                 <>

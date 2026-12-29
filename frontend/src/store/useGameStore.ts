@@ -15,6 +15,8 @@ import {
   DEFAULT_UNLOCKED_IDS,
   getCosmeticById,
   HOUSE_ROOM_THEMES,
+  VIP_ANNUAL_EXCLUSIVE_COSMETICS,
+  VIP_LIFETIME_EXCLUSIVE_COSMETICS,
   type CosmeticCategory,
   type HouseRoomThemeId,
 } from '../data/cosmetics';
@@ -23,6 +25,8 @@ import {
   DEFAULT_UNLOCKED_FURNITURE_IDS,
   FURNITURE_SLOTS,
   getFurnitureById,
+  VIP_ANNUAL_EXCLUSIVE_FURNITURE,
+  VIP_LIFETIME_EXCLUSIVE_FURNITURE,
   type FurnitureSlot,
 } from '../data/furniture';
 import {
@@ -46,10 +50,14 @@ import {
 import {
   DEFAULT_ENTITLEMENTS,
   DEFAULT_REWARDED_AD_LOG,
+  DEFAULT_WEEKLY_SHIELDS,
   REWARDED_ENERGY_BONUS,
   REWARDED_HINTS_BONUS,
-  VIP_DAILY_HINTS_BONUS,
+  VIP_ANNUAL_STARS_BONUS,
+  VIP_ANNUAL_WEEKLY_SHIELDS,
   getProductById,
+  getVipDailyHintsBonus,
+  getWeeklyShieldAllowance,
   rewardProvider,
   type Entitlements,
   type PrivacyConsentChoice,
@@ -58,6 +66,11 @@ import {
   type RewardedAdPlacement,
   type VipPlanId,
 } from '../services/rewardProvider';
+import type {
+  PortableBackupProgressRecord,
+  PortableBackupSnapshot,
+} from '../services/backupService';
+import { APP_VERSION } from '../version';
 import { NATIONAL_TEAMS } from '../games/soccer/teams';
 
 import type { LudoPieceStyle } from '../games/ludo/engine';
@@ -116,7 +129,14 @@ export function clampRoomPos(
 
 export interface BuyCosmeticResult {
   ok: boolean;
-  reason?: 'not_found' | 'already_owned' | 'insufficient_stars';
+  reason?: 'not_found' | 'already_owned' | 'insufficient_stars' | 'exclusive_required';
+}
+
+export interface ImportBackupResult {
+  ok: true;
+  restoredCosmetics: number;
+  restoredFurniture: number;
+  restoredProducts: number;
 }
 
 export interface GameStoreState {
@@ -167,6 +187,7 @@ export interface GameStoreState {
   lastActiveDate: string | null;
   streakHistoryDates: string[];
   weeklyShieldWeekKey: string | null;
+  streakShields: number;
   dailyChallengesCompletedTotal: number;
   dailyProgress: DailyProgressState;
   claimedAchievementIds: string[];
@@ -182,6 +203,9 @@ export interface GameStoreState {
   ownedProductIds: ProductId[];
   rewardedAdsLog: RewardedAdLog;
   lastVipDailyHintsDate: string | null;
+  lastAnnualVipStarsYear: number | null;
+  cloudVaultCode: string | null;
+  lastCloudBackupAt: string | null;
 
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -230,6 +254,7 @@ export interface GameStoreState {
   useHintToken: () => boolean;
   addHintTokens: (amount: number) => void;
   ensureDailyProgressFresh: (now?: Date) => void;
+  refreshRetention: (now?: Date) => void;
   claimDailyMission: (missionId: string) => { ok: boolean; stars: number; energy: number };
   claimDailyChest: () => { ok: boolean; stars: number; energy: number; hints: number };
   claimAchievement: (achievementId: string) => { ok: boolean; stars: number; energy: number };
@@ -245,6 +270,14 @@ export interface GameStoreState {
     amount?: number,
   ) => { added: number; updatedLog: RewardedAdLog };
   claimVipDailyHints: () => number;
+
+  // Actions de Backup & Cofre (v5.1.0)
+  exportBackupSnapshot: () => PortableBackupSnapshot;
+  importBackupSnapshot: (
+    snapshot: PortableBackupSnapshot,
+    mode?: 'merge' | 'replace',
+  ) => ImportBackupResult;
+  setCloudVaultMeta: (code: string | null, lastBackupAt?: string | null) => void;
 
   resetProgress: () => void;
 }
@@ -452,6 +485,101 @@ function pickHigherVipPlan(a: VipPlanId | null, b: VipPlanId | null): VipPlanId 
   return VIP_PLAN_RANK[b] > VIP_PLAN_RANK[a] ? b : a;
 }
 
+function hasProductOrPlan(
+  ownedProductIds: readonly ProductId[],
+  vipPlanId: VipPlanId | null,
+  entitlements: Pick<Entitlements, 'activePlanId'>,
+  target: VipPlanId,
+): boolean {
+  return (
+    ownedProductIds.includes(target) ||
+    vipPlanId === target ||
+    entitlements.activePlanId === target
+  );
+}
+
+function getEffectiveHintsPlanId(
+  ownedProductIds: readonly ProductId[],
+  vipPlanId: VipPlanId | null,
+  entitlements: Pick<Entitlements, 'tier' | 'activePlanId'>,
+): VipPlanId | null {
+  if (entitlements.tier !== 'vip' && !vipPlanId) return null;
+  if (hasProductOrPlan(ownedProductIds, vipPlanId, entitlements, 'vip_annual')) {
+    return 'vip_annual';
+  }
+  if (isVipPlanId(vipPlanId)) return vipPlanId;
+  if (isVipPlanId(entitlements.activePlanId)) return entitlements.activePlanId;
+  return null;
+}
+
+function getEffectiveShieldPlanId(
+  ownedProductIds: readonly ProductId[],
+  vipPlanId: VipPlanId | null,
+  entitlements: Pick<Entitlements, 'activePlanId'>,
+): VipPlanId | null {
+  if (hasProductOrPlan(ownedProductIds, vipPlanId, entitlements, 'vip_annual')) {
+    return 'vip_annual';
+  }
+  if (isVipPlanId(vipPlanId)) return vipPlanId;
+  if (isVipPlanId(entitlements.activePlanId)) return entitlements.activePlanId;
+  return null;
+}
+
+function getUnlockedExclusiveCosmetics(
+  ownedProductIds: readonly ProductId[],
+  vipPlanId: VipPlanId | null,
+  entitlements: Pick<Entitlements, 'activePlanId'>,
+): string[] {
+  const extras = new Set<string>();
+  if (hasProductOrPlan(ownedProductIds, vipPlanId, entitlements, 'vip_annual')) {
+    for (const id of VIP_ANNUAL_EXCLUSIVE_COSMETICS) extras.add(id);
+  }
+  if (hasProductOrPlan(ownedProductIds, vipPlanId, entitlements, 'vip_lifetime')) {
+    for (const id of VIP_LIFETIME_EXCLUSIVE_COSMETICS) extras.add(id);
+  }
+  return Array.from(extras);
+}
+
+function getUnlockedExclusiveFurniture(
+  ownedProductIds: readonly ProductId[],
+  vipPlanId: VipPlanId | null,
+  entitlements: Pick<Entitlements, 'activePlanId'>,
+): string[] {
+  const extras = new Set<string>();
+  if (hasProductOrPlan(ownedProductIds, vipPlanId, entitlements, 'vip_annual')) {
+    for (const id of VIP_ANNUAL_EXCLUSIVE_FURNITURE) extras.add(id);
+  }
+  if (hasProductOrPlan(ownedProductIds, vipPlanId, entitlements, 'vip_lifetime')) {
+    for (const id of VIP_LIFETIME_EXCLUSIVE_FURNITURE) extras.add(id);
+  }
+  return Array.from(extras);
+}
+
+function appendUnique(list: readonly string[], additions: readonly string[]): string[] {
+  if (additions.length === 0) return [...list];
+  const merged = new Set<string>(list);
+  for (const id of additions) merged.add(id);
+  return Array.from(merged);
+}
+
+function sanitizeNonNegInt(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
+    : fallback;
+}
+
+function sanitizeAnnualYear(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  const year = Math.floor(value);
+  return year >= 2000 && year <= 2100 ? year : null;
+}
+
+function sanitizeOptionalString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 function sanitizeEntitlements(saved: unknown): Entitlements {
   if (!saved || typeof saved !== 'object') return { ...DEFAULT_ENTITLEMENTS };
   const raw = saved as Partial<Entitlements>;
@@ -599,7 +727,15 @@ function mirrorGamePrefs(
 function computeNextDailyStreak(
   state: Pick<
     GameStoreState,
-    'dailyStreak' | 'bestDailyStreak' | 'lastActiveDate' | 'streakHistoryDates' | 'weeklyShieldWeekKey'
+    | 'dailyStreak'
+    | 'bestDailyStreak'
+    | 'lastActiveDate'
+    | 'streakHistoryDates'
+    | 'weeklyShieldWeekKey'
+    | 'streakShields'
+    | 'ownedProductIds'
+    | 'vipPlanId'
+    | 'entitlements'
   >,
   today: string,
 ): {
@@ -608,6 +744,7 @@ function computeNextDailyStreak(
   lastActiveDate: string;
   streakHistoryDates: string[];
   weeklyShieldWeekKey: string | null;
+  streakShields: number;
 } {
   const nextHistory = state.streakHistoryDates.includes(today)
     ? state.streakHistoryDates
@@ -621,6 +758,7 @@ function computeNextDailyStreak(
       lastActiveDate: today,
       streakHistoryDates: nextHistory,
       weeklyShieldWeekKey: state.weeklyShieldWeekKey,
+      streakShields: state.streakShields,
     };
   }
 
@@ -628,15 +766,28 @@ function computeNextDailyStreak(
   const twoDaysAgo = getPreviousDateKey(today, 2);
   let nextStreak = 1;
   let nextShieldWeekKey = state.weeklyShieldWeekKey;
+  let nextStreakShields = state.streakShields;
 
   if (state.lastActiveDate === yesterday) {
     nextStreak = Math.max(1, state.dailyStreak + 1);
   } else if (state.lastActiveDate === twoDaysAgo && state.dailyStreak > 0) {
     const currentWeekKey = getIsoWeekKey(today);
-    if (state.weeklyShieldWeekKey !== currentWeekKey) {
-      // Escudo Semanal protege automaticamente 1 dia pulado na semana
+    const effectiveShieldPlanId = getEffectiveShieldPlanId(
+      state.ownedProductIds,
+      state.vipPlanId,
+      state.entitlements,
+    );
+    const allowance = getWeeklyShieldAllowance(effectiveShieldPlanId);
+    const availableShields =
+      state.weeklyShieldWeekKey !== currentWeekKey
+        ? Math.max(state.streakShields, allowance)
+        : state.streakShields;
+
+    if (availableShields > 0) {
+      // Escudo Semanal protege automaticamente dias pulados conforme a cota do plano
       nextStreak = state.dailyStreak + 1;
       nextShieldWeekKey = currentWeekKey;
+      nextStreakShields = availableShields - 1;
     } else {
       nextStreak = 1;
     }
@@ -648,6 +799,7 @@ function computeNextDailyStreak(
     lastActiveDate: today,
     streakHistoryDates: nextHistory,
     weeklyShieldWeekKey: nextShieldWeekKey,
+    streakShields: nextStreakShields,
   };
 }
 
@@ -701,6 +853,7 @@ export const useGameStore = create<GameStoreState>()(
       lastActiveDate: null,
       streakHistoryDates: [],
       weeklyShieldWeekKey: null,
+      streakShields: DEFAULT_WEEKLY_SHIELDS,
       dailyChallengesCompletedTotal: 0,
       dailyProgress: createEmptyDailyProgress(getLocalDateKey()),
       claimedAchievementIds: [],
@@ -713,6 +866,9 @@ export const useGameStore = create<GameStoreState>()(
       ownedProductIds: [],
       rewardedAdsLog: { ...DEFAULT_REWARDED_AD_LOG },
       lastVipDailyHintsDate: null,
+      lastAnnualVipStarsYear: null,
+      cloudVaultCode: null,
+      lastCloudBackupAt: null,
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () =>
@@ -1030,6 +1186,9 @@ export const useGameStore = create<GameStoreState>()(
         if (state.unlockedItems.includes(item.id)) {
           return { ok: false, reason: 'already_owned' };
         }
+        if (item.exclusiveTo) {
+          return { ok: false, reason: 'exclusive_required' };
+        }
 
         const available = getAvailableStars(
           state.progress,
@@ -1212,9 +1371,56 @@ export const useGameStore = create<GameStoreState>()(
         if (state.dailyStreak > 0 && state.lastActiveDate && state.lastActiveDate !== today) {
           const yesterday = getPreviousDateKey(today, 1);
           const twoDaysAgo = getPreviousDateKey(today, 2);
-          const canUseWeeklyShield =
-            state.lastActiveDate === twoDaysAgo &&
-            state.weeklyShieldWeekKey !== getIsoWeekKey(today);
+          const currentWeekKey = getIsoWeekKey(today);
+          const effectiveShieldPlanId = getEffectiveShieldPlanId(
+            state.ownedProductIds,
+            state.vipPlanId,
+            state.entitlements,
+          );
+          const allowance = getWeeklyShieldAllowance(effectiveShieldPlanId);
+          const availableShields =
+            state.weeklyShieldWeekKey !== currentWeekKey
+              ? Math.max(state.streakShields, allowance)
+              : state.streakShields;
+          const canUseWeeklyShield = state.lastActiveDate === twoDaysAgo && availableShields > 0;
+          if (state.lastActiveDate !== yesterday && !canUseWeeklyShield) {
+            updates.dailyStreak = 0;
+          }
+        }
+
+        if (Object.keys(updates).length > 0) {
+          set(updates);
+        }
+      },
+
+      refreshRetention: (now = new Date()) => {
+        const today = getLocalDateKey(now);
+        const currentWeekKey = getIsoWeekKey(today);
+        const state = get();
+        const updates: Partial<GameStoreState> = {};
+
+        if (state.dailyProgress.dateKey !== today) {
+          updates.dailyProgress = createEmptyDailyProgress(today);
+        }
+
+        const effectiveShieldPlanId = getEffectiveShieldPlanId(
+          state.ownedProductIds,
+          state.vipPlanId,
+          state.entitlements,
+        );
+        const weeklyAllowance = getWeeklyShieldAllowance(effectiveShieldPlanId);
+
+        let availableShields = state.streakShields;
+        if (state.weeklyShieldWeekKey !== currentWeekKey) {
+          availableShields = Math.max(state.streakShields, weeklyAllowance);
+          updates.weeklyShieldWeekKey = currentWeekKey;
+          updates.streakShields = availableShields;
+        }
+
+        if (state.dailyStreak > 0 && state.lastActiveDate && state.lastActiveDate !== today) {
+          const yesterday = getPreviousDateKey(today, 1);
+          const twoDaysAgo = getPreviousDateKey(today, 2);
+          const canUseWeeklyShield = state.lastActiveDate === twoDaysAgo && availableShields > 0;
           if (state.lastActiveDate !== yesterday && !canUseWeeklyShield) {
             updates.dailyStreak = 0;
           }
@@ -1338,6 +1544,9 @@ export const useGameStore = create<GameStoreState>()(
         if (state.unlockedFurniture.includes(item.id)) {
           return { ok: false, reason: 'already_owned' };
         }
+        if (item.exclusiveTo) {
+          return { ok: false, reason: 'exclusive_required' };
+        }
 
         const available = getAvailableStars(
           state.progress,
@@ -1425,30 +1634,65 @@ export const useGameStore = create<GameStoreState>()(
         }
 
         if (product.grantsVip && isVipPlanId(product.id)) {
+          const currentYear = new Date(nowMs).getFullYear();
           const currentPlan =
             state.vipPlanId ??
             (isVipPlanId(state.entitlements.activePlanId)
               ? state.entitlements.activePlanId
               : null);
-          if (alreadyInOwned && currentPlan === product.id) {
+          const isNewAnnualYear =
+            product.id === 'vip_annual' && state.lastAnnualVipStarsYear !== currentYear;
+          if (
+            alreadyInOwned &&
+            currentPlan !== null &&
+            VIP_PLAN_RANK[currentPlan] >= VIP_PLAN_RANK[product.id] &&
+            !isNewAnnualYear
+          ) {
             return { ok: true, alreadyOwned: true };
           }
           const nextPlanId = pickHigherVipPlan(currentPlan, product.id) ?? product.id;
-          set((prev) => ({
-            ownedProductIds: prev.ownedProductIds.includes(product.id)
+          set((prev) => {
+            const nextOwned = prev.ownedProductIds.includes(product.id)
               ? prev.ownedProductIds
-              : [...prev.ownedProductIds, product.id],
-            vipPlanId: nextPlanId,
-            entitlements: {
+              : [...prev.ownedProductIds, product.id];
+            const nextEntitlements: Entitlements = {
               ...prev.entitlements,
               tier: 'vip',
               adFree: true,
               unlimitedEnergy: true,
               activePlanId: nextPlanId,
-            },
-            energy: Math.max(prev.energy, MAX_ENERGY),
-            energyUpdatedAt: nowMs,
-          }));
+            };
+            const nextUnlockedItems = appendUnique(
+              prev.unlockedItems,
+              getUnlockedExclusiveCosmetics(nextOwned, nextPlanId, nextEntitlements),
+            );
+            const nextUnlockedFurniture = appendUnique(
+              prev.unlockedFurniture,
+              getUnlockedExclusiveFurniture(nextOwned, nextPlanId, nextEntitlements),
+            );
+            const grantAnnualBonus =
+              product.id === 'vip_annual' && prev.lastAnnualVipStarsYear !== currentYear;
+
+            return {
+              ownedProductIds: nextOwned,
+              vipPlanId: nextPlanId,
+              entitlements: nextEntitlements,
+              unlockedItems: nextUnlockedItems,
+              unlockedFurniture: nextUnlockedFurniture,
+              bonusStars: grantAnnualBonus
+                ? prev.bonusStars + VIP_ANNUAL_STARS_BONUS
+                : prev.bonusStars,
+              lastAnnualVipStarsYear: grantAnnualBonus
+                ? currentYear
+                : prev.lastAnnualVipStarsYear,
+              streakShields:
+                product.id === 'vip_annual'
+                  ? Math.max(prev.streakShields, VIP_ANNUAL_WEEKLY_SHIELDS)
+                  : prev.streakShields,
+              energy: Math.max(prev.energy, MAX_ENERGY),
+              energyUpdatedAt: nowMs,
+            };
+          });
           get().claimVipDailyHints();
           return { ok: true };
         }
@@ -1482,6 +1726,7 @@ export const useGameStore = create<GameStoreState>()(
         }
 
         if (validRestorable.length === 0) return [];
+        const currentYear = new Date(nowMs).getFullYear();
 
         set((prev) => {
           const mergedOwned = Array.from(new Set([...prev.ownedProductIds, ...validRestorable]));
@@ -1493,8 +1738,10 @@ export const useGameStore = create<GameStoreState>()(
           const nextVip = pickHigherVipPlan(existingVip, highestVip);
           const nextEntitlements: Entitlements = {
             ...prev.entitlements,
-            founderKitOwned: prev.entitlements.founderKitOwned || hasFounderKit || undefined,
           };
+          if (prev.entitlements.founderKitOwned || hasFounderKit) {
+            nextEntitlements.founderKitOwned = true;
+          }
           if (nextVip) {
             nextEntitlements.tier = 'vip';
             nextEntitlements.adFree = true;
@@ -1502,10 +1749,30 @@ export const useGameStore = create<GameStoreState>()(
             nextEntitlements.activePlanId = nextVip;
           }
 
+          const hasAnnual = hasProductOrPlan(mergedOwned, nextVip, nextEntitlements, 'vip_annual');
+          const grantAnnualBonus = hasAnnual && prev.lastAnnualVipStarsYear !== currentYear;
+
           return {
             ownedProductIds: mergedOwned,
             vipPlanId: nextVip,
             entitlements: nextEntitlements,
+            unlockedItems: appendUnique(
+              prev.unlockedItems,
+              getUnlockedExclusiveCosmetics(mergedOwned, nextVip, nextEntitlements),
+            ),
+            unlockedFurniture: appendUnique(
+              prev.unlockedFurniture,
+              getUnlockedExclusiveFurniture(mergedOwned, nextVip, nextEntitlements),
+            ),
+            bonusStars: grantAnnualBonus
+              ? prev.bonusStars + VIP_ANNUAL_STARS_BONUS
+              : prev.bonusStars,
+            lastAnnualVipStarsYear: grantAnnualBonus
+              ? currentYear
+              : prev.lastAnnualVipStarsYear,
+            streakShields: hasAnnual
+              ? Math.max(prev.streakShields, VIP_ANNUAL_WEEKLY_SHIELDS)
+              : prev.streakShields,
             energy: nextVip ? Math.max(prev.energy, MAX_ENERGY) : prev.energy,
             energyUpdatedAt: nextVip ? nowMs : prev.energyUpdatedAt,
           };
@@ -1575,48 +1842,380 @@ export const useGameStore = create<GameStoreState>()(
 
       claimVipDailyHints: () => {
         const state = get();
-        if (state.entitlements.tier !== 'vip') return 0;
+        const effectivePlanId = getEffectiveHintsPlanId(
+          state.ownedProductIds,
+          state.vipPlanId,
+          state.entitlements,
+        );
+        const bonus = getVipDailyHintsBonus(effectivePlanId);
+        if (bonus <= 0) return 0;
         const today = getLocalDateKey();
         if (state.lastVipDailyHintsDate === today) return 0;
         set((prev) => ({
-          hintTokens: prev.hintTokens + VIP_DAILY_HINTS_BONUS,
+          hintTokens: prev.hintTokens + bonus,
           lastVipDailyHintsDate: today,
         }));
-        return VIP_DAILY_HINTS_BONUS;
+        return bonus;
       },
 
-      // Compras, VIP e consentimento LGPD são preservados ao zerar o progresso
+      // ── Actions de Backup & Cofre (v5.1.0) ───────────────────────────────
+
+      exportBackupSnapshot: () => {
+        const state = get();
+        const progressCopy: Record<string, Record<string, PortableBackupProgressRecord>> = {};
+        for (const [gameId, diffs] of Object.entries(state.progress)) {
+          progressCopy[gameId] = {
+            easy: { ...diffs.easy },
+            normal: { ...diffs.normal },
+            hard: { ...diffs.hard },
+            extraHard: { ...diffs.extraHard },
+          };
+        }
+        const gamePrefsCopy: Record<string, Record<string, unknown>> = {};
+        for (const [gameKey, bucket] of Object.entries(state.gamePrefs)) {
+          gamePrefsCopy[gameKey] = { ...bucket };
+        }
+        return {
+          schemaVersion: 2,
+          exportedAt: new Date().toISOString(),
+          appVersion: APP_VERSION,
+          progress: progressCopy,
+          bonusStars: state.bonusStars,
+          spentStars: state.spentStars,
+          hintTokens: state.hintTokens,
+          unlockedItems: [...state.unlockedItems],
+          unlockedFurniture: [...state.unlockedFurniture],
+          equippedAvatarId: state.equippedAvatarId,
+          equippedOutfitId: state.equippedOutfitId,
+          equippedPetId: state.equippedPetId,
+          equippedFurniture: { ...state.equippedFurniture },
+          houseRoomTheme: state.houseRoomTheme,
+          dailyStreak: state.dailyStreak,
+          bestDailyStreak: state.bestDailyStreak,
+          streakShields: state.streakShields,
+          claimedAchievementIds: [...state.claimedAchievementIds],
+          ownedProductIds: [...state.ownedProductIds],
+          vipPlanId: state.vipPlanId,
+          entitlements: { ...state.entitlements },
+          favoriteGames: [...state.favoriteGames],
+          gamePrefs: gamePrefsCopy,
+          lastAnnualVipStarsYear: state.lastAnnualVipStarsYear,
+        };
+      },
+
+      importBackupSnapshot: (snapshot, mode = 'merge') => {
+        let result: ImportBackupResult = {
+          ok: true,
+          restoredCosmetics: 0,
+          restoredFurniture: 0,
+          restoredProducts: 0,
+        };
+        const diffs: Difficulty[] = ['easy', 'normal', 'hard', 'extraHard'];
+        const validGameIds = new Set<GameId>(ALL_GAME_IDS);
+
+        set((prev) => {
+          const incomingOwned = sanitizeOwnedProductIds(snapshot.ownedProductIds);
+          const incomingEntitlements = sanitizeEntitlements(snapshot.entitlements);
+          const incomingVipPlan = isVipPlanId(snapshot.vipPlanId)
+            ? snapshot.vipPlanId
+            : (incomingEntitlements.activePlanId ?? null);
+          const incomingAnnualYear = sanitizeAnnualYear(snapshot.lastAnnualVipStarsYear);
+          const incomingClaimedAch = sanitizeClaimedAchievements(snapshot.claimedAchievementIds);
+          const incomingFavorites = Array.isArray(snapshot.favoriteGames)
+            ? Array.from(
+                new Set(
+                  snapshot.favoriteGames.filter((id): id is GameId =>
+                    validGameIds.has(id as GameId),
+                  ),
+                ),
+              )
+            : [];
+          const incomingPrefs = sanitizeGamePrefsMap(snapshot.gamePrefs);
+          const incomingTheme = HOUSE_ROOM_THEMES.some((t) => t.id === snapshot.houseRoomTheme)
+            ? (snapshot.houseRoomTheme as HouseRoomThemeId)
+            : null;
+
+          if (mode === 'replace') {
+            const nextProgress = mergeProgress(snapshot.progress as Partial<ProgressMap>);
+            const nextOwned = incomingOwned;
+            const nextVipPlan = incomingVipPlan;
+            const nextEntitlements: Entitlements = {
+              ...incomingEntitlements,
+            };
+            if (nextVipPlan) {
+              nextEntitlements.tier = 'vip';
+              nextEntitlements.adFree = true;
+              nextEntitlements.unlimitedEnergy = true;
+              nextEntitlements.activePlanId = nextVipPlan;
+            }
+            const nextUnlockedItems = appendUnique(
+              mergeUnlockedItems(snapshot.unlockedItems),
+              getUnlockedExclusiveCosmetics(nextOwned, nextVipPlan, nextEntitlements),
+            );
+            const nextUnlockedFurniture = appendUnique(
+              mergeUnlockedFurniture(snapshot.unlockedFurniture),
+              getUnlockedExclusiveFurniture(nextOwned, nextVipPlan, nextEntitlements),
+            );
+            const nextBonusStars = sanitizeNonNegInt(snapshot.bonusStars);
+            const totalEarned = getTotalEarnedStars(nextProgress, nextBonusStars);
+            const nextSpentStars = Math.min(totalEarned, sanitizeNonNegInt(snapshot.spentStars));
+            const nextDailyStreak = sanitizeNonNegInt(snapshot.dailyStreak);
+            const nextBestDailyStreak = Math.max(
+              nextDailyStreak,
+              sanitizeNonNegInt(snapshot.bestDailyStreak),
+            );
+
+            result = {
+              ok: true,
+              restoredCosmetics: nextUnlockedItems.length,
+              restoredFurniture: nextUnlockedFurniture.length,
+              restoredProducts: nextOwned.length,
+            };
+
+            return {
+              progress: nextProgress,
+              bonusStars: nextBonusStars,
+              spentStars: nextSpentStars,
+              lostStars: 0,
+              hintTokens: sanitizeNonNegInt(snapshot.hintTokens),
+              unlockedItems: nextUnlockedItems,
+              unlockedFurniture: nextUnlockedFurniture,
+              equippedAvatarId: nextUnlockedItems.includes(snapshot.equippedAvatarId)
+                ? snapshot.equippedAvatarId
+                : 'av-astro',
+              equippedOutfitId: nextUnlockedItems.includes(snapshot.equippedOutfitId)
+                ? snapshot.equippedOutfitId
+                : 'out-casual',
+              equippedPetId:
+                snapshot.equippedPetId && nextUnlockedItems.includes(snapshot.equippedPetId)
+                  ? snapshot.equippedPetId
+                  : null,
+              equippedFurniture: mergeEquippedFurniture(
+                snapshot.equippedFurniture as Partial<Record<FurnitureSlot, string | null>>,
+                nextUnlockedFurniture,
+              ),
+              houseRoomTheme: incomingTheme ?? 'day',
+              dailyStreak: nextDailyStreak,
+              bestDailyStreak: nextBestDailyStreak,
+              streakShields: sanitizeNonNegInt(snapshot.streakShields, DEFAULT_WEEKLY_SHIELDS),
+              claimedAchievementIds: incomingClaimedAch,
+              ownedProductIds: nextOwned,
+              vipPlanId: nextVipPlan,
+              entitlements: nextEntitlements,
+              favoriteGames: incomingFavorites,
+              gamePrefs: incomingPrefs,
+              lastAnnualVipStarsYear: incomingAnnualYear,
+              privacyConsent: prev.privacyConsent,
+            };
+          }
+
+          // Modo 'merge' (padrão)
+          const mergedProgress = mergeProgress(prev.progress);
+          const incomingProgress = snapshot.progress ?? {};
+          for (const g of ALL_GAME_IDS) {
+            const incomingGame = incomingProgress[g];
+            if (!incomingGame || typeof incomingGame !== 'object') continue;
+            for (const d of diffs) {
+              const rec = incomingGame[d];
+              if (!rec || typeof rec !== 'object') continue;
+              const cur = mergedProgress[g][d];
+              mergedProgress[g][d] = {
+                level: Math.max(cur.level, sanitizeNonNegInt(rec.level, 1)),
+                wins: Math.max(cur.wins, sanitizeNonNegInt(rec.wins)),
+                stars: Math.max(cur.stars, sanitizeNonNegInt(rec.stars)),
+                bestScore: Math.max(cur.bestScore, sanitizeNonNegInt(rec.bestScore)),
+              };
+            }
+          }
+
+          const prevOwnedSet = new Set(prev.ownedProductIds);
+          const nextOwned = Array.from(new Set([...prev.ownedProductIds, ...incomingOwned]));
+          const nextVipPlan = pickHigherVipPlan(prev.vipPlanId, incomingVipPlan);
+          const nextEntitlements: Entitlements = {
+            tier:
+              prev.entitlements.tier === 'vip' ||
+              incomingEntitlements.tier === 'vip' ||
+              nextVipPlan !== null
+                ? 'vip'
+                : 'free',
+            unlimitedEnergy:
+              prev.entitlements.unlimitedEnergy ||
+              incomingEntitlements.unlimitedEnergy ||
+              nextVipPlan !== null,
+            adFree:
+              prev.entitlements.adFree || incomingEntitlements.adFree || nextVipPlan !== null,
+          };
+          if (nextVipPlan) {
+            nextEntitlements.activePlanId = nextVipPlan;
+          }
+          if (prev.entitlements.founderKitOwned || incomingEntitlements.founderKitOwned) {
+            nextEntitlements.founderKitOwned = true;
+          }
+
+          const prevUnlockedItemsSet = new Set(prev.unlockedItems);
+          const nextUnlockedItems = appendUnique(
+            [...prev.unlockedItems, ...mergeUnlockedItems(snapshot.unlockedItems)],
+            getUnlockedExclusiveCosmetics(nextOwned, nextVipPlan, nextEntitlements),
+          );
+          const prevUnlockedFurnitureSet = new Set(prev.unlockedFurniture);
+          const nextUnlockedFurniture = appendUnique(
+            [...prev.unlockedFurniture, ...mergeUnlockedFurniture(snapshot.unlockedFurniture)],
+            getUnlockedExclusiveFurniture(nextOwned, nextVipPlan, nextEntitlements),
+          );
+
+          const nextBonusStars = Math.max(
+            prev.bonusStars,
+            sanitizeNonNegInt(snapshot.bonusStars),
+          );
+          const totalEarned = getTotalEarnedStars(mergedProgress, nextBonusStars);
+          const nextSpentStars = Math.min(
+            totalEarned,
+            Math.max(prev.spentStars, sanitizeNonNegInt(snapshot.spentStars)),
+          );
+          const nextDailyStreak = Math.max(
+            prev.dailyStreak,
+            sanitizeNonNegInt(snapshot.dailyStreak),
+          );
+          const nextBestDailyStreak = Math.max(
+            prev.bestDailyStreak,
+            nextDailyStreak,
+            sanitizeNonNegInt(snapshot.bestDailyStreak),
+          );
+          const nextStreakShields = Math.max(
+            prev.streakShields,
+            sanitizeNonNegInt(snapshot.streakShields),
+          );
+          const nextLastAnnualYear =
+            prev.lastAnnualVipStarsYear !== null && incomingAnnualYear !== null
+              ? Math.max(prev.lastAnnualVipStarsYear, incomingAnnualYear)
+              : (prev.lastAnnualVipStarsYear ?? incomingAnnualYear);
+
+          const mergedGamePrefs: Record<string, Record<string, unknown>> = { ...prev.gamePrefs };
+          for (const [gameKey, bucket] of Object.entries(incomingPrefs)) {
+            mergedGamePrefs[gameKey] = {
+              ...(mergedGamePrefs[gameKey] ?? {}),
+              ...bucket,
+            };
+          }
+
+          const mergedFurnitureCandidate: Partial<Record<FurnitureSlot, string | null>> = {
+            ...prev.equippedFurniture,
+          };
+          for (const { id: slot } of FURNITURE_SLOTS) {
+            const incomingItem = snapshot.equippedFurniture?.[slot];
+            if (typeof incomingItem === 'string' && nextUnlockedFurniture.includes(incomingItem)) {
+              mergedFurnitureCandidate[slot] = incomingItem;
+            }
+          }
+
+          result = {
+            ok: true,
+            restoredCosmetics: nextUnlockedItems.filter((id) => !prevUnlockedItemsSet.has(id))
+              .length,
+            restoredFurniture: nextUnlockedFurniture.filter(
+              (id) => !prevUnlockedFurnitureSet.has(id),
+            ).length,
+            restoredProducts: nextOwned.filter((id) => !prevOwnedSet.has(id)).length,
+          };
+
+          return {
+            progress: mergedProgress,
+            bonusStars: nextBonusStars,
+            spentStars: nextSpentStars,
+            hintTokens: Math.max(prev.hintTokens, sanitizeNonNegInt(snapshot.hintTokens)),
+            unlockedItems: nextUnlockedItems,
+            unlockedFurniture: nextUnlockedFurniture,
+            equippedAvatarId: nextUnlockedItems.includes(snapshot.equippedAvatarId)
+              ? snapshot.equippedAvatarId
+              : prev.equippedAvatarId,
+            equippedOutfitId: nextUnlockedItems.includes(snapshot.equippedOutfitId)
+              ? snapshot.equippedOutfitId
+              : prev.equippedOutfitId,
+            equippedPetId:
+              snapshot.equippedPetId && nextUnlockedItems.includes(snapshot.equippedPetId)
+                ? snapshot.equippedPetId
+                : prev.equippedPetId,
+            equippedFurniture: mergeEquippedFurniture(
+              mergedFurnitureCandidate,
+              nextUnlockedFurniture,
+            ),
+            houseRoomTheme: incomingTheme ?? prev.houseRoomTheme,
+            dailyStreak: nextDailyStreak,
+            bestDailyStreak: nextBestDailyStreak,
+            streakShields: nextStreakShields,
+            claimedAchievementIds: Array.from(
+              new Set([...prev.claimedAchievementIds, ...incomingClaimedAch]),
+            ),
+            ownedProductIds: nextOwned,
+            vipPlanId: nextVipPlan,
+            entitlements: nextEntitlements,
+            favoriteGames: Array.from(new Set([...prev.favoriteGames, ...incomingFavorites])),
+            gamePrefs: mergedGamePrefs,
+            lastAnnualVipStarsYear: nextLastAnnualYear,
+            privacyConsent: prev.privacyConsent,
+          };
+        });
+
+        return result;
+      },
+
+      setCloudVaultMeta: (code, lastBackupAt) =>
+        set((prev) => ({
+          cloudVaultCode: sanitizeOptionalString(code),
+          lastCloudBackupAt:
+            lastBackupAt === undefined
+              ? prev.lastCloudBackupAt
+              : sanitizeOptionalString(lastBackupAt),
+        })),
+
+      // Compras, VIP, exclusivos, cofre e consentimento LGPD são preservados ao zerar o progresso
       resetProgress: () =>
-        set({
-          progress: createInitialProgressMap(),
-          soccerChampionship: {},
-          bonusStars: 0,
-          spentStars: 0,
-          lostStars: 0,
-          unlockedItems: [...DEFAULT_UNLOCKED_IDS],
-          equippedAvatarId: 'av-astro',
-          equippedOutfitId: 'out-casual',
-          equippedPetId: null,
-          houseAvatarPos: DEFAULT_AVATAR_POS,
-          housePetPos: DEFAULT_PET_POS,
-          energy: MAX_ENERGY,
-          energyUpdatedAt: Date.now(),
-          hintTokens: 3,
-          lastFreeRefillDate: null,
-          currentWinStreak: 0,
-          bestWinStreak: 0,
-          totalDefeats: 0,
-          dailyStreak: 0,
-          bestDailyStreak: 0,
-          lastActiveDate: null,
-          streakHistoryDates: [],
-          weeklyShieldWeekKey: null,
-          dailyChallengesCompletedTotal: 0,
-          dailyProgress: createEmptyDailyProgress(getLocalDateKey()),
-          claimedAchievementIds: [],
-          unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
-          equippedFurniture: { ...DEFAULT_EQUIPPED_FURNITURE },
-          rewardedAdsLog: { ...DEFAULT_REWARDED_AD_LOG },
+        set((prev) => {
+          const preservedItems = appendUnique(
+            DEFAULT_UNLOCKED_IDS,
+            getUnlockedExclusiveCosmetics(prev.ownedProductIds, prev.vipPlanId, prev.entitlements),
+          );
+          const preservedFurniture = appendUnique(
+            DEFAULT_UNLOCKED_FURNITURE_IDS,
+            getUnlockedExclusiveFurniture(prev.ownedProductIds, prev.vipPlanId, prev.entitlements),
+          );
+          const effectiveShieldPlanId = getEffectiveShieldPlanId(
+            prev.ownedProductIds,
+            prev.vipPlanId,
+            prev.entitlements,
+          );
+          return {
+            progress: createInitialProgressMap(),
+            soccerChampionship: {},
+            bonusStars: 0,
+            spentStars: 0,
+            lostStars: 0,
+            unlockedItems: preservedItems,
+            equippedAvatarId: 'av-astro',
+            equippedOutfitId: 'out-casual',
+            equippedPetId: null,
+            houseAvatarPos: DEFAULT_AVATAR_POS,
+            housePetPos: DEFAULT_PET_POS,
+            energy: MAX_ENERGY,
+            energyUpdatedAt: Date.now(),
+            hintTokens: 3,
+            lastFreeRefillDate: null,
+            currentWinStreak: 0,
+            bestWinStreak: 0,
+            totalDefeats: 0,
+            dailyStreak: 0,
+            bestDailyStreak: 0,
+            lastActiveDate: null,
+            streakHistoryDates: [],
+            weeklyShieldWeekKey: null,
+            streakShields: getWeeklyShieldAllowance(effectiveShieldPlanId),
+            dailyChallengesCompletedTotal: 0,
+            dailyProgress: createEmptyDailyProgress(getLocalDateKey()),
+            claimedAchievementIds: [],
+            unlockedFurniture: preservedFurniture,
+            equippedFurniture: { ...DEFAULT_EQUIPPED_FURNITURE },
+            rewardedAdsLog: { ...DEFAULT_REWARDED_AD_LOG },
+          };
         }),
     }),
     {
@@ -1749,11 +2348,6 @@ export const useGameStore = create<GameStoreState>()(
             ? Math.max(0, Math.floor(typed.dailyChallengesCompletedTotal))
             : 0;
 
-        const unlockedFurniture = mergeUnlockedFurniture(typed?.unlockedFurniture);
-        const equippedFurniture = mergeEquippedFurniture(
-          typed?.equippedFurniture,
-          unlockedFurniture,
-        );
         const validEntitlements = sanitizeEntitlements(typed?.entitlements);
         const validVipPlanId = isVipPlanId(typed?.vipPlanId)
           ? typed.vipPlanId
@@ -1763,6 +2357,38 @@ export const useGameStore = create<GameStoreState>()(
           typeof typed?.lastVipDailyHintsDate === 'string' &&
           DATE_KEY_PATTERN.test(typed.lastVipDailyHintsDate)
             ? typed.lastVipDailyHintsDate
+            : null;
+        const validLastAnnualVipStarsYear = sanitizeAnnualYear(typed?.lastAnnualVipStarsYear);
+        const validCloudVaultCode = sanitizeOptionalString(typed?.cloudVaultCode);
+        const validLastCloudBackupAt = sanitizeOptionalString(typed?.lastCloudBackupAt);
+        const validStreakShields = sanitizeNonNegInt(
+          typed?.streakShields,
+          getWeeklyShieldAllowance(
+            getEffectiveShieldPlanId(validOwnedProducts, validVipPlanId, validEntitlements),
+          ),
+        );
+
+        const unlockedItemsWithExclusives = appendUnique(
+          unlockedItems,
+          getUnlockedExclusiveCosmetics(validOwnedProducts, validVipPlanId, validEntitlements),
+        );
+        const unlockedFurnitureWithExclusives = appendUnique(
+          mergeUnlockedFurniture(typed?.unlockedFurniture),
+          getUnlockedExclusiveFurniture(validOwnedProducts, validVipPlanId, validEntitlements),
+        );
+        const equippedFurniture = mergeEquippedFurniture(
+          typed?.equippedFurniture,
+          unlockedFurnitureWithExclusives,
+        );
+        const finalEquippedAvatarId = unlockedItemsWithExclusives.includes(equippedAvatarId)
+          ? equippedAvatarId
+          : 'av-astro';
+        const finalEquippedOutfitId = unlockedItemsWithExclusives.includes(equippedOutfitId)
+          ? equippedOutfitId
+          : 'out-casual';
+        const finalEquippedPetId =
+          equippedPetId && unlockedItemsWithExclusives.includes(equippedPetId)
+            ? equippedPetId
             : null;
 
         return {
@@ -1803,10 +2429,10 @@ export const useGameStore = create<GameStoreState>()(
           bonusStars: validBonusStars,
           spentStars: validSpentStars,
           lostStars: validLostStars,
-          unlockedItems,
-          equippedAvatarId,
-          equippedOutfitId,
-          equippedPetId,
+          unlockedItems: unlockedItemsWithExclusives,
+          equippedAvatarId: finalEquippedAvatarId,
+          equippedOutfitId: finalEquippedOutfitId,
+          equippedPetId: finalEquippedPetId,
           houseAvatarPos: clampRoomPos(typed?.houseAvatarPos, DEFAULT_AVATAR_POS),
           housePetPos: clampRoomPos(typed?.housePetPos, DEFAULT_PET_POS),
           houseRoomTheme: HOUSE_ROOM_THEMES.some((t) => t.id === typed?.houseRoomTheme)
@@ -1825,16 +2451,20 @@ export const useGameStore = create<GameStoreState>()(
           lastActiveDate: validLastActiveDate,
           streakHistoryDates: sanitizeStreakHistory(typed?.streakHistoryDates),
           weeklyShieldWeekKey: validWeeklyShieldWeekKey,
+          streakShields: validStreakShields,
           dailyChallengesCompletedTotal: validDailyChallengesCompletedTotal,
           dailyProgress: sanitizeDailyProgress(typed?.dailyProgress, today),
           claimedAchievementIds: sanitizeClaimedAchievements(typed?.claimedAchievementIds),
-          unlockedFurniture,
+          unlockedFurniture: unlockedFurnitureWithExclusives,
           equippedFurniture,
           privacyConsent: sanitizePrivacyConsent(typed?.privacyConsent),
           vipPlanId: validVipPlanId,
           ownedProductIds: validOwnedProducts,
           rewardedAdsLog: sanitizeRewardedAdLog(typed?.rewardedAdsLog),
           lastVipDailyHintsDate: validLastVipDailyHintsDate,
+          lastAnnualVipStarsYear: validLastAnnualVipStarsYear,
+          cloudVaultCode: validCloudVaultCode,
+          lastCloudBackupAt: validLastCloudBackupAt,
         };
       },
       onRehydrateStorage: () => (state) => {

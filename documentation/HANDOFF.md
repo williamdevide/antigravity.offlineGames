@@ -1,23 +1,26 @@
 # HANDOFF.md — Offline Arcade Games
 
 ## Estado Atual e Versão
-- **Versão:** `v5.0.0` (Fase 8 concluída — **8/8 fases do roadmap**; pronto para Google Play Store Closed Testing e monetização ética).
-- **Status:** **50/50 jogos jogáveis 100% offline** em PWA + projeto **Capacitor 7 Android** (`com.milkfeddevs.offlinearcade`), visual Pocket Arcade Legível (`DESIGN.md` v2.1), compliance LGPD/UMP, CI Android (`.aab`/`.apk`) e sandbox de monetização ética.
+- **Versão:** `v5.1.0` (**50/50 jogos offline**, **12 avatares / 12 pets / 8 roupas / 30 móveis HD**, **Clube VIP Anual vs Vitalício** e **Proteção em 3 Camadas na Troca de Celular**).
+- **Status:** PWA + **Capacitor 7 Android** (`com.milkfeddevs.offlinearcade`, `versionCode 50100`), Pocket Arcade Legível v2.1, compliance LGPD/UMP, CI Android e Cofre na Nuvem persistente em disco.
 
-## Concluído na Última Sessão (`v5.0.0` — Fase 8: Play Store & Monetização Ética)
-1. **Capacitor 7 Android & CI (`.github/workflows/android-build.yml`):**
-   - `@capacitor/core@7.6.11`, `app`, `haptics`, `status-bar`, `splash-screen`, `@capacitor-community/admob@7.2.0`; permissões mínimas (`INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE`); ícones adaptativos + 11 splash screens via FFmpeg.
-   - `build.gradle` com `versionCode 50000`, `versionName "5.0.0"`, `admobAppId` fallback Test ID e `signingConfigs.release` condicional via env vars. `bump_version.mjs` sincroniza `build.gradle` automaticamente.
-2. **Monetização Ética em 3 Pilares (`rewardProvider.ts` + `nativeBridge.ts`):**
-   - Rewarded Ads opt-in (cooldown `120s`, limites `6` energia / `5` dicas por dia, `Dobrar estrelas` em vitória), Passe VIP (`vip_monthly` R$ 9,90, `vip_annual` R$ 59,90, `vip_lifetime` R$ 39,90) e Kits não-P2W (`pack_founder_kit` R$ 14,90, `pack_stars_100` R$ 4,90, `pack_stars_300` R$ 11,90).
-   - `WebSandboxRewardProvider` funcional no web/debug; `NativeRewardProvider` preparado para AdMob real (billing nativo retorna `unavailable` até plugar Google Play Billing).
-3. **LGPD/UMP, Políticas & UI:**
-   - `privacy.html` e `terms.html` estáticos (zero CDNs, light/dark, Art. 18 LGPD) excluídos do SPA fallback (`navigateFallbackDenylist` no Workbox).
-   - `ConsentModal.tsx` (anti-dark-patterns), `TermsModal.tsx` (Seções 5 e 6), `.env.example`, `documentation/PLAY_STORE_CHECKLIST.md`, `EnergyModal`, `HouseShopModal` (`Apoio & Kits`), `GameResultModal`, `SettingsModal`, `ProfileScreen`, `App.tsx` (back button + StatusBar + Splash).
-   - `resetProgress()` preserva compras/VIP/consentimento.
-4. **QA & Auditoria:** `run_full_qa.mjs` **exit 0** (`30/30` arquivos, `231/231` testes Vitest, PWA `221 entries`, `4423.70 KiB`) + `wdk-auditor-seguranca` (hardening CI aplicado: `permissions: contents: read`, fallbacks `sandbox`/`suporte@milkfeddevs.com`, limpeza de keystore `if: always()`).
+## Concluído na Última Sessão (`v5.1.0`)
+1. **Cosméticos & Móveis Vetoriais HD (`CosmeticArt.tsx` + `HouseDecorLayer.tsx`):**
+   - `12` avatares (+6), `12` pets (+6), `8` roupas (higienizado `"cassino"` em `out-tuxedo`) e `30` móveis (`6`/slot, +14 SVGs explícitos).
+   - `AvatarVectorArt` e `PetVectorArt` (Chibi Toy-3D HD, olhos piscando, `^ ^` feliz, postura sentada e caminhada) aplicados na Minha Casa e nos cards de palco radial da Loja.
+2. **Diferenciação `vip_annual` vs `vip_lifetime`:**
+   - `vip_monthly`: `R$ 9,90/mês` (+3 dicas/dia, 1 Escudo/sem).
+   - `vip_annual` (**Clube VIP Anual**): `R$ 49,90/ano` (+5 dicas/dia, 2 Escudos/sem, +200⭐/ano 1×/ano, 3 exclusivos).
+   - `vip_lifetime` (**VIP Fundador Vitalício**): `R$ 99,90` único (+3 dicas/dia eternas, Selo Coroa Dourada, 3 exclusivos).
+   - Combo `vip_annual` + `vip_lifetime` mantém 6 exclusivos + +5 dicas/dia + 2 Escudos/sem. Bug cosmético da barra de energia da Loja corrigido (`Energia Ilimitada (VIP ativo)`).
+3. **Proteção em 3 Camadas na Troca de Celular:**
+   - **Android Auto Backup:** `backup_rules.xml`, `data_extraction_rules.xml` e `AndroidManifest.xml` (permissões mínimas preservadas).
+   - **Portátil Offline:** `backupService.ts` (arquivo `.arcade-backup.json` e código `ARC1...` com verificação SHA-256 estrita).
+   - **Cofre na Nuvem Opcional:** `backend/server.mjs` (`FileBackedSyncService` atômico em `SYNC_DATA_DIR`, `scryptSync` + salt + `timingSafeEqual`, rate limit `429`, `256kb`), `cloudVaultService.ts` (validação SHA-256/schema no restore) e `BackupVaultModal.tsx` (Perfil + Configurações + Back Android).
+4. **QA & Segurança:** `run_full_qa.mjs` **exit 0** (`31/31` arquivos, `247/247` testes Vitest, PWA `219 entries`, `4576.41 KiB`) e auditoria `wdk-auditor-seguranca` sem bloqueios (ressalva média mitigada em `cloudVaultService.ts`).
 
-## Próximos Passos (Play Console)
-- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v5.0.0`).
+## Próximos Passos (Play Console / Produção)
+- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v5.1.0`).
 - Produção online: `https://arcade.147.15.2.73.sslip.io` (`/privacy.html` e `/terms.html` públicos).
-- Seguir `documentation/PLAY_STORE_CHECKLIST.md`: gerar Keystore de release, configurar GitHub Secrets, disparar `.github/workflows/android-build.yml`, plugar plugin de Google Play Billing/RevenueCat ao ativar `VITE_MONETIZATION_MODE=native` e subir o `.aab` em Closed Testing (12 testadores / 14 dias).
+- Ao ativar o Cofre na Nuvem em produção: rodar `node server.mjs` (não `start:prod`), configurar `VITE_CLOUD_SYNC_URL`, `SYNC_DATA_DIR`, restringir `cors({ origin })` e manter rate limit por IP no proxy reverso.
+- Seguir `documentation/PLAY_STORE_CHECKLIST.md` para Keystore, Secrets do GitHub Actions, `.aab` assinado, Google Play Billing real e Closed Testing (12 testadores / 14 dias).

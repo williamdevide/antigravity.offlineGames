@@ -38,6 +38,10 @@ export interface VipPlanPreview {
   billingPeriod?: 'monthly' | 'annual' | 'lifetime';
   priceBrl?: number;
   badge?: string;
+  dailyHintsBonus?: number;
+  weeklyShields?: number;
+  annualStarsBonus?: number;
+  exclusiveItemCount?: number;
 }
 
 export interface ProductDefinition {
@@ -56,6 +60,11 @@ export interface ProductDefinition {
   grantsFounderKit: boolean;
   consumable: boolean;
   nonPayToWin: boolean;
+  dailyHintsBonus?: number;
+  weeklyShields?: number;
+  annualStarsBonus?: number;
+  exclusiveCosmeticIds?: readonly string[];
+  exclusiveFurnitureIds?: readonly string[];
 }
 
 // ── Rewarded Ads & Economy Constants ────────────────────────────────────────
@@ -66,6 +75,22 @@ export const REWARDED_AD_MAX_HINTS_PER_DAY = 5;
 export const REWARDED_ENERGY_BONUS = 15;
 export const REWARDED_HINTS_BONUS = 2;
 export const VIP_DAILY_HINTS_BONUS = 3;
+export const VIP_MONTHLY_DAILY_HINTS_BONUS = 3;
+export const VIP_ANNUAL_DAILY_HINTS_BONUS = 5;
+export const VIP_LIFETIME_DAILY_HINTS_BONUS = 3;
+export const VIP_ANNUAL_STARS_BONUS = 200;
+export const VIP_ANNUAL_WEEKLY_SHIELDS = 2;
+export const DEFAULT_WEEKLY_SHIELDS = 1;
+
+export function getVipDailyHintsBonus(planId: VipPlanId | null | undefined): number {
+  if (planId === 'vip_annual') return VIP_ANNUAL_DAILY_HINTS_BONUS;
+  if (planId === 'vip_monthly' || planId === 'vip_lifetime') return VIP_DAILY_HINTS_BONUS;
+  return 0;
+}
+
+export function getWeeklyShieldAllowance(planId: VipPlanId | null | undefined): number {
+  return planId === 'vip_annual' ? VIP_ANNUAL_WEEKLY_SHIELDS : DEFAULT_WEEKLY_SHIELDS;
+}
 
 /** Official Google AdMob Android Rewarded Video Test Unit ID (safe fallback). */
 export const GOOGLE_ADMOB_TEST_REWARDED_ID_ANDROID =
@@ -103,8 +128,9 @@ export const PRODUCT_CATALOG: readonly ProductDefinition[] = [
     perks: [
       'Energia ilimitada em todos os 50 jogos offline',
       'Zero anúncios em qualquer modo',
-      `+${VIP_DAILY_HINTS_BONUS} 💡 dicas extras todos os dias`,
-      'Cancele quando quiser pela Google Play',
+      `+${VIP_MONTHLY_DAILY_HINTS_BONUS} dicas extras por dia`,
+      `${DEFAULT_WEEKLY_SHIELDS} Escudo de Ofensiva por semana`,
+      'Cancele quando quiser na Google Play',
     ],
     starsBonus: 0,
     hintsBonus: 0,
@@ -112,21 +138,25 @@ export const PRODUCT_CATALOG: readonly ProductDefinition[] = [
     grantsFounderKit: false,
     consumable: false,
     nonPayToWin: true,
+    dailyHintsBonus: VIP_MONTHLY_DAILY_HINTS_BONUS,
+    weeklyShields: DEFAULT_WEEKLY_SHIELDS,
   },
   {
     id: 'vip_annual',
     category: 'vip',
-    name: 'VIP Anual',
-    tagline: 'O melhor valor para quem joga offline o ano inteiro.',
-    priceLabel: 'R$ 59,90/ano',
-    priceBrl: 59.9,
+    name: 'Clube VIP Anual',
+    tagline: 'O pacote mais completo com extras recorrentes e cosméticos exclusivos do Clube.',
+    priceLabel: 'R$ 49,90/ano',
+    priceBrl: 49.9,
     billingPeriod: 'annual',
-    badge: 'Melhor valor',
+    badge: 'Mais completo • 58% OFF',
     perks: [
-      'Todos os benefícios VIP por 12 meses',
-      'Economia superior a 49% comparado ao plano mensal',
-      `+${VIP_DAILY_HINTS_BONUS} 💡 dicas extras todos os dias`,
-      'Progresso salvo localmente e restaurável na Play Store',
+      '~R$ 4,16/mês (58% OFF comparado ao plano mensal)',
+      'Energia ilimitada e zero anúncios por 12 meses',
+      `+${VIP_ANNUAL_DAILY_HINTS_BONUS} dicas extras por dia`,
+      `${VIP_ANNUAL_WEEKLY_SHIELDS} Escudos de Ofensiva por semana`,
+      `+${VIP_ANNUAL_STARS_BONUS} estrelas/ano (bônus anual)`,
+      '3 itens exclusivos do Clube (avatar Nova Clube, pet Fênix Solar e sofá Lounge Clube Anual)',
     ],
     starsBonus: 0,
     hintsBonus: 0,
@@ -134,21 +164,28 @@ export const PRODUCT_CATALOG: readonly ProductDefinition[] = [
     grantsFounderKit: false,
     consumable: false,
     nonPayToWin: true,
+    dailyHintsBonus: VIP_ANNUAL_DAILY_HINTS_BONUS,
+    weeklyShields: VIP_ANNUAL_WEEKLY_SHIELDS,
+    annualStarsBonus: VIP_ANNUAL_STARS_BONUS,
+    exclusiveCosmeticIds: ['av-club-cyber', 'pet-phoenix'],
+    exclusiveFurnitureIds: ['furn-sofa-club-lounge'],
   },
   {
     id: 'vip_lifetime',
     category: 'vip',
-    name: 'VIP Vitalício',
+    name: 'VIP Fundador Vitalício',
     tagline: 'Compra única para apoiar o projeto independente para sempre.',
-    priceLabel: 'R$ 39,90',
-    priceBrl: 39.9,
+    priceLabel: 'R$ 99,90',
+    priceBrl: 99.9,
     billingPeriod: 'lifetime',
-    badge: 'Compra única',
+    badge: 'Para sempre',
     perks: [
-      'Energia ilimitada sem mensalidades',
-      'Experiência limpa e sem anúncios para sempre',
-      `+${VIP_DAILY_HINTS_BONUS} 💡 dicas extras todos os dias`,
-      'Acesso garantido via Restaurar Compras',
+      'Compra única sem mensalidades',
+      'Energia ilimitada e zero anúncios para sempre',
+      `+${VIP_LIFETIME_DAILY_HINTS_BONUS} dicas extras por dia eternas`,
+      'Selo Coroa Dourada Vitalícia',
+      '3 itens exclusivos Vitalício (avatar Soberano Eterno, pet Slime Coroa e tapete Brasão Real Vitalício)',
+      'Restaurável via Play Store e Cofre de Backup',
     ],
     starsBonus: 0,
     hintsBonus: 0,
@@ -156,6 +193,10 @@ export const PRODUCT_CATALOG: readonly ProductDefinition[] = [
     grantsFounderKit: false,
     consumable: false,
     nonPayToWin: true,
+    dailyHintsBonus: VIP_LIFETIME_DAILY_HINTS_BONUS,
+    weeklyShields: DEFAULT_WEEKLY_SHIELDS,
+    exclusiveCosmeticIds: ['av-eternal-sovereign', 'pet-slime-crown'],
+    exclusiveFurnitureIds: ['furn-rug-royal-crest'],
   },
   {
     id: 'pack_founder_kit',
@@ -243,6 +284,11 @@ export function getVipPlans(): readonly VipPlanPreview[] {
     billingPeriod: plan.billingPeriod,
     priceBrl: plan.priceBrl,
     badge: plan.badge,
+    dailyHintsBonus: plan.dailyHintsBonus,
+    weeklyShields: plan.weeklyShields,
+    annualStarsBonus: plan.annualStarsBonus,
+    exclusiveItemCount:
+      (plan.exclusiveCosmeticIds?.length ?? 0) + (plan.exclusiveFurnitureIds?.length ?? 0),
   }));
 }
 
