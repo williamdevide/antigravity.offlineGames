@@ -1,5 +1,18 @@
 # Changelog — Offline Arcade Games
 
+## [4.3.1] - 2026-12-29
+
+### Changed & Polished
+- **Reavaliação Tipográfica & Visual Mobile — Pocket Arcade Legível (50/50 jogos + 17 telas globais + `DESIGN.md` v2.1):**
+  - **Nos 50 jogos (`frontend/src/games/`):** ocorrências `<= 11px` reduzidas de **`209 → 16` (-92,3%**, zero em UI geral — restando apenas micro-células físicas de grade/tubo em `Kakuro`, `KenKen`, `Nonogram`, `Sudoku`, `ColorSortVisuals` e `BackgammonVisuals`); `text-xs` (`12px`) reduzido de **`234 → 45` (-80,8%)**.
+  - **Nos componentes globais (`frontend/src/components/`):** ocorrências CSS `<= 11px` reduzidas de **`86 → 0` (-100%)** e `text-xs` de **`110 → 5` (-95,5%**, apenas badge de dificuldade no `GameHud` e labels compactos na `BottomNavBar`).
+  - **`GameHud.tsx` em 2 faixas no mobile (`< sm`):** Linha 1 com Voltar + Título `16px` sem corte + controles; Linha 2 com badge de dificuldade (`12px`) e subtítulo/meta (`13px`) sem truncar; linha única ampla em `sm:+`.
+  - **Destaques editoriais para leitura ativa (`15px–16px`, `border-l-4 border-l-[#FF6B00]`):** card da **Pista** na **Forca PT-BR (`HangmanGame.tsx`)**, faixa de pista ativa em **Palavras Cruzadas (`CrosswordGame.tsx`)**, pista/tema em **Anagrama (`AnagramGame.tsx`)**, chips em **Caça-Palavras (`WordSearchGame.tsx`)**, e **faixas ampliadas de pista ativa** em **`KakuroGame.tsx`**, **`KenKenGame.tsx`** e **`NonogramGame.tsx`**.
+  - **Arcade & Canvas:** `SoccerGame.tsx` (nomes no canvas `8px → 13px`, lobby/placar/toggles legíveis), `BrickBreakerGame.tsx` (`ctx.font` mínimo `13px–14px`), `SimonGame.tsx` (faixa `"Ouça..." / "Sua vez!"` `16px–18px`).
+  - **Remoção de emojis em rótulos/banners:** `Ludo` (`🛡️`), `Minesweeper` (`⛏️`/`🚩`), `Termo` (`✓` → ícone `Check`).
+  - **`DifficultyModal.tsx`:** título do Hero sem truncar no mobile (`text-xl leading-tight sm:text-2xl`).
+  - **Auditoria & QA:** `node execution/run_full_qa.mjs` aprovado (`exit 0`, **29/29 arquivos / 221/221 testes Vitest**, build PWA `220 entries`, `4348.56 KiB`) e `wdk-auditor-seguranca` aprovado sem bloqueios (`0 Crítico | 0 Alto | 0 Médio`).
+
 ## [4.3.0] - 2026-12-29
 
 ### Added & Changed

@@ -1,26 +1,25 @@
 # HANDOFF.md — Offline Arcade Games
 
 ## Estado Atual e Versão
-- **Versão:** `v4.3.0` (Fase 7 integrada em `main`, tag anotada `v4.3.0`, enviada para GitHub / Auto-Deploy `vmoracle`).
-- **Status:** **META ATINGIDA — 50/50 jogos jogáveis 100% offline** em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), visual de app nativo (5 abas, 4 temas Milkfed, fontes offline), loop de retenção + energia, Casa 2.5D estilo Toca World, polimento AAA e blindagem IP/Play Store.
+- **Versão:** `v4.3.1` (Reavaliação Tipográfica & Visual Mobile aplicada nos 50 jogos + telas globais; pronta para a Fase 8).
+- **Status:** **50/50 jogos jogáveis 100% offline** em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), visual Pocket Arcade Legível (`DESIGN.md` v2.1), 5 abas, 4 temas Milkfed, fontes offline, retenção + energia, Casa 2.5D e blindagem IP/Play Store.
 
-## Concluído na Última Sessão (`v4.3.0` — Fase 7: Lote 3, `36 → 50 jogos`)
-1. **14 Novos Jogos Finais (`36 → 50`):**
-   - **Puzzles Avançados (8):** `kakuro`, `kenken`, `mahjong` (camadas 3D + geração reversa), `pegsolitaire` (invariante de Klein), `tangram` (16 silhuetas verificadas), `sokoban` (20 fases verificadas via BFS), `hexapuzzle` (3 eixos axiais) e `sliding15` (paridade de inversões + bloco).
-   - **Cartas Play Store-Safe (3):** `buraco` (1v1, 104 cartas, morto/canastra), `blackjack` (Pontos de Mesa / Risco da Rodada — zero termos proibidos) e `hearts` (1v3, Atirar na Lua).
-   - **Palavras PT-BR (3):** `hangman` (minimalista clean), `anagram` (24 desafios + extras `termo/wordsPtBr`) e `crossword` (16 grades validadas).
-2. **Arte, Áudio & Polimentos `/unslop`:**
-   - **14 capas `.webp 512×640`** (`15.7–37.5 KB` cada) via Playwright supersampled + FFmpeg `libwebp` (cota Nano Banana em `429`). Total: **50/50 capas**.
-   - Nova trilha chiptune `zen` (`utils/audio.ts`), `isNew: true` exclusivo nos 14 novos jogos e contadores dinâmicos `/50`.
-   - Polimentos da Fase 6 concluídos: `Hand` SVG em `CoachMarkOverlay.tsx`, singular `"1 vitória"` em `DifficultyModal.tsx`, 8 filtros visíveis no desktop em `HubScreen.tsx`, `audioEngine.playTone()` em `SimonGame.tsx` e resize dinâmico em `SnakeGame.tsx`.
-   - Blindagem Play Store: `spider` → `"Paciência Clássica"`, `"Dealer"` padronizado em `blackjack`, comentário higienizado em `audio.ts`.
-   - **QA & Segurança:** auditoria `wdk-auditor-seguranca` (**0 Críticos, 0 Altos**); `node execution/run_full_qa.mjs` aprovado **100%** (backend/frontend tsc, **29/29 arquivos / 221/221 testes Vitest**, solvabilidade Setas, build PWA `220 entries`, `4336.95 KiB`).
+## Concluído na Última Sessão (`v4.3.1` — Polimento Tipográfico & Visual Mobile)
+1. **Régua Pocket Arcade Legível (`DESIGN.md` v2.1):**
+   - **50 jogos:** `<=11px` **`209 → 16` (-92,3%**, zero em UI geral — só micro-células de grade/tubo); `text-xs` **`234 → 45` (-80,8%)**.
+   - **Telas globais (18 arquivos):** `<=11px` **`86 → 0` (-100%)**; `text-xs` **`110 → 5` (-95,5%)**.
+2. **Destaques de UI & Retenção Visual:**
+   - `GameHud.tsx` em **2 faixas compactas no mobile** (Título `16px` sem corte + badge `12px` / nível `13px`) e linha única ampla em `sm:+`.
+   - Cards de leitura ativa em **`15px–16px` com `border-l-4 #FF6B00`** em `Hangman` (Forca), `Crossword`, `Anagram`, `WordSearch` e faixas ampliadas em `Kakuro`, `KenKen` e `Nonogram`.
+   - `SoccerGame` (nomes no canvas `8px → 13px`), `BrickBreaker` (`ctx.font >= 13px`), `DifficultyModal` (título sem truncar) e `SimonGame` (status vibrante `16px–18px`).
+   - Emojis residuais removidos de botões/banners em `Ludo`, `Minesweeper` e `Termo`.
+   - **QA & Segurança:** `run_full_qa.mjs` **exit 0** (29/29 arquivos, 221/221 testes Vitest, PWA `220 entries`, `4348.56 KiB`) e `wdk-auditor-seguranca` **0 Críticos / 0 Altos / 0 Médios**.
 
 ## Decisões Técnicas Relevantes & Upgrades Opcionais
-- Quando a cota do Nano Banana resetar, é possível opcionalmente fazer upgrade 3D das capas geradas localmente (`brickbreaker`, `memory`, `blackjack` — cujo selo `21` tem leve sombra dupla — e as demais 13 da Fase 7).
-- `utils/audio.ts` pode ganhar método `dispose()` opcional para HMR/teardown em testes.
+- Em `spider` há 3 referências internas não visíveis ao usuário (`casino-back-`, comentários JSX/JSDoc) que podem ser higienizadas em refatoração futura.
+- Capas geradas localmente (`brickbreaker`, `memory`, e as 14 da Fase 7) podem futuramente receber upgrade Nano Banana quando a cota resetar.
 
 ## Próximos Passos Imediatos (Fase 8 — `v5.0.0`)
-- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v4.3.0`).
+- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v4.3.1`).
 - Produção online: `https://arcade.147.15.2.73.sslip.io` (`vmoracle:/var/www/projects/arcade`).
 - **Fase 8 — Prontidão Google Play Store & Monetização Ética (`v5.0.0`):** Capacitor Android (AAB), `IRewardProvider` real (anúncios premiados opt-in + Assinatura Energia Ilimitada + cosméticos via Play Billing), consentimento UMP/LGPD e checklist Play Console.

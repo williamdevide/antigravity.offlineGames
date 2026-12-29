@@ -1,7 +1,7 @@
 # Roadmap — Offline Arcade Games (Meta: 50 Jogos + Play Store)
 
 > Documento vivo de planejamento salvo para continuidade entre máquinas.
-> **Estado atual:** `v4.3.0` (`main`) • **50/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
+> **Estado atual:** `v4.3.1` (`main`) • **50/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
 
 ---
 
