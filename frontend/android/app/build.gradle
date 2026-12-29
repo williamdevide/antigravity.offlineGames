@@ -13,8 +13,8 @@ android {
         applicationId "com.milkfeddevs.offlinearcade"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 40302
-        versionName "4.3.2"
+        versionCode 50000
+        versionName "5.0.0"
         manifestPlaceholders = [admobAppId: System.getenv("ADMOB_APP_ID_ANDROID") ?: "ca-app-pub-3940256099942544~3347511713"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
