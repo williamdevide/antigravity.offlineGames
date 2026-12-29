@@ -71,6 +71,7 @@ export function App() {
     ludoHumans,
     ludoBots,
     ludoQuickMode,
+    gamePrefs,
     progress,
     bonusStars,
     spentStars,
@@ -229,6 +230,7 @@ export function App() {
 
   const handleOpenGameModal = useCallback(
     (gameId: GameId) => {
+      if (navStateRef.current.routeScreen !== 'hub') return;
       pushAppHistory(`modal:${gameId}`);
       setModalGameId(gameId);
     },
@@ -275,6 +277,7 @@ export function App() {
             ludoHumans: ludoConfig.humans,
             ludoBots: ludoConfig.bots,
             ludoQuickMode: ludoConfig.quickMode,
+            gamePrefs,
           });
     const hasSavedSession = hasGameSession(buildSessionKey(gameId, sessionVariant));
 

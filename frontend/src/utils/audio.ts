@@ -22,9 +22,20 @@ export type BaseMusicTrackId =
   | 'cards'
   | 'words'
   | 'arcade'
-  | 'logic';
+  | 'logic'
+  | 'tabletop'
+  | 'reflex';
 
-export type MusicTrackId = GameId | 'hub' | 'house' | 'cards' | 'words' | 'arcade' | 'logic';
+export type MusicTrackId =
+  | GameId
+  | 'hub'
+  | 'house'
+  | 'cards'
+  | 'words'
+  | 'arcade'
+  | 'logic'
+  | 'tabletop'
+  | 'reflex';
 
 interface ChiptuneTrack {
   stepMs: number;
@@ -424,6 +435,46 @@ const TRACKS: Record<BaseMusicTrackId, ChiptuneTrack> = {
       E3, R, G3, R, A3, R, R, R,
     ],
   },
+
+  // Tabuleiros: melodia aconchegante e tática para os clássicos de mesa
+  tabletop: {
+    stepMs: 160,
+    leadWave: 'triangle',
+    bassWave: 'sine',
+    accentEvery: 4,
+    lead: [
+      C5, R, E5, D5, C5, G4, A4, R,
+      F4, A4, C5, E5, D5, R, B4, R,
+      E5, D5, C5, A4, G4, C5, D5, E5,
+      F5, E5, D5, B4, C5, R, R, R,
+    ],
+    bass: [
+      C3, R, G3, R, E3, R, G3, R,
+      F3, R, C3, R, G3, R, D3, R,
+      A3, R, E3, R, C3, R, G3, R,
+      F3, R, G3, R, C3, R, R, R,
+    ],
+  },
+
+  // Reflexo: groove arcade enérgico 16-bit para jogos de ação e reação
+  reflex: {
+    stepMs: 120,
+    leadWave: 'square',
+    bassWave: 'triangle',
+    accentEvery: 2,
+    lead: [
+      E5, G5, A5, R, G5, E5, D5, E5,
+      C5, E5, G5, A5, G5, R, E5, R,
+      F5, A5, C6, R, A5, G5, F5, E5,
+      D5, F5, G5, B4, C5, R, R, R,
+    ],
+    bass: [
+      C3, C3, G3, R, A3, A3, E3, R,
+      C3, R, G3, R, E3, R, C3, R,
+      F3, F3, C3, R, D3, D3, A3, R,
+      G3, R, D3, R, C3, R, R, R,
+    ],
+  },
 };
 
 const TRACK_ALIASES: Partial<Record<MusicTrackId, BaseMusicTrackId>> = {
@@ -439,6 +490,20 @@ const TRACK_ALIASES: Partial<Record<MusicTrackId, BaseMusicTrackId>> = {
   minesweeper: 'logic',
   nonogram: 'logic',
   flow: 'logic',
+  domino: 'tabletop',
+  connect4: 'tabletop',
+  reversi: 'tabletop',
+  gomoku: 'tabletop',
+  tictactoe: 'tabletop',
+  mancala: 'tabletop',
+  dotsandboxes: 'tabletop',
+  snake: 'reflex',
+  brickbreaker: 'reflex',
+  flappy: 'reflex',
+  airhockey: 'reflex',
+  memory: 'reflex',
+  simon: 'reflex',
+  whack: 'reflex',
 };
 
 function resolveTrack(trackId: MusicTrackId): ChiptuneTrack {
@@ -724,6 +789,11 @@ class ProceduralAudioEngine {
 
   public playTap(): void {
     this.tone(520, 680, 0.055, 'triangle', 0.08);
+  }
+
+  public playTone(freq: number, durationMs = 240, wave: OscillatorType = 'sine'): void {
+    if (!this.enabled || this.sfxVolume <= 0.005) return;
+    this.tone(freq, freq, Math.max(0.02, durationMs / 1000), wave, 0.14);
   }
 
   public playSlide(): void {

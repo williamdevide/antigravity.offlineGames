@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ALL_GAME_IDS } from '../../types/game';
 import {
   DEFAULT_EQUIPPED_FURNITURE,
   DEFAULT_UNLOCKED_FURNITURE_IDS,
@@ -159,6 +160,18 @@ describe('Fase 3 — Energia, Retenção, Ofensiva, Conquistas e Minha Casa 2.0'
       hints: DAILY_CHEST_REWARD.hints,
     });
     expect(useGameStore.getState().claimDailyChest().ok).toBe(false);
+  });
+
+  it('cobre 100% dos jogos distintos em ALL_GAME_IDS.length dias consecutivos do Desafio Diário', () => {
+    const start = new Date(2026, 0, 1);
+    const seen = new Set<string>();
+    for (let offset = 0; offset < ALL_GAME_IDS.length; offset += 1) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + offset);
+      const spec = getDailyChallengeForDate(getLocalDateKey(d));
+      seen.add(spec.gameId);
+    }
+    expect(seen.size).toBe(ALL_GAME_IDS.length);
   });
 
   it('protege ofensiva automaticamente com Escudo Semanal ao pular 1 dia', () => {

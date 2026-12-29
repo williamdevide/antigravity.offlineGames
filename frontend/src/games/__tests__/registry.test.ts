@@ -26,8 +26,8 @@ const DEFAULT_CTX: DifficultyModalContext = {
 
 describe('Game Plugin Registry', () => {
   it('mapeia 100% de ALL_GAME_IDS em GAME_REGISTRY e GAME_PLUGINS', () => {
-    expect(ALL_GAME_IDS).toHaveLength(22);
-    expect(GAMES_CATALOG).toHaveLength(22);
+    expect(ALL_GAME_IDS).toHaveLength(36);
+    expect(GAMES_CATALOG).toHaveLength(36);
     expect(Object.keys(GAME_REGISTRY).sort()).toEqual([...ALL_GAME_IDS].sort());
     expect(GAME_PLUGINS).toHaveLength(ALL_GAME_IDS.length);
     expect(GAME_PLUGINS.map((plugin) => plugin.id)).toEqual([...ALL_GAME_IDS]);
@@ -100,6 +100,28 @@ describe('Game Plugin Registry', () => {
       }),
     ).toBe('h3-b0-local-quick');
 
+    expect(
+      getGamePlugin('tictactoe').getSessionVariant('hard', DEFAULT_CTX),
+    ).toBe('hard-classic3');
+
+    expect(
+      getGamePlugin('tictactoe').getSessionVariant('hard', {
+        ...DEFAULT_CTX,
+        gamePrefs: { tictactoe: { variant: 'infinite3' } },
+      }),
+    ).toBe('hard-infinite3');
+
+    expect(
+      getGamePlugin('snake').getSessionVariant('normal', DEFAULT_CTX),
+    ).toBe('normal-classic');
+
+    expect(
+      getGamePlugin('snake').getSessionVariant('normal', {
+        ...DEFAULT_CTX,
+        gamePrefs: { snake: { arena: 'portal' } },
+      }),
+    ).toBe('normal-portal');
+
     for (const id of [
       'spider',
       'soccer',
@@ -120,6 +142,18 @@ describe('Game Plugin Registry', () => {
       'wordsearch',
       'nonogram',
       'flow',
+      'domino',
+      'connect4',
+      'reversi',
+      'gomoku',
+      'mancala',
+      'dotsandboxes',
+      'brickbreaker',
+      'flappy',
+      'airhockey',
+      'memory',
+      'simon',
+      'whack',
     ] as const) {
       expect(getGamePlugin(id).getSessionVariant('extraHard', DEFAULT_CTX)).toBe('extraHard');
     }
@@ -131,9 +165,13 @@ describe('Game Plugin Registry', () => {
     expect(getGamePlugin('checkers').ConfigPanel).toBeDefined();
     expect(getGamePlugin('ludo').ConfigPanel).toBeDefined();
     expect(getGamePlugin('soccer').ConfigPanel).toBeDefined();
+    expect(getGamePlugin('tictactoe').ConfigPanel).toBeDefined();
+    expect(getGamePlugin('snake').ConfigPanel).toBeDefined();
 
     expect(getGamePlugin('chess').ConfigPanel).toBeUndefined();
     expect(getGamePlugin('sudoku').ConfigPanel).toBeUndefined();
+    expect(getGamePlugin('connect4').ConfigPanel).toBeUndefined();
+    expect(getGamePlugin('flappy').ConfigPanel).toBeUndefined();
 
     const ludo = getGamePlugin('ludo');
     expect(ludo.hideDifficultyCard?.({ ...DEFAULT_CTX, ludoHumans: 2, ludoBots: 0 })).toBe(true);

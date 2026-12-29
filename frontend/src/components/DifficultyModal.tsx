@@ -133,6 +133,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     ludoHumans,
     ludoBots,
     ludoQuickMode,
+    gamePrefs,
     favoriteGames,
     toggleFavoriteGame,
   } = useGameStore();
@@ -166,6 +167,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
     ludoHumans,
     ludoBots,
     ludoQuickMode,
+    gamePrefs,
   };
 
   const diffIndex = DIFF_ORDER.indexOf(selectedDiff);

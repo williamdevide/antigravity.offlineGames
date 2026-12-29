@@ -138,8 +138,8 @@ export interface DailyChallengeSpec {
 export function getDailyChallengeForDate(dateKey: string): DailyChallengeSpec {
   const daySeed = getDateSeedNumber(dateKey);
   const gameCount = ALL_GAME_IDS.length;
-  // Passo coprimo (3 com 10) garante rotação completa sem repetir o mesmo jogo em dias seguidos
-  const gameIdx = (((daySeed * 3 + 1) % gameCount) + gameCount) % gameCount;
+  // Passo coprimo (7 é coprimo de 36 e 50) garante rotação completa sem repetir o mesmo jogo em dias seguidos
+  const gameIdx = (((daySeed * 7 + 1) % gameCount) + gameCount) % gameCount;
   const gameId = ALL_GAME_IDS[gameIdx];
 
   const diffHash = hashStringDeterministic(`${dateKey}:diff`);

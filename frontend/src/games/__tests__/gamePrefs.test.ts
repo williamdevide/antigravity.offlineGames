@@ -1,4 +1,45 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.hoisted(() => {
+  let needsShim = typeof globalThis.localStorage === 'undefined';
+  if (!needsShim) {
+    try {
+      globalThis.localStorage.getItem('__probe__');
+      needsShim = typeof globalThis.localStorage.setItem !== 'function';
+    } catch {
+      needsShim = true;
+    }
+  }
+  if (needsShim) {
+    const store = new Map<string, string>();
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, String(value));
+        },
+        removeItem: (key: string) => {
+          store.delete(key);
+        },
+        clear: () => {
+          store.clear();
+        },
+        key: (index: number) => Array.from(store.keys())[index] ?? null,
+        get length() {
+          return store.size;
+        },
+      },
+    });
+  }
+  if (typeof globalThis.window === 'undefined') {
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { localStorage: globalThis.localStorage },
+    });
+  }
+});
+
 import { useGameStore } from '../../store/useGameStore';
 
 describe('Preferências Modulares por Jogo (gamePrefs)', () => {

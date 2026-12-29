@@ -20,7 +20,21 @@ export type GameId =
   | 'termo'
   | 'wordsearch'
   | 'nonogram'
-  | 'flow';
+  | 'flow'
+  | 'domino'
+  | 'connect4'
+  | 'reversi'
+  | 'gomoku'
+  | 'tictactoe'
+  | 'mancala'
+  | 'dotsandboxes'
+  | 'snake'
+  | 'brickbreaker'
+  | 'flappy'
+  | 'airhockey'
+  | 'memory'
+  | 'simon'
+  | 'whack';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'arrows',
@@ -45,6 +59,20 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'wordsearch',
   'nonogram',
   'flow',
+  'domino',
+  'connect4',
+  'reversi',
+  'gomoku',
+  'tictactoe',
+  'mancala',
+  'dotsandboxes',
+  'snake',
+  'brickbreaker',
+  'flappy',
+  'airhockey',
+  'memory',
+  'simon',
+  'whack',
 ] as const;
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'extraHard';
@@ -274,7 +302,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Estratégia real completa com roque, en passant, promoção e IA tática.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Toque em uma peça para ver todas as casas legais e capturas.',
       'Inclui roque, captura en passant e promoção de peão.',
@@ -293,7 +320,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Escolha Damas Brasileiras (Dama voadora) ou Americanas, vs IA ou 2P.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Captura é obrigatória quando disponível, inclusive em cadeia.',
       'Damas Brasileiras: captura também para trás e a Dama voa pela diagonal.',
@@ -311,7 +337,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-200',
     description: 'Grade 9×9 de solução única garantida, modo lápis e destaque inteligente.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Preencha todas as casas de 1 a 9 sem repetir na linha, coluna ou bloco 3×3.',
       'Use o modo Lápis para anotar candidatos antes de confirmar.',
@@ -329,7 +354,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-950/70 dark:text-fuchsia-200',
     description: 'Organize líquidos coloridos nos vidrinhos até separar cada cor.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Toque em um tubo para pegar o líquido do topo e em outro para despejar.',
       'Só é possível despejar sobre a mesma cor ou em um tubo vazio com espaço.',
@@ -349,7 +373,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
     supportsMultiLocal: true,
-    isNew: true,
     rulesBullets: [
       'Tire 1 ou 6 no dado para sair do castelo (somente o 6 dá jogada extra).',
       'Casas com estrela (⭐) e duplas de 2 peças iguais (🛡️) protegem contra captura.',
@@ -368,7 +391,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Mova suas 15 pedras pelos triângulos, capture isoladas e faça o bear-off.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Role os 2 dados (duplas valem 4 movimentos) e avance todas as 15 pedras.',
       'Pedra sozinha pode ser capturada e vai para a barra central.',
@@ -386,7 +408,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
     description: 'O clássico jogo de Paciência com compras de 1 ou 3 cartas e fundações A→K.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Empilhe cartas em ordem decrescente alternando cores (vermelho e preto).',
       'Suba todas as cartas às 4 fundações por naipe, do Ás até o Rei.',
@@ -404,7 +425,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-teal-100 text-teal-900 dark:bg-teal-950/70 dark:text-teal-200',
     description: 'Todas as 52 cartas visíveis desde o início com 4 células livres estratégicas.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Use as células livres no topo como apoio temporário para manobrar cartas.',
       'Monte sequências decrescentes alternando cores nas 8 colunas da mesa.',
@@ -422,7 +442,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
     description: 'Combine pares de cartas livres cuja soma seja 13 até desmontar a pirâmide.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Toque em duas cartas desbloqueadas que somem 13 (ex.: 10+3, Q+A, J+2).',
       'O Rei (K) vale 13 e é removido com um único toque.',
@@ -440,7 +459,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-lime-100 text-lime-900 dark:bg-lime-950/70 dark:text-lime-200',
     description: 'Truco Paulista raiz com vira, manilhas (Zap, Copas, Espadilha, Pica-fumo) e IA blefadora.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'A carta seguinte ao Vira define as 4 Manilhas mais fortes da rodada.',
       'Vença melhor de 3 vazas e peça Truco, Seis, Nove ou Doze para pressionar a IA.',
@@ -458,7 +476,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200',
     description: 'Descarte por cor ou número, dispare +2, +4, Inverter e grite ÚLTIMA CARTA!',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Jogue uma carta da mesma cor, mesmo número ou um Curinga sobre o descarte.',
       'Use cartas de ação (+2, Bloquear, Inverter e +4) para virar a partida.',
@@ -476,7 +493,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-orange-100 text-orange-900 dark:bg-orange-950/70 dark:text-orange-200',
     description: 'Deslize o tabuleiro para fundir peças iguais até alcançar o bloco lendário 2048.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Deslize (ou use as setas) para mover todas as peças em uma direção.',
       'Peças com o mesmo número colidem e se somam em uma peça de valor dobrado.',
@@ -494,7 +510,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-slate-100',
     description: 'Primeiro clique sempre seguro, bandeiras rápidas e lógica pura contra minas.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Toque numa casa para abrir; o primeiro clique nunca acerta uma mina.',
       'Os números indicam quantas minas estão escondidas nas 8 casas vizinhas.',
@@ -512,7 +527,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-violet-100 text-violet-900 dark:bg-violet-950/70 dark:text-violet-200',
     description: 'Encaixe peças na grade 10×10 para limpar linhas, colunas e ativar combos explosivos.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Escolha uma das 3 peças da bandeja e posicione-a em espaços livres da grade 10×10.',
       'Complete linhas ou colunas inteiras para explodi-las e multiplicar pontos.',
@@ -530,7 +544,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
     description: 'Descubra a palavra secreta em português em até 6 tentativas com teclado inteligente.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Digite uma palavra válida de 5 letras em português e pressione Enter.',
       'Verde indica letra certa no lugar certo; amarelo indica letra na palavra em outro lugar.',
@@ -548,7 +561,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
     description: 'Encontre palavras escondidas na horizontal, vertical e diagonal em temas divertidos.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Arraste o dedo da primeira até a última letra para riscar uma palavra.',
       'Palavras podem aparecer na horizontal, vertical, diagonal e até invertidas.',
@@ -566,7 +578,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200',
     description: 'Use as pistas numéricas das linhas e colunas para revelar desenhos em pixel art.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Os números nas bordas mostram o tamanho dos blocos pintados em cada linha e coluna.',
       'Use o modo Pintar (■) para preencher e o modo Marcar (×) para casas vazias.',
@@ -584,11 +595,271 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-200',
     description: 'Ligue todos os pontos da mesma cor sem cruzar caminhos e preencha 100% da grade.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Arraste de um ponto colorido até o seu par da mesma cor para criar um tubo.',
       'Tubos não podem se cruzar; cruzar um caminho existente o interrompe.',
       'Conecte todos os pares e preencha cada casa do tabuleiro para vencer.',
+    ],
+  },
+  {
+    id: 'domino',
+    title: 'Dominó',
+    subtitle: 'Clássico Duplo-Seis',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/domino.webp',
+    accentGradient: 'from-amber-700 to-stone-800',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Combine as pontas das 28 pedras duplo-seis, compre do monte e esvazie sua mão antes do rival.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Encaixe uma peça cujo número coincida com a ponta esquerda ou direita da mesa.',
+      'Sem jogada disponível? Compre do monte até encontrar uma peça válida ou passe a vez.',
+      'Vence quem baixar todas as pedras primeiro ou tiver a menor soma em caso de jogo travado.',
+    ],
+  },
+  {
+    id: 'connect4',
+    title: 'Ligue 4',
+    subtitle: 'Quatro em Linha',
+    category: 'Tabuleiro Tático',
+    filterGroup: 'board',
+    coverUrl: '/covers/connect4.webp',
+    accentGradient: 'from-blue-600 to-rose-600',
+    badgeColor: 'bg-blue-100 text-blue-900 dark:bg-blue-950/70 dark:text-blue-200',
+    description: 'Solte fichas na grade 7×6 e forme 4 em linha na horizontal, vertical ou diagonal.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Toque em uma das 7 colunas para deixar sua ficha cair na posição livre mais baixa.',
+      'Conecte 4 fichas da sua cor em linha horizontal, vertical ou diagonal para vencer.',
+      'Fique atento para bloquear as ameaças duplas do adversário no centro do tabuleiro.',
+    ],
+  },
+  {
+    id: 'reversi',
+    title: 'Reversi',
+    subtitle: 'Othello 8×8',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/reversi.webp',
+    accentGradient: 'from-emerald-700 to-slate-900',
+    badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Cerque os discos do oponente nas 8 direções, vire o tabuleiro e domine os cantos.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Posicione um disco para prender discos rivais entre a nova peça e outra da sua cor.',
+      'Todos os discos presos em linha horizontal, vertical ou diagonal viram para a sua cor.',
+      'Os cantos nunca podem ser virados; vence quem terminar com mais discos no tabuleiro.',
+    ],
+  },
+  {
+    id: 'gomoku',
+    title: 'Gomoku',
+    subtitle: 'Cinco em Linha 15×15',
+    category: 'Tabuleiro Estratégico',
+    filterGroup: 'board',
+    coverUrl: '/covers/gomoku.webp',
+    accentGradient: 'from-amber-600 to-zinc-800',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Posicione pedras pretas e brancas na grade 15×15 e alinhe exatamente cinco seguidas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Alterne turnos colocando uma pedra em qualquer interseção livre da grade 15×15.',
+      'Use o botão de zoom para enxergar melhor e posicionar com precisão no celular.',
+      'Forme uma sequência contínua de 5 pedras na horizontal, vertical ou diagonal para vencer.',
+    ],
+  },
+  {
+    id: 'tictactoe',
+    title: 'Jogo da Velha',
+    subtitle: '3×3, Infinito, 4×4 e 5×5',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/tictactoe.webp',
+    accentGradient: 'from-sky-500 to-orange-500',
+    badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
+    description: 'O clássico reinventado com 4 variantes: 3×3 Clássico, 3×3 Infinito, 4×4 e 5×5.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Escolha a variante antes de começar: 3×3 Clássico, Infinito, Tático 4×4 ou Mestre 5×5.',
+      'No modo Infinito, cada jogador mantém no máximo 3 marcas; a mais antiga sai na 4ª jogada.',
+      'Alinhe 3 marcas (nas grades 3×3) ou 4 marcas (nas grades 4×4 e 5×5) para vencer.',
+    ],
+  },
+  {
+    id: 'mancala',
+    title: 'Mancala',
+    subtitle: 'Kalah das Sementes',
+    category: 'Tabuleiro Clássico',
+    filterGroup: 'board',
+    coverUrl: '/covers/mancala.webp',
+    accentGradient: 'from-amber-700 to-teal-700',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Semeie 48 pedras coloridas em sentido anti-horário, faça capturas opostas e lote seu Kalah.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Escolha uma cova do seu lado para distribuir suas sementes uma a uma no sentido anti-horário.',
+      'Se a última semente cair no seu depósito, você ganha turno extra imediatamente.',
+      'Cair em cova vazia do seu lado captura as sementes da cova oposta do adversário.',
+    ],
+  },
+  {
+    id: 'dotsandboxes',
+    title: 'Pontos e Caixas',
+    subtitle: 'Feche o Quadrado',
+    category: 'Tabuleiro Tático',
+    filterGroup: 'board',
+    coverUrl: '/covers/dotsandboxes.webp',
+    accentGradient: 'from-sky-600 to-orange-600',
+    badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
+    description: 'Ligue os pontos, feche quadrados para ganhar turno extra e domine cadeias de caixas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Toque em uma aresta aberta entre dois pontos para traçar sua linha.',
+      'Ao fechar o quarto lado de uma caixa, você marca o ponto e joga novamente.',
+      'Evite entregar a terceira aresta sem necessidade; vence quem conquistar mais caixas.',
+    ],
+  },
+  {
+    id: 'snake',
+    title: 'Cobrinha',
+    subtitle: 'Clássico, Portal & Turbo',
+    category: 'Arcade Retrô',
+    filterGroup: 'action',
+    coverUrl: '/covers/snake.webp',
+    accentGradient: 'from-emerald-500 to-lime-600',
+    badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Controle a cobrinha fluida a 60fps, devore maçãs douradas e supere a meta em 3 arenas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Deslize na tela, use o D-pad tátil ou as setas/WASD para mudar de direção.',
+      'Coma maçãs vermelhas e maçãs douradas temporárias para crescer e somar combos.',
+      'Na arena Sem Paredes, atravesse as bordas; no Turbo, o ritmo acelera ainda mais.',
+    ],
+  },
+  {
+    id: 'brickbreaker',
+    title: 'Quebra-Blocos',
+    subtitle: 'Arkanoid & Power-Ups',
+    category: 'Arcade Retrô',
+    filterGroup: 'action',
+    coverUrl: '/covers/brickbreaker.webp',
+    accentGradient: 'from-orange-500 to-rose-600',
+    badgeColor: 'bg-orange-100 text-orange-900 dark:bg-orange-950/70 dark:text-orange-200',
+    description: 'Rebata a esfera, quebre tijolos reforçados e colete multibola, raquete larga e laser.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Arraste a raquete ou use as setas/A-D; toque ou pressione Espaço para lançar a bola.',
+      'Blocos reforçados exigem múltiplos acertos e podem derrubar power-ups valiosos.',
+      'Destrua todos os blocos da fase usando suas 3 vidas para avançar de nível.',
+    ],
+  },
+  {
+    id: 'flappy',
+    title: 'Flappy Pássaro',
+    subtitle: 'Precisão & Medalhas',
+    category: 'Arcade Reflexo',
+    filterGroup: 'action',
+    coverUrl: '/covers/flappy.webp',
+    accentGradient: 'from-sky-400 to-amber-500',
+    badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
+    description: 'Mantenha o ritmo com um único toque, atravesse os canos e conquiste a medalha de Platina.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque na tela ou pressione Espaço para dar impulso e vencer a gravidade.',
+      'Passe pelas aberturas dos canos para pontuar; a velocidade aumenta gradualmente.',
+      'Atinja a meta para vencer a fase e siga jogando se quiser bater seu recorde.',
+    ],
+  },
+  {
+    id: 'airhockey',
+    title: 'Air Hockey',
+    subtitle: 'Rink & Multi-Touch 2P',
+    category: 'Arcade Esportivo',
+    filterGroup: 'action',
+    coverUrl: '/covers/airhockey.webp',
+    accentGradient: 'from-cyan-500 to-rose-500',
+    badgeColor: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-200',
+    description: 'Defenda sua meta, acelere o disco em 60fps e enfrente a IA ou um amigo em tela dividida.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Arraste seu taco dentro da sua metade da mesa para rebater e angular o disco.',
+      'No modo 2P, cada jogador usa um dedo ao mesmo tempo graças ao suporte multi-touch.',
+      'Vence quem marcar primeiro 5 gols no Fácil ou 7 gols nas demais dificuldades.',
+    ],
+  },
+  {
+    id: 'memory',
+    title: 'Jogo da Memória',
+    subtitle: 'Pares & Combo',
+    category: 'Reflexo & Foco',
+    filterGroup: 'action',
+    coverUrl: '/covers/memory.webp',
+    accentGradient: 'from-fuchsia-500 to-indigo-600',
+    badgeColor: 'bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-950/70 dark:text-fuchsia-200',
+    description: 'Vire cartas 3D com ícones de alto contraste, encadeie combos e desafie amigos no 2P.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    supportsLocal2P: true,
+    isNew: true,
+    rulesBullets: [
+      'Toque em duas cartas por vez para revelar os símbolos e encontrar pares iguais.',
+      'No 1P, acertos seguidos ativam combo multiplicador de até 5× para maior pontuação.',
+      'No modo 2P, quem acertar um par mantém a vez e ganha turno extra.',
+    ],
+  },
+  {
+    id: 'simon',
+    title: 'Genius',
+    subtitle: 'Luz & Som Musical',
+    category: 'Reflexo & Foco',
+    filterGroup: 'action',
+    coverUrl: '/covers/simon.webp',
+    accentGradient: 'from-emerald-500 to-blue-600',
+    badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Ouça as notas musicais, observe os quatro pads luminosos e repita a sequência crescente.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Observe e escute atentamente a sequência de cores e notas tocada pelo Genius.',
+      'Quando aparecer Sua vez, repita todos os pads exatamente na mesma ordem.',
+      'A cada rodada um novo tom entra e o ritmo acelera até a meta da dificuldade.',
+    ],
+  },
+  {
+    id: 'whack',
+    title: 'Bate-Robô',
+    subtitle: '60s de Reflexo',
+    category: 'Arcade Reflexo',
+    filterGroup: 'action',
+    coverUrl: '/covers/whack.webp',
+    accentGradient: 'from-amber-500 to-red-600',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Acerte robôs comuns e dourados em 60 segundos, mantenha o combo e desvie das bombas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque nos robôs assim que surgirem: comum vale +10 e o robô dourado rápido vale +30.',
+      'Evite tocar nas bombas: elas descontam 15 pontos e zeram seu combo multiplicador.',
+      'Alcance a meta de pontos antes que o cronômetro de 60 segundos chegue a zero.',
     ],
   },
 ];

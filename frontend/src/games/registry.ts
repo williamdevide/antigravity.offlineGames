@@ -18,7 +18,9 @@ import {
   CheckersConfigPanel,
   GridFormatConfigPanel,
   LudoConfigPanel,
+  SnakeConfigPanel,
   SoccerConfigPanel,
+  TicTacToeConfigPanel,
 } from '../components/difficulty/GameConfigPanels';
 
 export type GameEngineFamily =
@@ -42,6 +44,7 @@ export interface DifficultyModalContext {
   ludoHumans: 1 | 2 | 3 | 4;
   ludoBots: 0 | 1 | 2 | 3;
   ludoQuickMode: boolean;
+  gamePrefs?: Record<string, Record<string, unknown>>;
 }
 
 export interface CoachTip {
@@ -289,6 +292,141 @@ const GAME_LOADERS: Record<GameId, LazyGameLoader> = {
     import('./flow/FlowGame').then(({ FlowGame }) => ({
       default: function FlowPluginView(props: GameLaunchProps) {
         return createElement(FlowGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  domino: () =>
+    import('./domino/DominoGame').then(({ DominoGame }) => ({
+      default: function DominoPluginView(props: GameLaunchProps) {
+        return createElement(DominoGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  connect4: () =>
+    import('./connect4/Connect4Game').then(({ Connect4Game }) => ({
+      default: function Connect4PluginView(props: GameLaunchProps) {
+        return createElement(Connect4Game, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  reversi: () =>
+    import('./reversi/ReversiGame').then(({ ReversiGame }) => ({
+      default: function ReversiPluginView(props: GameLaunchProps) {
+        return createElement(ReversiGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  gomoku: () =>
+    import('./gomoku/GomokuGame').then(({ GomokuGame }) => ({
+      default: function GomokuPluginView(props: GameLaunchProps) {
+        return createElement(GomokuGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  tictactoe: () =>
+    import('./tictactoe/TicTacToeGame').then(({ TicTacToeGame }) => ({
+      default: function TicTacToePluginView(props: GameLaunchProps) {
+        return createElement(TicTacToeGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  mancala: () =>
+    import('./mancala/MancalaGame').then(({ MancalaGame }) => ({
+      default: function MancalaPluginView(props: GameLaunchProps) {
+        return createElement(MancalaGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  dotsandboxes: () =>
+    import('./dotsandboxes/DotsAndBoxesGame').then(({ DotsAndBoxesGame }) => ({
+      default: function DotsAndBoxesPluginView(props: GameLaunchProps) {
+        return createElement(DotsAndBoxesGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  snake: () =>
+    import('./snake/SnakeGame').then(({ SnakeGame }) => ({
+      default: function SnakePluginView(props: GameLaunchProps) {
+        return createElement(SnakeGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  brickbreaker: () =>
+    import('./brickbreaker/BrickBreakerGame').then(({ BrickBreakerGame }) => ({
+      default: function BrickBreakerPluginView(props: GameLaunchProps) {
+        return createElement(BrickBreakerGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  flappy: () =>
+    import('./flappy/FlappyGame').then(({ FlappyGame }) => ({
+      default: function FlappyPluginView(props: GameLaunchProps) {
+        return createElement(FlappyGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  airhockey: () =>
+    import('./airhockey/AirHockeyGame').then(({ AirHockeyGame }) => ({
+      default: function AirHockeyPluginView(props: GameLaunchProps) {
+        return createElement(AirHockeyGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  memory: () =>
+    import('./memory/MemoryGame').then(({ MemoryGame }) => ({
+      default: function MemoryPluginView(props: GameLaunchProps) {
+        return createElement(MemoryGame, {
+          difficulty: props.difficulty,
+          mode: props.mode,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  simon: () =>
+    import('./simon/SimonGame').then(({ SimonGame }) => ({
+      default: function SimonPluginView(props: GameLaunchProps) {
+        return createElement(SimonGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  whack: () =>
+    import('./whack/WhackGame').then(({ WhackGame }) => ({
+      default: function WhackPluginView(props: GameLaunchProps) {
+        return createElement(WhackGame, {
           difficulty: props.difficulty,
           onBack: props.onBack,
         });
@@ -857,6 +995,356 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
         normal: 'Grade 6×6 • 6 pares de cores',
         hard: 'Grade 7×7 • 7 pares de cores',
         extraHard: 'Grade 8×8 • 8 pares de cores',
+      })[difficulty],
+  },
+  domino: {
+    id: 'domino',
+    metadata: getRequiredMetadata('domino'),
+    engineFamily: 'board',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Esvazie sua mão antes do rival',
+      steps: [
+        'Toque em uma peça compatível com a ponta esquerda ou direita da corrente.',
+        'Se encaixar nos dois lados, escolha em qual extremidade deseja jogar.',
+        'Sem jogada válida, compre do monte ou passe a vez automaticamente.',
+      ],
+      gestureHint: 'Toque na pedra destacada para baixar na mesa',
+    },
+    Component: lazy(GAME_LOADERS.domino),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '28 peças • IA Casual',
+        normal: '28 peças • IA Equilibrada',
+        hard: '28 peças • IA Estratégica',
+        extraHard: '28 peças • IA Mestre do Travamento',
+      })[difficulty],
+  },
+  connect4: {
+    id: 'connect4',
+    metadata: getRequiredMetadata('connect4'),
+    engineFamily: 'board',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Alinhe quatro fichas seguidas',
+      steps: [
+        'Toque numa coluna para soltar sua ficha até a base livre.',
+        'Busque alinhamentos horizontais, verticais e diagonais de 4 fichas.',
+        'Controle o centro e bloqueie ameaças duplas do oponente.',
+      ],
+      gestureHint: 'Toque na coluna para soltar sua ficha',
+    },
+    Component: lazy(GAME_LOADERS.connect4),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 7×6 • IA profundidade 1',
+        normal: 'Grade 7×6 • IA profundidade 3',
+        hard: 'Grade 7×6 • IA profundidade 4',
+        extraHard: 'Grade 7×6 • IA profundidade 5',
+      })[difficulty],
+  },
+  reversi: {
+    id: 'reversi',
+    metadata: getRequiredMetadata('reversi'),
+    engineFamily: 'board',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Vire os discos do adversário',
+      steps: [
+        'Escolha uma casa destacada que prenda discos rivais entre duas peças suas.',
+        'Os cantos são valiosos e nunca podem ser reconquistados.',
+        'Se não houver jogadas legais, a vez passa automaticamente.',
+      ],
+      gestureHint: 'Toque em uma casa destacada para virar os discos',
+    },
+    Component: lazy(GAME_LOADERS.reversi),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Tabuleiro 8×8 • IA Iniciante',
+        normal: 'Tabuleiro 8×8 • IA Posicional',
+        hard: 'Tabuleiro 8×8 • IA Mobilidade & Cantos',
+        extraHard: 'Tabuleiro 8×8 • IA Minimax Profunda',
+      })[difficulty],
+  },
+  gomoku: {
+    id: 'gomoku',
+    metadata: getRequiredMetadata('gomoku'),
+    engineFamily: 'board',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Conecte cinco pedras em linha',
+      steps: [
+        'Toque em uma interseção livre da grade 15×15 para colocar sua pedra.',
+        'Ative o zoom quando quiser mais precisão ao jogar no celular.',
+        'Crie sequências abertas de 3 ou 4 para forçar a vitória.',
+      ],
+      gestureHint: 'Toque na interseção desejada (use zoom se preciso)',
+    },
+    Component: lazy(GAME_LOADERS.gomoku),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 15×15 • IA Recruta',
+        normal: 'Grade 15×15 • IA Tática',
+        hard: 'Grade 15×15 • IA Ofensiva',
+        extraHard: 'Grade 15×15 • IA Mestre 5 em Linha',
+      })[difficulty],
+  },
+  tictactoe: {
+    id: 'tictactoe',
+    metadata: getRequiredMetadata('tictactoe'),
+    engineFamily: 'board',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Feche uma linha antes do rival',
+      steps: [
+        'Toque em uma casa vazia para posicionar sua marca (X ou O).',
+        'No modo Infinito, fique atento à peça marcada com SAI: ela será removida na próxima jogada.',
+        'Nas grades 4×4 e 5×5, alinhe 4 marcas consecutivas para vencer.',
+      ],
+      gestureHint: 'Toque na casa vazia para marcar',
+    },
+    Component: lazy(GAME_LOADERS.tictactoe),
+    ConfigPanel: TicTacToeConfigPanel,
+    getSessionVariant: (difficulty, ctx) => {
+      const variant =
+        typeof ctx.gamePrefs?.tictactoe?.variant === 'string'
+          ? ctx.gamePrefs.tictactoe.variant
+          : 'classic3';
+      return `${difficulty}-${variant}`;
+    },
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'IA Casual • ideal para aquecer',
+        normal: 'IA Equilibrada • bloqueia ameaças',
+        hard: 'IA Minimax • leitura forte',
+        extraHard: 'IA Perfeita • invencível no 3×3',
+      })[difficulty],
+  },
+  mancala: {
+    id: 'mancala',
+    metadata: getRequiredMetadata('mancala'),
+    engineFamily: 'board',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Encha seu Kalah de sementes',
+      steps: [
+        'Toque numa cova do seu lado para semear em sentido anti-horário.',
+        'Termine no seu depósito para jogar de novo na sequência.',
+        'Termine em uma cova vazia do seu lado para capturar as sementes opostas.',
+      ],
+      gestureHint: 'Toque em uma cova do seu lado para distribuir',
+    },
+    Component: lazy(GAME_LOADERS.mancala),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '6 covas • 48 sementes • IA Casual',
+        normal: '6 covas • 48 sementes • IA Tática',
+        hard: '6 covas • 48 sementes • IA Minimax',
+        extraHard: '6 covas • 48 sementes • IA Grão-Mestre',
+      })[difficulty],
+  },
+  dotsandboxes: {
+    id: 'dotsandboxes',
+    metadata: getRequiredMetadata('dotsandboxes'),
+    engineFamily: 'board',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Feche mais caixas que o rival',
+      steps: [
+        'Toque no espaço entre dois pontos para traçar uma aresta.',
+        'Fechar o último lado de uma caixa garante ponto e turno extra.',
+        'Em partidas avançadas, ceda a menor cadeia ao adversário.',
+      ],
+      gestureHint: 'Toque entre dois pontos vizinhos para ligar',
+    },
+    Component: lazy(GAME_LOADERS.dotsandboxes),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 3×3 caixas • IA Casual',
+        normal: 'Grade 4×4 caixas • IA Tática',
+        hard: 'Grade 5×5 caixas • IA de Cadeias',
+        extraHard: 'Grade 6×6 caixas • IA Estrategista',
+      })[difficulty],
+  },
+  snake: {
+    id: 'snake',
+    metadata: getRequiredMetadata('snake'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Cresça com segurança e combo',
+      steps: [
+        'Deslize na arena, use o D-pad tátil ou as teclas de seta/WASD.',
+        'Busque as maçãs douradas antes que sumam para bônus extra.',
+        'Atingiu a meta? Escolha continuar no modo infinito ou avançar de nível.',
+      ],
+      gestureHint: 'Deslize na arena ou toque no D-pad',
+    },
+    Component: lazy(GAME_LOADERS.snake),
+    ConfigPanel: SnakeConfigPanel,
+    getSessionVariant: (difficulty, ctx) => {
+      const arena =
+        typeof ctx.gamePrefs?.snake?.arena === 'string'
+          ? ctx.gamePrefs.snake.arena
+          : 'classic';
+      return `${difficulty}-${arena}`;
+    },
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 14×16 • meta 12 maçãs',
+        normal: 'Grade 16×18 • meta 18 maçãs',
+        hard: 'Grade 18×20 • meta 24 maçãs',
+        extraHard: 'Grade 20×22 • meta 30 maçãs',
+      })[difficulty],
+  },
+  brickbreaker: {
+    id: 'brickbreaker',
+    metadata: getRequiredMetadata('brickbreaker'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Destrua todos os blocos da fase',
+      steps: [
+        'Toque ou pressione Espaço para lançar a bola e deslize para mover a raquete.',
+        'Colete cápsulas de Multibola, Raquete Larga e Laser quando caírem.',
+        'Use os cantos da raquete para mirar o ângulo do rebote.',
+      ],
+      gestureHint: 'Arraste a raquete horizontalmente para rebater',
+    },
+    Component: lazy(GAME_LOADERS.brickbreaker),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '4×6 blocos • raquete larga • 3 vidas',
+        normal: '5×7 blocos • ritmo clássico • 3 vidas',
+        hard: '6×7 blocos • bola rápida • 3 vidas',
+        extraHard: '6×8 blocos • velocidade extrema • 3 vidas',
+      })[difficulty],
+  },
+  flappy: {
+    id: 'flappy',
+    metadata: getRequiredMetadata('flappy'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Atravesse os canos no ritmo certo',
+      steps: [
+        'Dê toques curtos para manter o pássaro alinhado com a abertura.',
+        'Evite tocar no chão ou nos canos enquanto a velocidade acelera.',
+        'Superou a meta? Continue voando para tentar a medalha de Platina.',
+      ],
+      gestureHint: 'Toque na tela ou pressione Espaço para voar',
+    },
+    Component: lazy(GAME_LOADERS.flappy),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Abertura ampla • meta 10 canos',
+        normal: 'Ritmo clássico • meta 16 canos',
+        hard: 'Abertura estreita • meta 22 canos',
+        extraHard: 'Reflexo máximo • meta 30 canos',
+      })[difficulty],
+  },
+  airhockey: {
+    id: 'airhockey',
+    metadata: getRequiredMetadata('airhockey'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Rebata rápido e marque gols',
+      steps: [
+        'Mova seu taco apenas na sua metade para defender e golpear com velocidade.',
+        'Use tabelas laterais para surpreender o adversário.',
+        'No 2P local, ambos os jogadores jogam simultaneamente com multi-touch.',
+      ],
+      gestureHint: 'Arraste seu taco dentro da sua metade da mesa',
+    },
+    Component: lazy(GAME_LOADERS.airhockey),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Primeiro a 5 gols • Bot Recruta',
+        normal: 'Primeiro a 7 gols • Bot Equilibrado',
+        hard: 'Primeiro a 7 gols • Bot Agressivo',
+        extraHard: 'Primeiro a 7 gols • Bot Campeão',
+      })[difficulty],
+  },
+  memory: {
+    id: 'memory',
+    metadata: getRequiredMetadata('memory'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Encontre todos os pares em combo',
+      steps: [
+        'Toque em duas cartas para virar e memorizar a posição de cada ícone.',
+        'No 1P, acertos consecutivos multiplicam sua pontuação até 5×.',
+        'No modo 2P, cada par encontrado garante uma nova jogada.',
+      ],
+      gestureHint: 'Toque em duas cartas para formar um par',
+    },
+    Component: lazy(GAME_LOADERS.memory),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 4×3 • 6 pares',
+        normal: 'Grade 4×4 • 8 pares',
+        hard: 'Grade 5×4 • 10 pares',
+        extraHard: 'Grade 6×6 • 18 pares',
+      })[difficulty],
+  },
+  simon: {
+    id: 'simon',
+    metadata: getRequiredMetadata('simon'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Memorize a sequência de luz e som',
+      steps: [
+        'Durante Ouça..., preste atenção às cores e notas tocadas pelo Genius.',
+        'Quando liberar Sua vez!, toque nos pads na mesma ordem.',
+        'O tempo entre notas fica mais curto a cada rodada vencida.',
+      ],
+      gestureHint: 'Toque nos 4 pads luminosos na ordem correta',
+    },
+    Component: lazy(GAME_LOADERS.simon),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Meta 6 rodadas • ritmo tranquilo',
+        normal: 'Meta 9 rodadas • velocidade média',
+        hard: 'Meta 12 rodadas • sequência rápida',
+        extraHard: 'Meta 15 rodadas • memória extrema',
+      })[difficulty],
+  },
+  whack: {
+    id: 'whack',
+    metadata: getRequiredMetadata('whack'),
+    engineFamily: 'arcade_physics',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Acerte os robôs e evite bombas',
+      steps: [
+        'Toque rápido nos robôs comuns (+10) e priorize os dourados (+30).',
+        'Não acerte bombas (-15), pois elas também zeram seu combo.',
+        'Alcance a meta antes que os 60 segundos terminem.',
+      ],
+      gestureHint: 'Toque nos robôs assim que aparecerem',
+    },
+    Component: lazy(GAME_LOADERS.whack),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 3×3 • 60s • meta 180 pts',
+        normal: 'Grade 3×3 • 60s • meta 280 pts',
+        hard: 'Grade 3×4 • 60s • meta 380 pts',
+        extraHard: 'Grade 3×4 • 60s • meta 500 pts',
       })[difficulty],
   },
 };

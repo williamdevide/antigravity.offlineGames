@@ -1,6 +1,22 @@
-import { Bike, Car, Maximize2, Plane, Smartphone, User } from 'lucide-react';
+import {
+  Bike,
+  Car,
+  Flame,
+  Grid2x2,
+  Grid3x3,
+  Infinity as InfinityIcon,
+  LayoutGrid,
+  Maximize2,
+  Orbit,
+  Plane,
+  Shield,
+  Smartphone,
+  User,
+} from 'lucide-react';
 import type { CheckersVariant } from '../../types/game';
 import type { LudoPieceStyle } from '../../games/ludo/engine';
+import type { TicTacToeVariant } from '../../games/tictactoe/engine';
+import type { SnakeArenaMode } from '../../games/snake/engine';
 import { useGameStore } from '../../store/useGameStore';
 import { audioEngine } from '../../utils/audio';
 
@@ -310,5 +326,102 @@ export function SoccerConfigPanel() {
         className="h-5 w-5 accent-emerald-600"
       />
     </label>
+  );
+}
+
+const TICTACTOE_VARIANT_OPTIONS: readonly {
+  id: TicTacToeVariant;
+  label: string;
+  Icon: typeof Grid3x3;
+}[] = [
+  { id: 'classic3', label: '3×3 Clássico', Icon: Grid3x3 },
+  { id: 'infinite3', label: '3×3 Infinito', Icon: InfinityIcon },
+  { id: 'grid4', label: '4×4', Icon: Grid2x2 },
+  { id: 'grid5', label: '5×5', Icon: LayoutGrid },
+];
+
+export function TicTacToeConfigPanel() {
+  const { getGamePref, setGamePref } = useGameStore();
+  const variant = getGamePref<TicTacToeVariant>('tictactoe', 'variant', 'classic3');
+
+  return (
+    <div className="milkfed-card rounded-3xl border p-3.5">
+      <p className="mb-2 text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
+        Variante do Tabuleiro
+      </p>
+      <div data-tictactoe-variant-picker="true" className="grid grid-cols-2 gap-2">
+        {TICTACTOE_VARIANT_OPTIONS.map(({ id, label, Icon }) => {
+          const active = variant === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-tictactoe-variant={id}
+              aria-pressed={active}
+              onClick={() => {
+                audioEngine.playTap();
+                setGamePref('tictactoe', 'variant', id);
+              }}
+              className={`flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-sm font-extrabold transition-all active:scale-95 ${
+                active
+                  ? 'border-sky-600 bg-sky-50 text-sky-900 ring-2 ring-sky-400/40 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                  : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const SNAKE_ARENA_OPTIONS: readonly {
+  id: SnakeArenaMode;
+  label: string;
+  Icon: typeof Shield;
+}[] = [
+  { id: 'classic', label: 'Clássico', Icon: Shield },
+  { id: 'portal', label: 'Sem Paredes', Icon: Orbit },
+  { id: 'turbo', label: 'Turbo', Icon: Flame },
+];
+
+export function SnakeConfigPanel() {
+  const { getGamePref, setGamePref } = useGameStore();
+  const arena = getGamePref<SnakeArenaMode>('snake', 'arena', 'classic');
+
+  return (
+    <div className="milkfed-card rounded-3xl border p-3.5">
+      <p className="mb-2 text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
+        Arena da Cobrinha
+      </p>
+      <div data-snake-arena-picker="true" className="grid grid-cols-3 gap-2">
+        {SNAKE_ARENA_OPTIONS.map(({ id, label, Icon }) => {
+          const active = arena === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-snake-arena={id}
+              aria-pressed={active}
+              onClick={() => {
+                audioEngine.playTap();
+                setGamePref('snake', 'arena', id);
+              }}
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-extrabold transition-all active:scale-95 ${
+                active
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/40 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
+                  : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

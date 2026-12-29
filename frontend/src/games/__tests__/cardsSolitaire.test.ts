@@ -140,6 +140,9 @@ describe('Paciência Klondike — Engine', () => {
     );
     expect(validKing.moved).toBe(true);
 
+    // Antes de subir o Ás, há dica real para enviá-lo à fundação
+    expect(getKlondikeHint(validKing.state)).not.toBeNull();
+
     // Ás sobe automaticamente para fundação
     const autoAce = autoSendToKlondikeFoundation(validKing.state, {
       zone: 'tableau',
@@ -148,7 +151,6 @@ describe('Paciência Klondike — Engine', () => {
     });
     expect(autoAce.moved).toBe(true);
     expect(autoAce.state.foundations[0].length).toBe(1);
-    expect(getKlondikeHint(autoAce.state)).not.toBeNull();
   });
 
   it('auto-completa toda a partida quando todas as cartas estão abertas', () => {

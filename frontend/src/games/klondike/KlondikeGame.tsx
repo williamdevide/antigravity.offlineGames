@@ -551,8 +551,8 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
   };
 
   const gapPx = tableauSize.width >= 600 ? 10 : 5;
-  const colWidth = Math.max(42, (tableauSize.width - gapPx * 6) / 7);
-  const cardHeight = Math.round(Math.max(66, Math.min(132, colWidth * 1.44)));
+  const colWidth = Math.max(28, Math.floor((tableauSize.width - gapPx * 6) / 7));
+  const cardHeight = Math.round(Math.max(54, Math.min(132, colWidth * 1.44)));
   const topCardHeight = Math.min(cardHeight, 96);
 
   const selectedCard = getSelectedCard(selected);
@@ -588,7 +588,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
       />
 
       {/* Topo alinhado em 7 colunas: Monte (1) + Descarte (2) + 4 Fundações (4..7) */}
-      <div className="mx-auto w-full max-w-3xl shrink-0 px-1.5 pt-2 sm:px-4">
+      <div className="mx-auto w-full max-w-3xl shrink-0 overflow-x-hidden px-1.5 pt-2 pb-0.5 sm:px-4">
         <div
           style={{ gap: `${gapPx}px` }}
           className="grid grid-cols-7 items-start"
@@ -599,7 +599,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
             onClick={handleStockTap}
             aria-label={gameState.stock.length > 0 ? 'Comprar carta do monte' : 'Reciclar descarte'}
             style={{ height: `${topCardHeight}px` }}
-            className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-lg border transition-transform active:scale-95 sm:rounded-xl ${
+            className={`relative flex w-full min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg border transition-transform active:scale-95 sm:rounded-xl ${
               gameState.stock.length > 0
                 ? 'border-amber-300/80 bg-gradient-to-br from-[#1E3A8A] via-[#172554] to-[#0F172A] shadow-md'
                 : 'border-dashed border-amber-200/60 bg-emerald-950/40 text-amber-100'
@@ -627,19 +627,22 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           {/* Colunas 2–3: Descarte (leque de até 3 cartas no modo Compra 3) */}
           <div
             style={{ height: `${topCardHeight}px` }}
-            className="relative col-span-2"
+            className="relative col-span-2 min-w-0"
           >
             {visibleWaste.length === 0 ? (
               <div
                 style={{ width: `${colWidth}px`, height: `${topCardHeight}px` }}
-                className="flex items-center justify-center rounded-lg border border-dashed border-emerald-200/35 bg-emerald-950/25 text-[10px] font-bold text-emerald-100/60 sm:rounded-xl"
+                className="flex max-w-full items-center justify-center rounded-lg border border-dashed border-emerald-200/35 bg-emerald-950/25 text-[10px] font-bold text-emerald-100/60 sm:rounded-xl"
               >
                 —
               </div>
             ) : (
               visibleWaste.map((card, idx) => {
                 const isTop = idx === visibleWaste.length - 1;
-                const fanOffset = gameState.drawCount === 3 ? idx * Math.min(18, Math.round(colWidth * 0.34)) : 0;
+                const fanOffset =
+                  gameState.drawCount === 3
+                    ? idx * Math.min(14, Math.floor((colWidth + gapPx) / 2))
+                    : 0;
                 const isSel = isTop && selected?.zone === 'waste';
                 const isHinted =
                   isTop && hint?.type === 'move' && hint.from.zone === 'waste';
@@ -686,7 +689,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
               <div
                 key={fIdx}
                 style={{ height: `${topCardHeight}px` }}
-                className="relative"
+                className="relative min-w-0"
               >
                 {top ? (
                   <PlayingCardTile
@@ -721,8 +724,8 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
         </div>
 
         {/* Faixa compacta de placar + Toast / Auto-Completar */}
-        <div className="mt-1.5 flex min-h-[28px] items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-white">
+        <div className="mt-1.5 flex min-h-[28px] min-w-0 items-center justify-between gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-extrabold whitespace-nowrap text-white">
             <span className="rounded-lg bg-slate-900/70 px-2 py-0.5 backdrop-blur-xs">
               Mov: {gameState.moves}
             </span>
@@ -732,7 +735,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           </div>
 
           {toast ? (
-            <span className="truncate rounded-full bg-slate-950/90 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 shadow-xs">
+            <span className="min-w-0 truncate rounded-full bg-slate-950/90 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 shadow-xs">
               {toast}
             </span>
           ) : canAutoComplete ? (
@@ -743,13 +746,13 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
                 setAutoCompleting(true);
                 playFeel('combo');
               }}
-              className="flex animate-pulse items-center gap-1 rounded-full bg-amber-400 px-3 py-0.5 text-[11px] font-black text-slate-950 shadow-md"
+              className="flex shrink-0 animate-pulse items-center gap-1 rounded-full bg-amber-400 px-3 py-0.5 text-[11px] font-black text-slate-950 shadow-md"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Auto-Completar</span>
             </button>
           ) : (
-            <span className="text-[11px] font-bold text-emerald-100/80">
+            <span className="min-w-0 truncate text-right text-[10px] font-bold text-emerald-100/80 sm:text-[11px]">
               Toque 2× envia à fundação
             </span>
           )}
@@ -757,14 +760,14 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
       </div>
 
       {/* Mesa principal: 7 Colunas */}
-      <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 px-1.5 pt-1 pb-2 sm:px-4">
+      <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 overflow-x-hidden px-1.5 pt-2 pb-2 sm:px-4">
         <div
           ref={tableauRef}
           style={{
             gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
             gap: `${gapPx}px`,
           }}
-          className="grid h-full w-full"
+          className="grid h-full w-full min-w-0"
         >
           {gameState.columns.map((col, colIdx) => {
             const canAcceptSelected =
@@ -788,7 +791,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
                 onClick={() => {
                   if (col.length === 0) handleTableauTap(colIdx);
                 }}
-                className={`relative h-full rounded-lg transition-colors sm:rounded-xl ${
+                className={`relative h-full min-w-0 rounded-lg transition-colors sm:rounded-xl ${
                   canAcceptSelected
                     ? 'bg-emerald-300/25 ring-2 ring-emerald-300/80'
                     : isHintDest
@@ -850,24 +853,24 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
       </main>
 
       {/* Barra inferior tátil */}
-      <footer className="pb-safe mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-2 pt-1 sm:px-4">
+      <footer className="pb-safe mx-auto flex w-full max-w-3xl shrink-0 items-center gap-1.5 overflow-x-hidden px-1.5 pt-1 sm:gap-2 sm:px-4">
         <button
           type="button"
           onClick={handleUndo}
           disabled={gameState.history.length === 0 || Boolean(result) || autoCompleting}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 py-2 text-xs font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:text-sm"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl border border-b-2 px-2 py-2 text-[11px] font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:text-sm"
         >
-          <RotateCcw className="h-4 w-4" />
-          <span>Desfazer</span>
+          <RotateCcw className="h-4 w-4 shrink-0" />
+          <span className="truncate">Desfazer</span>
         </button>
 
         <button
           type="button"
           onClick={handleHint}
           disabled={Boolean(result) || autoCompleting}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 py-2 text-xs font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:text-sm"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-2xl border border-b-2 px-3 py-2 text-[11px] font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:text-sm"
         >
-          <Lightbulb className="h-4 w-4 text-amber-500" />
+          <Lightbulb className="h-4 w-4 shrink-0 text-amber-500" />
           <span>Dica</span>
         </button>
 
@@ -875,7 +878,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           type="button"
           onClick={handleQuickFoundationButton}
           disabled={Boolean(result) || autoCompleting || (!canAutoComplete && !anyReadyForFoundation)}
-          className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl py-2 text-xs font-black text-white shadow-md active:scale-[0.98] disabled:opacity-40 sm:text-sm ${
+          className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[11px] font-black text-white shadow-md active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:text-sm ${
             canAutoComplete
               ? 'bg-gradient-to-r from-emerald-500 to-teal-600'
               : 'bg-gradient-to-r from-amber-500 to-orange-600'
@@ -883,13 +886,14 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
         >
           {canAutoComplete ? (
             <>
-              <Sparkles className="h-4 w-4" />
-              <span>Auto-Completar</span>
+              <Sparkles className="h-4 w-4 shrink-0" />
+              <span className="truncate sm:hidden">Completar</span>
+              <span className="hidden truncate sm:inline">Auto-Completar</span>
             </>
           ) : (
             <>
-              <ArrowUpToLine className="h-4 w-4" />
-              <span>Fundação</span>
+              <ArrowUpToLine className="h-4 w-4 shrink-0" />
+              <span className="truncate">Fundação</span>
             </>
           )}
         </button>
