@@ -1,5 +1,37 @@
 # Changelog — Offline Arcade Games
 
+## [4.3.0] - 2026-12-29
+
+### Added & Changed
+- **Expansão Lote 3 — Meta Atingida: 50/50 Jogos 100% Offline (`36 → 50 jogos`):**
+  - **Puzzles Avançados (8):**
+    - **Kakuro (`kakuro`):** somas cruzadas determinísticas `5×5` a `8×8`, pistas diagonais, notas, dica, desfazer e validação em tempo real.
+    - **KenKen / Calcudoku (`kenken`):** Quadrado Latino particionado em gaiolas aritméticas (`+`, `−`, `×`, `÷`), bordas destacadas, notas e dica.
+    - **Mahjong Solitaire (`mahjong`):** empilhamento 3D real em camadas (`36/56/72/104` peças), geração reversa 100% solucionável, peças em SVG vetorial nítido e embaralhar.
+    - **Resta Um (`pegsolitaire`):** variantes matematicamente validadas (Cruz Compacta, Cruz Inglesa, Diamante e Europeu) com desfazer e bônus no centro.
+    - **Tangram (`tangram`):** 7 peças oficiais, 16 silhuetas verificadas sem sobreposição, drag em SVG com `setPointerCapture`, rotação ±45°, espelhar e encaixe magnético com simetria.
+    - **Sokoban (`sokoban`):** 20 fases curadas com soluções verificadas por BFS/replay (`U/D/L/R`), swipe + D-pad + teclado e desfazer ilimitado.
+    - **Hexa Puzzle (`hexapuzzle`):** grade hexagonal axial (`19/37/61` hexágonos), limpeza nos 3 eixos (`q`, `r`, `s`), combos multiplicadores e modo livre pós-meta.
+    - **Quebra-Cabeça 15 (`sliding15`):** grades `3×3`/`4×4`/`5×5`, `isSolvableBoard` por paridade de inversões, deslizamento em bloco na linha/coluna e cronômetro.
+  - **Cartas Play Store-Safe (3):**
+    - **Buraco Aberto (`buraco`):** 1v1 vs Bot, 2 baralhos (104 cartas), 11 mão + 11 morto, coringa `2`, canastra limpa (+200)/suja (+100), batida e IA escalada.
+    - **Blackjack 21 (`blackjack`):** 100% Play Store-safe (zero linguagem de aposta/dinheiro/cassino — apenas Pontos de Mesa, Risco da Rodada 10/25/50 e Meta de Pontos), Pedir/Parar/Dobrar/Dividir e Dealer soft 17.
+    - **Copas (`hearts`):** 1P vs 3 Bots, passagem rotativa, abertura com `2♣`, quebra de Copas, `Q♠=+13` e Atirar na Lua.
+  - **Palavras PT-BR (3):**
+    - **Forca PT-BR (`hangman`):** temas PT-BR com pistas curtas, normalização de acentos, SVG minimalista clean (sem violência gráfica), séries 3–5 palavras e dica.
+    - **Anagrama PT-BR (`anagram`):** 24 desafios curados (6 por dificuldade), palavras extras via `termo/wordsPtBr`, embaralhar/dica e bônus na palavra-chave.
+    - **Palavras Cruzadas PT-BR (`crossword`):** 16 grades (`5×5` a `9×9`) com interseções 100% validadas, alternância H/V, dica e teclado compacto + físico.
+- **Arte, Áudio & Polimentos `/unslop`:**
+  - **14 novas capas `.webp`** (`512×640`, `15.7–37.5 KB` cada) em `frontend/public/covers/` — totalizando **50/50 capas**.
+  - Nova trilha chiptune **`zen`** em `utils/audio.ts` para os 8 puzzles da Fase 7 (`cards` para cartas, `words` para palavras).
+  - Selo `isNew: true` exclusivo nos 14 lançamentos da Fase 7.
+  - `CoachMarkOverlay.tsx`: emoji substituído pelo ícone vetorial `Hand`.
+  - `DifficultyModal.tsx`: concordância singular/plural (`"1 vitória"` vs `"5 vitórias"`).
+  - `HubScreen.tsx`: 8 abas de categoria expandidas sem truncamento no desktop (`1280×800`).
+  - `SimonGame.tsx`: reutiliza `audioEngine.playTone()` (eliminando segundo `AudioContext`).
+  - `SnakeGame.tsx`: resize dinâmico do `<canvas>` ao redimensionar `1280px → 390px`.
+  - Blindagem Play Store adicional: `spider` atualizado de `"Cartas Cassino"` para `"Paciência Clássica"`, terminologia `"Dealer"` padronizada em `blackjack` e comentário higienizado em `audio.ts`.
+
 ## [4.2.0] - 2026-12-29
 
 ### Added & Changed

@@ -1,7 +1,7 @@
 # Roadmap — Offline Arcade Games (Meta: 50 Jogos + Play Store)
 
 > Documento vivo de planejamento salvo para continuidade entre máquinas.
-> **Estado atual:** `v4.2.0` (`main`) • **36/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
+> **Estado atual:** `v4.3.0` (`main`) • **50/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
 
 ---
 
@@ -15,8 +15,8 @@
 | **4** | **Polimento AAA dos 10 Jogos + Casa 2.5D estilo Toca World** — `gameFeel.ts`, `CoachMarkOverlay.tsx` automático, card Histórico & Maestria no `DifficultyModal`, ajuste `GameHud` em `390px`, 50 jogadores fictícios (IP-safe) em `soccer/teams.ts` + `TermsModal.tsx`, e Casa 2.5D com física (`housePhysics.ts`, piso `y ∈ [71%, 95%]`, gravidade + *squash & stretch*, Y-sorting, perspectiva, sentar no sofá, luminária clicável, 3 props interativos) | `v4.0.3` | ✅ Concluída |
 | **5** | **Expansão Lote 1 (`10 → 22 jogos`)** — motores `cardEngine.ts` e `gridEngine.ts`, 12 novos jogos (`klondike`, `freecell`, `pyramid`, `truco`, `colorcards`, `game2048`, `minesweeper`, `blockblast`, `termo`, `wordsearch`, `nonogram`, `flow`), 12 capas 3D `.webp` (`512×640`), 4 trilhas chiptune, 8 filtros no Hub e contadores dinâmicos `/22` | `v4.1.0` | ✅ Concluída |
 | **6** | **Expansão Lote 2 (`22 → 36 jogos`)** — 7 Tabuleiros & Mesa Clássicos (1P/2P) + 7 Ação Arcade & Reflexo 60fps (`canvasLoop.ts`, `TicTacToeConfigPanel`, `SnakeConfigPanel`, 14 capas `.webp`, trilhas `tabletop`/`reflex`, fixes Fase 5 e rotação diária passo 7) | `v4.2.0` | ✅ Concluída |
-| **7** | **Expansão Lote 3 (`36 → 50 jogos`)** — +14 jogos finais (Puzzles avançados, Cartas e Palavras) fechando a meta de 50 jogos | `v4.3.0` | ⏳ Próxima |
-| **8** | **Prontidão Google Play Store & Monetização Ética** — Capacitor Android (AAB), `IRewardProvider` real (anúncios premiados opt-in + Assinatura Energia Ilimitada + cosméticos via Play Billing), consentimento UMP/LGPD, analytics/crashlytics opcional e checklist Play Console | `v5.0.0` | 📋 Planejada |
+| **7** | **Expansão Lote 3 (`36 → 50 jogos`)** — +14 jogos finais (8 Puzzles avançados, 3 Cartas Play Store-safe, 3 Palavras PT-BR), 14 capas `.webp`, trilha `zen` e polimentos `/unslop` Fase 6 | `v4.3.0` | ✅ Concluída |
+| **8** | **Prontidão Google Play Store & Monetização Ética** — Capacitor Android (AAB), `IRewardProvider` real (anúncios premiados opt-in + Assinatura Energia Ilimitada + cosméticos via Play Billing), consentimento UMP/LGPD, analytics/crashlytics opcional e checklist Play Console | `v5.0.0` | ⏳ Próxima |
 
 ---
 
@@ -56,12 +56,10 @@
 
 ## 3. Escopo Preliminar — Fases 7 e 8
 
-### Fase 7 — Expansão Lote 3 (`36 → 50 jogos`, `v4.3.0`)
-- +14 jogos finais para completar **50 jogos**, equilibrando:
-  - **Puzzles avançados:** Kakuro, KenKen, Mahjong Solitaire, Resta Um (Peg Solitaire), Tangram, Sokoban, Hexa Puzzle, Quebra-Cabeça 15 (Sliding 15).
-  - **Cartas:** Buraco, Blackjack, Copas.
-  - **Palavras:** Forca PT-BR, Anagrama PT-BR, Palavras Cruzadas PT-BR.
-  - *(Lista final será refinada via `/grill-me` no início da Fase 7.)*
+### Fase 7 — Expansão Lote 3 (`36 → 50 jogos`, `v4.3.0`) — ✅ Concluída (`2026-12-29`)
+- **8 Puzzles:** `kakuro`, `kenken`, `mahjong`, `pegsolitaire`, `tangram`, `sokoban`, `hexapuzzle`, `sliding15`.
+- **3 Cartas (Play Store-safe):** `buraco`, `blackjack`, `hearts`.
+- **3 Palavras PT-BR:** `hangman`, `anagram`, `crossword`.
 
 ### Fase 8 — Prontidão Google Play Store & Monetização Ética (`v5.0.0`)
 - Empacotamento **Capacitor Android (AAB)**, ícones adaptativos e splash nativa.
@@ -79,9 +77,9 @@
 2. Leia `documentation/HANDOFF.md` e este arquivo (`documentation/ROADMAP_50_JOGOS.md`).
 3. Inicie a próxima sessão com:
    ```text
-   /wdk-agente /wdk-total /swarm /grill-me /goal vamos executar a fase 7 conforme documentation/ROADMAP_50_JOGOS.md
+   /wdk-agente /wdk-total /swarm /grill-me /goal vamos executar a fase 8 conforme documentation/ROADMAP_50_JOGOS.md
    ```
 4. **Regras permanentes (`publish-protocol.md`):**
-   - `major` = nova UI/arquitetura • `minor` = novos jogos (`v4.2.0 → v4.3.0`) • `patch` = correções/melhorias internas.
+   - `major` = nova UI/arquitetura (`v4.3.0 → v5.0.0`) • `minor` = novos jogos • `patch` = correções/melhorias internas.
    - Sempre usar `node execution/bump_version.mjs <major|minor|patch>`.
    - **Nunca** disparar deploy manual concorrente no A.C.O. enquanto o Auto-Deploy da `vmoracle` (1 OCPU / 951 MB RAM) estiver rodando.
