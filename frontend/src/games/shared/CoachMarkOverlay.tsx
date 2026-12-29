@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Lightbulb } from 'lucide-react';
+import { Hand, Lightbulb } from 'lucide-react';
 import type { GameId } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 import { audioEngine } from '../../utils/audio';
@@ -64,8 +64,9 @@ export function CoachMarkOverlay({ gameId }: CoachMarkOverlayProps) {
             </li>
           ))}
         </ol>
-        <p className="milkfed-muted mt-3 rounded-2xl border px-3 py-2 text-sm font-bold">
-          👆 {gestureHint}
+        <p className="milkfed-muted mt-3 flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-bold">
+          <Hand className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{gestureHint}</span>
         </p>
         <button
           type="button"

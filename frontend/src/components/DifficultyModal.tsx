@@ -444,7 +444,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
             </dl>
             {mastery.nextTarget !== null && (
               <p className="milkfed-text-secondary mt-1.5 text-xs font-bold">
-                Próximo selo com {mastery.nextTarget} vitórias
+                Próximo selo com {mastery.nextTarget} {mastery.nextTarget === 1 ? 'vitória' : 'vitórias'}
               </p>
             )}
           </div>

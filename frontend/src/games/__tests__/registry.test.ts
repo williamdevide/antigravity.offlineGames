@@ -26,8 +26,8 @@ const DEFAULT_CTX: DifficultyModalContext = {
 
 describe('Game Plugin Registry', () => {
   it('mapeia 100% de ALL_GAME_IDS em GAME_REGISTRY e GAME_PLUGINS', () => {
-    expect(ALL_GAME_IDS).toHaveLength(36);
-    expect(GAMES_CATALOG).toHaveLength(36);
+    expect(ALL_GAME_IDS).toHaveLength(50);
+    expect(GAMES_CATALOG).toHaveLength(50);
     expect(Object.keys(GAME_REGISTRY).sort()).toEqual([...ALL_GAME_IDS].sort());
     expect(GAME_PLUGINS).toHaveLength(ALL_GAME_IDS.length);
     expect(GAME_PLUGINS.map((plugin) => plugin.id)).toEqual([...ALL_GAME_IDS]);
@@ -154,9 +154,45 @@ describe('Game Plugin Registry', () => {
       'memory',
       'simon',
       'whack',
+      'kakuro',
+      'kenken',
+      'mahjong',
+      'pegsolitaire',
+      'tangram',
+      'sokoban',
+      'hexapuzzle',
+      'sliding15',
+      'buraco',
+      'blackjack',
+      'hearts',
+      'hangman',
+      'anagram',
+      'crossword',
     ] as const) {
       expect(getGamePlugin(id).getSessionVariant('extraHard', DEFAULT_CTX)).toBe('extraHard');
     }
+  });
+
+  it('marca exatamente os 14 jogos da Fase 7 com isNew: true', () => {
+    const phase7Ids = [
+      'kakuro',
+      'kenken',
+      'mahjong',
+      'pegsolitaire',
+      'tangram',
+      'sokoban',
+      'hexapuzzle',
+      'sliding15',
+      'buraco',
+      'blackjack',
+      'hearts',
+      'hangman',
+      'anagram',
+      'crossword',
+    ];
+    const newGames = GAMES_CATALOG.filter((game) => game.isNew);
+    expect(newGames).toHaveLength(14);
+    expect(newGames.map((game) => game.id).sort()).toEqual([...phase7Ids].sort());
   });
 
   it('expõe painéis e regras específicas apenas nos plugins aplicáveis', () => {

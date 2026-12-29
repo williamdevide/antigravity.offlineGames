@@ -432,6 +432,132 @@ const GAME_LOADERS: Record<GameId, LazyGameLoader> = {
         });
       },
     })),
+  kakuro: () =>
+    import('./kakuro/KakuroGame').then(({ KakuroGame }) => ({
+      default: function KakuroPluginView(props: GameLaunchProps) {
+        return createElement(KakuroGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  kenken: () =>
+    import('./kenken/KenKenGame').then(({ KenKenGame }) => ({
+      default: function KenKenPluginView(props: GameLaunchProps) {
+        return createElement(KenKenGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  mahjong: () =>
+    import('./mahjong/MahjongGame').then(({ MahjongGame }) => ({
+      default: function MahjongPluginView(props: GameLaunchProps) {
+        return createElement(MahjongGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  pegsolitaire: () =>
+    import('./pegsolitaire/PegSolitaireGame').then(({ PegSolitaireGame }) => ({
+      default: function PegSolitairePluginView(props: GameLaunchProps) {
+        return createElement(PegSolitaireGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  tangram: () =>
+    import('./tangram/TangramGame').then(({ TangramGame }) => ({
+      default: function TangramPluginView(props: GameLaunchProps) {
+        return createElement(TangramGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  sokoban: () =>
+    import('./sokoban/SokobanGame').then(({ SokobanGame }) => ({
+      default: function SokobanPluginView(props: GameLaunchProps) {
+        return createElement(SokobanGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  hexapuzzle: () =>
+    import('./hexapuzzle/HexaPuzzleGame').then(({ HexaPuzzleGame }) => ({
+      default: function HexaPuzzlePluginView(props: GameLaunchProps) {
+        return createElement(HexaPuzzleGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  sliding15: () =>
+    import('./sliding15/Sliding15Game').then(({ Sliding15Game }) => ({
+      default: function Sliding15PluginView(props: GameLaunchProps) {
+        return createElement(Sliding15Game, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  buraco: () =>
+    import('./buraco/BuracoGame').then(({ BuracoGame }) => ({
+      default: function BuracoPluginView(props: GameLaunchProps) {
+        return createElement(BuracoGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  blackjack: () =>
+    import('./blackjack/BlackjackGame').then(({ BlackjackGame }) => ({
+      default: function BlackjackPluginView(props: GameLaunchProps) {
+        return createElement(BlackjackGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  hearts: () =>
+    import('./hearts/HeartsGame').then(({ HeartsGame }) => ({
+      default: function HeartsPluginView(props: GameLaunchProps) {
+        return createElement(HeartsGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  hangman: () =>
+    import('./hangman/HangmanGame').then(({ HangmanGame }) => ({
+      default: function HangmanPluginView(props: GameLaunchProps) {
+        return createElement(HangmanGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  anagram: () =>
+    import('./anagram/AnagramGame').then(({ AnagramGame }) => ({
+      default: function AnagramPluginView(props: GameLaunchProps) {
+        return createElement(AnagramGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
+  crossword: () =>
+    import('./crossword/CrosswordGame').then(({ CrosswordGame }) => ({
+      default: function CrosswordPluginView(props: GameLaunchProps) {
+        return createElement(CrosswordGame, {
+          difficulty: props.difficulty,
+          onBack: props.onBack,
+        });
+      },
+    })),
 };
 
 const defaultSessionVariant = (difficulty: Difficulty): string => difficulty;
@@ -1345,6 +1471,342 @@ export const GAME_REGISTRY: Record<GameId, GamePlugin> = {
         normal: 'Grade 3×3 • 60s • meta 280 pts',
         hard: 'Grade 3×4 • 60s • meta 380 pts',
         extraHard: 'Grade 3×4 • 60s • meta 500 pts',
+      })[difficulty],
+  },
+  kakuro: {
+    id: 'kakuro',
+    metadata: getRequiredMetadata('kakuro'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Some exatamente o valor das pistas',
+      steps: [
+        'As pistas diagonais mostram a soma da faixa horizontal ou vertical.',
+        'Preencha usando números de 1 a 9 sem repetir dentro da mesma faixa.',
+        'Ative o modo Lápis para anotar candidatos antes de confirmar.',
+      ],
+      gestureHint: 'Toque em uma casa e escolha um número no teclado',
+    },
+    Component: lazy(GAME_LOADERS.kakuro),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 5×5 • faixas curtas',
+        normal: 'Grade 6×6 • dedução equilibrada',
+        hard: 'Grade 7×7 • somas cruzadas',
+        extraHard: 'Grade 8×8 • desafio mestre',
+      })[difficulty],
+  },
+  kenken: {
+    id: 'kenken',
+    metadata: getRequiredMetadata('kenken'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Resolva cada gaiola sem repetir dígitos',
+      steps: [
+        'Cada linha e coluna deve conter todos os números sem repetições.',
+        'O valor e o símbolo no canto da gaiola mostram o resultado desejado.',
+        'Use o modo Lápis para testar combinações antes de definir a resposta.',
+      ],
+      gestureHint: 'Toque na casa da gaiola e selecione o dígito',
+    },
+    Component: lazy(GAME_LOADERS.kenken),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 4×4 • operações + −',
+        normal: 'Grade 5×5 • operações + − × ÷',
+        hard: 'Grade 6×6 • gaiolas de 2 a 3 casas',
+        extraHard: 'Grade 6×6 • gaiolas de 2 a 4 casas',
+      })[difficulty],
+  },
+  mahjong: {
+    id: 'mahjong',
+    metadata: getRequiredMetadata('mahjong'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Combine pares de peças livres',
+      steps: [
+        'Uma peça está livre quando nada está sobre ela e um lado está aberto.',
+        'Toque em duas peças iguais e livres para removê-las da pilha.',
+        'Abra as camadas superiores primeiro para liberar os pares escondidos.',
+      ],
+      gestureHint: 'Toque em duas peças idênticas que estejam livres',
+    },
+    Component: lazy(GAME_LOADERS.mahjong),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '36 peças • 3 camadas (Pirâmide Leve)',
+        normal: '56 peças • 3 camadas (Pagode Clássico)',
+        hard: '72 peças • 4 camadas (Templo Imperial)',
+        extraHard: '104 peças • 4 camadas (Fortaleza Dragão)',
+      })[difficulty],
+  },
+  pegsolitaire: {
+    id: 'pegsolitaire',
+    metadata: getRequiredMetadata('pegsolitaire'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Deixe apenas um pino no tabuleiro',
+      steps: [
+        'Toque em um pino para ver os saltos ortogonais disponíveis.',
+        'Salte sobre um pino vizinho para a casa vazia e remova a peça saltada.',
+        'Planeje os cantos cedo e use Desfazer sempre que precisar.',
+      ],
+      gestureHint: 'Toque no pino e depois na casa vazia destacada',
+    },
+    Component: lazy(GAME_LOADERS.pegsolitaire),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Cruz Compacta • 17 casas',
+        normal: 'Cruz Inglesa • 33 casas',
+        hard: 'Diamante • 41 casas',
+        extraHard: 'Europeu • 37 casas',
+      })[difficulty],
+  },
+  tangram: {
+    id: 'tangram',
+    metadata: getRequiredMetadata('tangram'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Monte a silhueta com as 7 peças',
+      steps: [
+        'Arraste as peças geométricas para dentro do contorno alvo.',
+        'Gire em passos de 45° e use Espelhar para inverter o paralelogramo.',
+        'Quando estiver perto da posição certa, o encaixe magnético ajuda.',
+      ],
+      gestureHint: 'Arraste a peça e use os controles de girar ou espelhar',
+    },
+    Component: lazy(GAME_LOADERS.tangram),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '7 peças • 4 silhuetas iniciais',
+        normal: '7 peças • 4 silhuetas intermediárias',
+        hard: '7 peças • 4 silhuetas detalhadas',
+        extraHard: '7 peças • 4 silhuetas avançadas',
+      })[difficulty],
+  },
+  sokoban: {
+    id: 'sokoban',
+    metadata: getRequiredMetadata('sokoban'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Empurre todas as caixas para os alvos',
+      steps: [
+        'Você só pode empurrar uma caixa por vez, nunca puxar.',
+        'Evite empurrar caixas para cantos fechados sem marcador alvo.',
+        'Use Desfazer livremente para testar uma sequência melhor.',
+      ],
+      gestureHint: 'Deslize na tela ou use o D-pad para mover',
+    },
+    Component: lazy(GAME_LOADERS.sokoban),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '5 fases • corredores amplos',
+        normal: '5 fases • desvios planejados',
+        hard: '5 fases • múltiplos desvios',
+        extraHard: '5 fases • desafio mestre',
+      })[difficulty],
+  },
+  hexapuzzle: {
+    id: 'hexapuzzle',
+    metadata: getRequiredMetadata('hexapuzzle'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Limpe faixas nos 3 eixos hexagonais',
+      steps: [
+        'Escolha uma peça da bandeja e observe a pré-visualização na grade.',
+        'Encaixe para completar linhas inteiras em qualquer um dos 3 eixos.',
+        'Limpezas simultâneas multiplicam sua pontuação até bater a meta.',
+      ],
+      gestureHint: 'Selecione uma peça da bandeja e toque na grade',
+    },
+    Component: lazy(GAME_LOADERS.hexapuzzle),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '19 hexágonos • meta a partir de 180 pts',
+        normal: '37 hexágonos • meta a partir de 480 pts',
+        hard: '37 hexágonos • meta a partir de 860 pts',
+        extraHard: '61 hexágonos • meta a partir de 1320 pts',
+      })[difficulty],
+  },
+  sliding15: {
+    id: 'sliding15',
+    metadata: getRequiredMetadata('sliding15'),
+    engineFamily: 'grid_puzzle',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Ordene os números deslizando peças',
+      steps: [
+        'Toque em uma peça alinhada com o espaço vazio para empurrar todo o bloco.',
+        'Monte as linhas superiores primeiro usando as cores como referência.',
+        'Tente finalizar dentro da meta de movimentos para garantir ouro.',
+      ],
+      gestureHint: 'Toque em uma peça na linha ou coluna do espaço vazio',
+    },
+    Component: lazy(GAME_LOADERS.sliding15),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 3×3 • par 42 movs (ouro 24)',
+        normal: 'Grade 4×4 • par 105 movs (ouro 65)',
+        hard: 'Grade 4×4 • par 76 movs (ouro 48)',
+        extraHard: 'Grade 5×5 • par 220 movs (ouro 145)',
+      })[difficulty],
+  },
+  buraco: {
+    id: 'buraco',
+    metadata: getRequiredMetadata('buraco'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Feche canastras e bata antes do bot',
+      steps: [
+        'No seu turno, compre do monte ou recolha o lixo inteiro.',
+        'Baixe sequências de 3 ou mais cartas do mesmo naipe e descarte 1 carta.',
+        'Feche ao menos uma canastra de 7+ cartas e use o morto para bater.',
+      ],
+      gestureHint: 'Toque nas cartas da mão para selecionar e baixar',
+    },
+    Component: lazy(GAME_LOADERS.buraco),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '2 baralhos • 1v1 • IA Recruta',
+        normal: '2 baralhos • 1v1 • IA Equilibrada',
+        hard: '2 baralhos • 1v1 • IA Estratégica',
+        extraHard: '2 baralhos • 1v1 • IA Mestre',
+      })[difficulty],
+  },
+  blackjack: {
+    id: 'blackjack',
+    metadata: getRequiredMetadata('blackjack'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Atinja a Meta de Pontos sem estourar 21',
+      steps: [
+        'Escolha o Risco da Rodada com seus Pontos de Mesa virtuais (10, 25 ou 50).',
+        'Use Pedir, Parar, Dobrar ou Dividir para superar a mão do Dealer.',
+        'Bata a Meta de Pontos antes do limite de rodadas da dificuldade.',
+      ],
+      gestureHint: 'Escolha o Risco da Rodada e toque nas ações da mão',
+    },
+    Component: lazy(GAME_LOADERS.blackjack),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '5 rodadas • meta 130 pts',
+        normal: '6 rodadas • meta 160 pts',
+        hard: '7 rodadas • meta 190 pts • Soft 17',
+        extraHard: '8 rodadas • meta 230 pts • Soft 17',
+      })[difficulty],
+  },
+  hearts: {
+    id: 'hearts',
+    metadata: getRequiredMetadata('hearts'),
+    engineFamily: 'cards',
+    supportsDailyChallenge: false,
+    coachTip: {
+      headline: 'Evite Copas e a Dama de Espadas',
+      steps: [
+        'Na etapa de passagem, escolha 3 cartas para enviar ao próximo jogador.',
+        'Siga o naipe puxado sempre que possível; a primeira vaza abre com 2 de Paus.',
+        'Termine com a menor pontuação ou capture todas as 26 penalidades para Atirar na Lua.',
+      ],
+      gestureHint: 'Toque nas cartas da sua mão para passar ou jogar na vaza',
+    },
+    Component: lazy(GAME_LOADERS.hearts),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Limite 50 pts • 3 bots recrutas',
+        normal: 'Limite 75 pts • 3 bots equilibrados',
+        hard: 'Limite 100 pts • 3 bots estratégicos',
+        extraHard: 'Limite 100 pts • 3 bots mestres',
+      })[difficulty],
+  },
+  hangman: {
+    id: 'hangman',
+    metadata: getRequiredMetadata('hangman'),
+    engineFamily: 'words',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Adivinhe a palavra antes de 6 erros',
+      steps: [
+        'Leia a pista temática e escolha letras para revelar a palavra.',
+        'Acentos e cedilha são completados automaticamente ao acertar a letra base.',
+        'Complete todas as palavras da série antes de estourar o limite de erros.',
+      ],
+      gestureHint: 'Toque no teclado na tela ou digite no teclado físico',
+    },
+    Component: lazy(GAME_LOADERS.hangman),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '3 palavras • 3 dicas • 4 a 6 letras',
+        normal: '4 palavras • 2 dicas • 5 a 7 letras',
+        hard: '5 palavras • 2 dicas • 6 a 8 letras',
+        extraHard: '5 palavras • 1 dica • 6 a 9 letras',
+      })[difficulty],
+  },
+  anagram: {
+    id: 'anagram',
+    metadata: getRequiredMetadata('anagram'),
+    engineFamily: 'words',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Combine as letras e ache a palavra-chave',
+      steps: [
+        'Toque nas peças disponíveis para formar palavras válidas em português.',
+        'Atinja a meta de palavras e tente descobrir a palavra-chave para bônus.',
+        'Embaralhe as letras ou use a Dica para enxergar novos arranjos.',
+      ],
+      gestureHint: 'Toque nas peças para montar a palavra e confirme',
+    },
+    Component: lazy(GAME_LOADERS.anagram),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: '5 letras • meta 4 palavras',
+        normal: '6 letras • meta 5 palavras',
+        hard: '7 letras • meta 6 palavras',
+        extraHard: '7 letras • meta 6 palavras (avançado)',
+      })[difficulty],
+  },
+  crossword: {
+    id: 'crossword',
+    metadata: getRequiredMetadata('crossword'),
+    engineFamily: 'words',
+    supportsDailyChallenge: true,
+    coachTip: {
+      headline: 'Preencha toda a grade pelas pistas',
+      steps: [
+        'Toque em uma casa para ativar a palavra; toque novamente para mudar a direção.',
+        'Use as interseções já resolvidas para confirmar as letras das demais pistas.',
+        'Use Dica para revelar e travar uma letra difícil quando precisar.',
+      ],
+      gestureHint: 'Toque na casa para digitar ou alternar H/V',
+    },
+    Component: lazy(GAME_LOADERS.crossword),
+    getSessionVariant: defaultSessionVariant,
+    getDifficultySubtitle: (difficulty) =>
+      ({
+        easy: 'Grade 5×5 • 4 desafios temáticos',
+        normal: 'Grade 6×6 • 4 desafios temáticos',
+        hard: 'Grade 7×7 • 4 desafios temáticos',
+        extraHard: 'Grades 8×8 e 9×9 • 4 desafios',
       })[difficulty],
   },
 };

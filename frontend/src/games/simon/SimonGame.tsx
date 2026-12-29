@@ -57,7 +57,6 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
     subtitle: string;
   } | null>(null);
 
-  const ctxRef = useRef<AudioContext | null>(null);
   const timersRef = useRef<number[]>([]);
   const mountedRef = useRef(true);
 
@@ -76,15 +75,6 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
       mountedRef.current = false;
       clearScheduledTimers();
       audioEngine.setPaused(false);
-      const ctx = ctxRef.current;
-      ctxRef.current = null;
-      if (ctx) {
-        try {
-          void ctx.close().catch(() => {});
-        } catch {
-          // Ignora falha ao fechar AudioContext em ambientes restritos
-        }
-      }
     };
   }, [clearScheduledTimers]);
 
@@ -94,43 +84,7 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
   }, [pauseOverlay]);
 
   const playMusicalTone = useCallback((freqHz: number, durationMs: number) => {
-    const { soundEnabled, sfxVolume } = useGameStore.getState();
-    if (!soundEnabled || sfxVolume <= 0.005 || typeof window === 'undefined') return;
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-
-      if (!ctxRef.current || ctxRef.current.state === 'closed') {
-        ctxRef.current = new AudioCtx();
-      }
-      const ctx = ctxRef.current;
-      if (ctx.state === 'suspended') {
-        void ctx.resume().catch(() => {});
-      }
-
-      const now = ctx.currentTime;
-      const durSec = Math.max(0.08, durationMs / 1000);
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const peak = Math.max(0.002, 0.22 * sfxVolume);
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freqHz, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.018);
-      gain.gain.setValueAtTime(peak * 0.85, Math.max(now + 0.02, now + durSec - 0.06));
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + durSec + 0.02);
-    } catch {
-      // Sem crash se Web Audio estiver indisponível
-    }
+    audioEngine.playTone(freqHz, durationMs, 'triangle');
   }, []);
 
   const schedulePlayback = useCallback(

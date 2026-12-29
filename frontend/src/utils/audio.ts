@@ -24,7 +24,8 @@ export type BaseMusicTrackId =
   | 'arcade'
   | 'logic'
   | 'tabletop'
-  | 'reflex';
+  | 'reflex'
+  | 'zen';
 
 export type MusicTrackId =
   | GameId
@@ -35,7 +36,8 @@ export type MusicTrackId =
   | 'arcade'
   | 'logic'
   | 'tabletop'
-  | 'reflex';
+  | 'reflex'
+  | 'zen';
 
 interface ChiptuneTrack {
   stepMs: number;
@@ -183,7 +185,7 @@ const TRACKS: Record<BaseMusicTrackId, ChiptuneTrack> = {
     ],
   },
 
-  // Paciência Spider: Ragtime / Cassino retrô animado
+  // Paciência Spider: Ragtime retrô animado
   spider: {
     stepMs: 140,
     leadWave: 'triangle',
@@ -475,6 +477,33 @@ const TRACKS: Record<BaseMusicTrackId, ChiptuneTrack> = {
       G3, R, D3, R, C3, R, R, R,
     ],
   },
+
+  // Zen: melodia meditativa suave em sine/triangle para os puzzles contemplativos
+  zen: {
+    stepMs: 185,
+    leadWave: 'sine',
+    bassWave: 'triangle',
+    lead: [
+      E4, R, G4, A4, C5, R, A4, G4,
+      E4, R, D4, E4, G4, R, R, R,
+      A4, R, C5, D5, E5, R, D5, C5,
+      A4, G4, E4, D4, C4, R, R, R,
+      F4, R, A4, C5, E5, R, C5, A4,
+      G4, R, B4, D5, G5, R, D5, B4,
+      A4, R, G4, E4, D4, R, E4, G4,
+      E4, R, D4, C4, C4, R, R, R,
+    ],
+    bass: [
+      C3, R, R, R, G3, R, R, R,
+      A3, R, R, R, E3, R, R, R,
+      F3, R, R, R, C3, R, R, R,
+      G3, R, R, R, C3, R, R, R,
+      F3, R, R, R, C3, R, R, R,
+      G3, R, R, R, D3, R, R, R,
+      A3, R, R, R, G3, R, R, R,
+      C3, R, R, R, C3, R, R, R,
+    ],
+  },
 };
 
 const TRACK_ALIASES: Partial<Record<MusicTrackId, BaseMusicTrackId>> = {
@@ -504,6 +533,20 @@ const TRACK_ALIASES: Partial<Record<MusicTrackId, BaseMusicTrackId>> = {
   memory: 'reflex',
   simon: 'reflex',
   whack: 'reflex',
+  kakuro: 'zen',
+  kenken: 'zen',
+  mahjong: 'zen',
+  pegsolitaire: 'zen',
+  tangram: 'zen',
+  sokoban: 'zen',
+  hexapuzzle: 'zen',
+  sliding15: 'zen',
+  buraco: 'cards',
+  blackjack: 'cards',
+  hearts: 'cards',
+  hangman: 'words',
+  anagram: 'words',
+  crossword: 'words',
 };
 
 function resolveTrack(trackId: MusicTrackId): ChiptuneTrack {

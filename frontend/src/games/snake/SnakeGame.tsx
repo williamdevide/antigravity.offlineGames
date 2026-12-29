@@ -382,15 +382,25 @@ export function SnakeGame({ difficulty, onBack }: SnakeGameProps) {
 
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
+      const viewportW = typeof window !== 'undefined' ? window.innerWidth : rect.width;
+      const style = typeof window !== 'undefined' ? window.getComputedStyle(container) : null;
+      const padX = style ? parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) : 24;
+      const padY = style ? parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) : 16;
+
+      // Garante que o canvas encolha ao redimensionar 1280→390 sem estourar o viewport
+      const availW = Math.min(Math.max(0, container.clientWidth - padX), Math.max(0, viewportW - 24));
+      const availH = Math.max(0, rect.height - padY);
+      if (availW < 10 || availH < 10) return;
+
       const st = stateRef.current;
       const aspect = st.cols / st.rows;
-      let w = rect.width;
+      let w = availW;
       let h = w / aspect;
-      if (h > rect.height) {
-        h = rect.height;
+      if (h > availH) {
+        h = availH;
         w = h * aspect;
       }
+      w = Math.min(w, availW);
       const synced = syncCanvasDpr(canvas, Math.floor(w), Math.floor(h), 2);
       canvasSizeRef.current = { width: synced.width, height: synced.height };
       renderCanvas();
@@ -399,7 +409,11 @@ export function SnakeGame({ difficulty, onBack }: SnakeGameProps) {
     updateSize();
     const ro = new ResizeObserver(updateSize);
     ro.observe(container);
-    return () => ro.disconnect();
+    window.addEventListener('resize', updateSize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
   }, [renderCanvas, difficulty]);
 
   // Loop 60fps
@@ -596,7 +610,7 @@ export function SnakeGame({ difficulty, onBack }: SnakeGameProps) {
         {/* Área principal do Canvas */}
         <main
           ref={containerRef}
-          className="flex min-h-0 flex-1 items-center justify-center px-3 py-2"
+          className="flex min-h-0 min-w-0 max-w-full flex-1 items-center justify-center overflow-hidden px-3 py-2"
         >
           <canvas
             ref={canvasRef}
@@ -605,7 +619,7 @@ export function SnakeGame({ difficulty, onBack }: SnakeGameProps) {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             aria-label="Arena da Cobrinha Neon"
-            className="touch-none rounded-3xl border-2 border-white/20 shadow-2xl select-none"
+            className="max-w-full max-h-full touch-none rounded-3xl border-2 border-white/20 shadow-2xl select-none"
           />
         </main>
 

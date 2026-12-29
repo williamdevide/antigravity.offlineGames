@@ -34,7 +34,21 @@ export type GameId =
   | 'airhockey'
   | 'memory'
   | 'simon'
-  | 'whack';
+  | 'whack'
+  | 'kakuro'
+  | 'kenken'
+  | 'mahjong'
+  | 'pegsolitaire'
+  | 'tangram'
+  | 'sokoban'
+  | 'hexapuzzle'
+  | 'sliding15'
+  | 'buraco'
+  | 'blackjack'
+  | 'hearts'
+  | 'hangman'
+  | 'anagram'
+  | 'crossword';
 
 export const ALL_GAME_IDS: readonly GameId[] = [
   'arrows',
@@ -73,6 +87,20 @@ export const ALL_GAME_IDS: readonly GameId[] = [
   'memory',
   'simon',
   'whack',
+  'kakuro',
+  'kenken',
+  'mahjong',
+  'pegsolitaire',
+  'tangram',
+  'sokoban',
+  'hexapuzzle',
+  'sliding15',
+  'buraco',
+  'blackjack',
+  'hearts',
+  'hangman',
+  'anagram',
+  'crossword',
 ] as const;
 
 export type Difficulty = 'easy' | 'normal' | 'hard' | 'extraHard';
@@ -276,7 +304,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
   {
     id: 'spider',
     title: 'Paciência Spider',
-    subtitle: 'Cartas Cassino',
+    subtitle: 'Paciência Clássica',
     category: 'Baralho Rápido',
     filterGroup: 'cards',
     coverUrl: '/covers/spider.webp',
@@ -613,7 +641,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Combine as pontas das 28 pedras duplo-seis, compre do monte e esvazie sua mão antes do rival.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Encaixe uma peça cujo número coincida com a ponta esquerda ou direita da mesa.',
       'Sem jogada disponível? Compre do monte até encontrar uma peça válida ou passe a vez.',
@@ -632,7 +659,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Solte fichas na grade 7×6 e forme 4 em linha na horizontal, vertical ou diagonal.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Toque em uma das 7 colunas para deixar sua ficha cair na posição livre mais baixa.',
       'Conecte 4 fichas da sua cor em linha horizontal, vertical ou diagonal para vencer.',
@@ -651,7 +677,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Cerque os discos do oponente nas 8 direções, vire o tabuleiro e domine os cantos.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Posicione um disco para prender discos rivais entre a nova peça e outra da sua cor.',
       'Todos os discos presos em linha horizontal, vertical ou diagonal viram para a sua cor.',
@@ -670,7 +695,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Posicione pedras pretas e brancas na grade 15×15 e alinhe exatamente cinco seguidas.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Alterne turnos colocando uma pedra em qualquer interseção livre da grade 15×15.',
       'Use o botão de zoom para enxergar melhor e posicionar com precisão no celular.',
@@ -689,7 +713,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'O clássico reinventado com 4 variantes: 3×3 Clássico, 3×3 Infinito, 4×4 e 5×5.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Escolha a variante antes de começar: 3×3 Clássico, Infinito, Tático 4×4 ou Mestre 5×5.',
       'No modo Infinito, cada jogador mantém no máximo 3 marcas; a mais antiga sai na 4ª jogada.',
@@ -708,7 +731,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Semeie 48 pedras coloridas em sentido anti-horário, faça capturas opostas e lote seu Kalah.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Escolha uma cova do seu lado para distribuir suas sementes uma a uma no sentido anti-horário.',
       'Se a última semente cair no seu depósito, você ganha turno extra imediatamente.',
@@ -727,7 +749,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Ligue os pontos, feche quadrados para ganhar turno extra e domine cadeias de caixas.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Toque em uma aresta aberta entre dois pontos para traçar sua linha.',
       'Ao fechar o quarto lado de uma caixa, você marca o ponto e joga novamente.',
@@ -745,7 +766,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
     description: 'Controle a cobrinha fluida a 60fps, devore maçãs douradas e supere a meta em 3 arenas.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Deslize na tela, use o D-pad tátil ou as setas/WASD para mudar de direção.',
       'Coma maçãs vermelhas e maçãs douradas temporárias para crescer e somar combos.',
@@ -763,7 +783,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-orange-100 text-orange-900 dark:bg-orange-950/70 dark:text-orange-200',
     description: 'Rebata a esfera, quebre tijolos reforçados e colete multibola, raquete larga e laser.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Arraste a raquete ou use as setas/A-D; toque ou pressione Espaço para lançar a bola.',
       'Blocos reforçados exigem múltiplos acertos e podem derrubar power-ups valiosos.',
@@ -781,7 +800,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
     description: 'Mantenha o ritmo com um único toque, atravesse os canos e conquiste a medalha de Platina.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Toque na tela ou pressione Espaço para dar impulso e vencer a gravidade.',
       'Passe pelas aberturas dos canos para pontuar; a velocidade aumenta gradualmente.',
@@ -800,7 +818,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Defenda sua meta, acelere o disco em 60fps e enfrente a IA ou um amigo em tela dividida.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Arraste seu taco dentro da sua metade da mesa para rebater e angular o disco.',
       'No modo 2P, cada jogador usa um dedo ao mesmo tempo graças ao suporte multi-touch.',
@@ -819,7 +836,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     description: 'Vire cartas 3D com ícones de alto contraste, encadeie combos e desafie amigos no 2P.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
     supportsLocal2P: true,
-    isNew: true,
     rulesBullets: [
       'Toque em duas cartas por vez para revelar os símbolos e encontrar pares iguais.',
       'No 1P, acertos seguidos ativam combo multiplicador de até 5× para maior pontuação.',
@@ -837,7 +853,6 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
     description: 'Ouça as notas musicais, observe os quatro pads luminosos e repita a sequência crescente.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Observe e escute atentamente a sequência de cores e notas tocada pelo Genius.',
       'Quando aparecer Sua vez, repita todos os pads exatamente na mesma ordem.',
@@ -855,11 +870,262 @@ export const GAMES_CATALOG: GameMetadata[] = [
     badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
     description: 'Acerte robôs comuns e dourados em 60 segundos, mantenha o combo e desvie das bombas.',
     availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
-    isNew: true,
     rulesBullets: [
       'Toque nos robôs assim que surgirem: comum vale +10 e o robô dourado rápido vale +30.',
       'Evite tocar nas bombas: elas descontam 15 pontos e zeram seu combo multiplicador.',
       'Alcance a meta de pontos antes que o cronômetro de 60 segundos chegue a zero.',
+    ],
+  },
+  {
+    id: 'kakuro',
+    title: 'Kakuro',
+    subtitle: 'Palavras Cruzadas Numéricas',
+    category: 'Puzzle Numérico',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/kakuro.webp',
+    accentGradient: 'from-teal-600 to-cyan-700',
+    badgeColor: 'bg-teal-100 text-teal-900 dark:bg-teal-950/70 dark:text-teal-200',
+    description: 'Preencha cada faixa com dígitos de 1 a 9 sem repetir para bater as somas das pistas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Cada pista diagonal indica a soma das casas à direita ou logo abaixo dela.',
+      'Use dígitos de 1 a 9 sem repetir nenhum número dentro da mesma faixa de soma.',
+      'Ative o modo Lápis para anotar possibilidades e use Dica ou Desfazer quando precisar.',
+    ],
+  },
+  {
+    id: 'kenken',
+    title: 'KenKen',
+    subtitle: 'Gaiolas de Cálculo',
+    category: 'Puzzle Numérico',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/kenken.webp',
+    accentGradient: 'from-indigo-500 to-sky-600',
+    badgeColor: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200',
+    description: 'Combine lógica de Quadrado Latino com gaiolas aritméticas de soma, subtração, produto e divisão.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Não repita números em nenhuma linha ou coluna da grade (de 1 até o tamanho do tabuleiro).',
+      'As casas dentro de cada gaiola destacada devem resultar no alvo usando a operação indicada.',
+      'Alterne o modo Lápis para rascunhar candidatos e validar cada bloco com precisão.',
+    ],
+  },
+  {
+    id: 'mahjong',
+    title: 'Mahjong Solitaire',
+    subtitle: 'Pares em Camadas 3D',
+    category: 'Puzzle Zen',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/mahjong.webp',
+    accentGradient: 'from-emerald-600 to-amber-600',
+    badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Encontre pares de peças livres em tabuleiros empilhados de até 4 camadas e limpe a mesa.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque em duas peças idênticas que estejam livres no topo e com pelo menos uma lateral aberta.',
+      'Remova pares estrategicamente para destravar as camadas inferiores do empilhamento.',
+      'Use Dica, Desfazer ou Embaralhar se ficar sem combinações disponíveis.',
+    ],
+  },
+  {
+    id: 'pegsolitaire',
+    title: 'Resta Um',
+    subtitle: '4 Tabuleiros Clássicos',
+    category: 'Puzzle Clássico',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/pegsolitaire.webp',
+    accentGradient: 'from-amber-600 to-orange-700',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Salte pinos na horizontal ou vertical até deixar apenas uma peça no tabuleiro.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Selecione um pino e salte sobre um pino vizinho para uma casa vazia logo depois dele.',
+      'O pino saltado é removido imediatamente; use Desfazer se quiser testar outra rota.',
+      'Vença ao restar apenas 1 pino, com bônus extra ao terminar na casa alvo.',
+    ],
+  },
+  {
+    id: 'tangram',
+    title: 'Tangram',
+    subtitle: '16 Silhuetas Geométricas',
+    category: 'Puzzle Espacial',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/tangram.webp',
+    accentGradient: 'from-rose-500 to-amber-500',
+    badgeColor: 'bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200',
+    description: 'Arraste, gire e espelhe as 7 peças clássicas para preencher cada silhueta com perfeição.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Arraste cada uma das 7 peças coloridas para dentro do contorno da figura.',
+      'Use os botões de rotação em 45° e Espelhar para orientar corretamente o paralelogramo.',
+      'As peças se encaixam magneticamente ao se aproximarem da posição correta; use Dica se precisar.',
+    ],
+  },
+  {
+    id: 'sokoban',
+    title: 'Sokoban',
+    subtitle: '20 Fases de Empurrar',
+    category: 'Puzzle Lógico',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/sokoban.webp',
+    accentGradient: 'from-amber-700 to-slate-800',
+    badgeColor: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200',
+    description: 'Empurre todas as caixas até os alvos sem travá-las nos cantos em 20 fases curadas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Mova o personagem deslizando, usando o D-pad ou as setas/WASD para empurrar uma caixa por vez.',
+      'Não é possível puxar caixas nem empurrar duas juntas; atenção aos cantos sem saída.',
+      'Coloque todas as caixas sobre os marcadores alvo para concluir a fase.',
+    ],
+  },
+  {
+    id: 'hexapuzzle',
+    title: 'Hexa Puzzle',
+    subtitle: 'Combos em 3 Eixos',
+    category: 'Puzzle Espacial',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/hexapuzzle.webp',
+    accentGradient: 'from-violet-600 to-cyan-600',
+    badgeColor: 'bg-violet-100 text-violet-900 dark:bg-violet-950/70 dark:text-violet-200',
+    description: 'Encaixe peças hexagonais e limpe linhas completas nos três eixos para multiplicar pontos.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Escolha uma das 3 peças da bandeja e encaixe nos espaços livres do tabuleiro hexagonal.',
+      'Complete faixas inteiras em qualquer um dos 3 eixos para limpá-las e ativar combos.',
+      'Atinja a meta de pontos antes de ficar sem espaço para as peças disponíveis.',
+    ],
+  },
+  {
+    id: 'sliding15',
+    title: 'Quebra-Cabeça 15',
+    subtitle: 'Bloco Deslizante',
+    category: 'Puzzle Clássico',
+    filterGroup: 'puzzle',
+    coverUrl: '/covers/sliding15.webp',
+    accentGradient: 'from-sky-600 to-indigo-700',
+    badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
+    description: 'Ordene os números deslizando peças ou linhas inteiras em grades 3×3, 4×4 e 5×5.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque em uma peça na mesma linha ou coluna do espaço vazio para deslizá-la em bloco.',
+      'As cores ajudam a identificar cada linha e todo tabuleiro gerado tem solução garantida.',
+      'Organize os números em ordem crescente com o menor número de movimentos possível.',
+    ],
+  },
+  {
+    id: 'buraco',
+    title: 'Buraco Aberto',
+    subtitle: 'Canastras & Morto',
+    category: 'Baralho Brasileiro',
+    filterGroup: 'cards',
+    coverUrl: '/covers/buraco.webp',
+    accentGradient: 'from-emerald-700 to-teal-900',
+    badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Duelo 1v1 com 2 baralhos, sequências do mesmo naipe, canastra limpa, suja e morto.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Compre uma carta do monte ou recolha o lixo inteiro, baixe jogos de 3+ cartas e descarte uma.',
+      'O 2 funciona como coringa (máximo 1 por jogo); canastras de 7+ cartas rendem +100 ou +200 pontos.',
+      'Pegue o morto ao esvaziar a mão e bata após fechar ao menos uma canastra para encerrar a rodada.',
+    ],
+  },
+  {
+    id: 'blackjack',
+    title: 'Blackjack 21',
+    subtitle: 'Pontos de Mesa',
+    category: 'Baralho Tático',
+    filterGroup: 'cards',
+    coverUrl: '/covers/blackjack.webp',
+    accentGradient: 'from-slate-800 to-emerald-700',
+    badgeColor: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200',
+    description: 'Alcance a Meta de Pontos gerenciando seu Risco da Rodada sem ultrapassar 21.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Defina o Risco da Rodada usando apenas Pontos de Mesa virtuais (10, 25 ou 50 pontos).',
+      'Escolha Pedir, Parar, Dobrar ou Dividir para somar mais perto de 21 do que o Dealer sem estourar.',
+      'Alcance a Meta de Pontos antes do fim das rodadas para vencer a partida.',
+    ],
+  },
+  {
+    id: 'hearts',
+    title: 'Copas',
+    subtitle: 'Você vs. 3 Bots',
+    category: 'Baralho Clássico',
+    filterGroup: 'cards',
+    coverUrl: '/covers/hearts.webp',
+    accentGradient: 'from-rose-600 to-slate-900',
+    badgeColor: 'bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200',
+    description: 'Evite levar cartas de Copas e a Dama de Espadas, ou tente Atirar na Lua contra 3 bots.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Passe 3 cartas na rotação da rodada e siga o naipe puxado (a primeira vaza começa com 2 de Paus).',
+      'Cada carta de Copas soma +1 ponto de penalidade e a Dama de Espadas soma +13 pontos.',
+      'Quem capturar todas as 26 penalidades Atira na Lua (0 pontos e +26 aos rivais); vence a menor soma.',
+    ],
+  },
+  {
+    id: 'hangman',
+    title: 'Forca PT-BR',
+    subtitle: 'Séries Temáticas',
+    category: 'Jogo de Palavras',
+    filterGroup: 'words',
+    coverUrl: '/covers/hangman.webp',
+    accentGradient: 'from-sky-600 to-violet-600',
+    badgeColor: 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-200',
+    description: 'Descubra palavras em português com dicas curtas e acentuação automática em séries rápidas.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque nas letras do teclado na tela ou digite no teclado físico para revelar a palavra oculta.',
+      'Acentos e cedilha são preenchidos automaticamente conforme você acerta cada letra base.',
+      'Você pode cometer até 6 erros por palavra; use Dica quando precisar e complete a série.',
+    ],
+  },
+  {
+    id: 'anagram',
+    title: 'Anagrama',
+    subtitle: 'Combine as Letras',
+    category: 'Jogo de Palavras',
+    filterGroup: 'words',
+    coverUrl: '/covers/anagram.webp',
+    accentGradient: 'from-orange-500 to-fuchsia-600',
+    badgeColor: 'bg-orange-100 text-orange-900 dark:bg-orange-950/70 dark:text-orange-200',
+    description: 'Forme palavras válidas com as peças disponíveis, encontre a palavra-chave e some extras.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque nas letras embaralhadas (ou digite no teclado) para montar palavras em português.',
+      'Encontre a quantidade meta de palavras do desafio e ganhe bônus ao descobrir a palavra-chave.',
+      'Palavras extras válidas de 5 letras também rendem pontos; use Embaralhar e Dica livremente.',
+    ],
+  },
+  {
+    id: 'crossword',
+    title: 'Palavras Cruzadas',
+    subtitle: 'Grades Temáticas PT-BR',
+    category: 'Jogo de Palavras',
+    filterGroup: 'words',
+    coverUrl: '/covers/crossword.webp',
+    accentGradient: 'from-cyan-600 to-indigo-700',
+    badgeColor: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-200',
+    description: 'Resolva 16 grades temáticas em português de 5×5 a 9×9 com pistas diretas e interseções.',
+    availableDifficulties: ['easy', 'normal', 'hard', 'extraHard'],
+    isNew: true,
+    rulesBullets: [
+      'Toque em uma casa para selecionar a pista; toque novamente na mesma casa para alternar entre horizontal e vertical.',
+      'Use o teclado compacto na tela ou o teclado físico (setas e Tab ajudam a navegar pelas pistas).',
+      'Confira as interseções entre as palavras e use Dica para revelar e travar uma letra correta.',
     ],
   },
 ];
