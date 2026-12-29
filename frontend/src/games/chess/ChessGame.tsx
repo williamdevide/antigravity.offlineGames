@@ -340,11 +340,11 @@ export function ChessGame({ difficulty, mode, onBack }: ChessGameProps) {
         >
           <span className="h-3.5 w-3.5 rounded-full border border-slate-400 bg-white" />
           <span>Brancas</span>
-          {advantage > 0 && <span className="text-xs text-emerald-600">+{advantage}</span>}
+          {advantage > 0 && <span className="font-mono text-[13px] font-black text-emerald-600 tabular-nums dark:text-emerald-400">+{advantage}</span>}
         </div>
 
         {status.state === 'playing' && status.inCheck && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-xs font-black text-white shadow-sm">
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-[13px] font-black text-white shadow-sm">
             <ShieldAlert className="h-3.5 w-3.5" />
             XEQUE!
           </span>
@@ -359,7 +359,7 @@ export function ChessGame({ difficulty, mode, onBack }: ChessGameProps) {
         >
           <span className="h-3.5 w-3.5 rounded-full border border-slate-500 bg-slate-900" />
           <span>{mode === '1p' ? (aiThinking ? 'IA pensando…' : 'IA Pretas') : 'Pretas'}</span>
-          {advantage < 0 && <span className="text-xs text-amber-400">+{Math.abs(advantage)}</span>}
+          {advantage < 0 && <span className="font-mono text-[13px] font-black text-amber-400 tabular-nums">+{Math.abs(advantage)}</span>}
         </div>
       </div>
 
@@ -435,7 +435,7 @@ export function ChessGame({ difficulty, mode, onBack }: ChessGameProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs">
           <div className="milkfed-card w-full max-w-xs rounded-3xl border p-5 text-center shadow-2xl">
             <h3 className="text-lg font-black uppercase">Promover Peão</h3>
-            <p className="mt-1 text-xs font-semibold text-[#5F524C] dark:text-slate-300">
+            <p className="mt-1 text-sm font-semibold text-[#5F524C] dark:text-slate-300">
               Escolha a nova peça:
             </p>
             <div className="mt-4 grid grid-cols-4 gap-2">

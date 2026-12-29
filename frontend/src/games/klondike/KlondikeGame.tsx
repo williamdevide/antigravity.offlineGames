@@ -143,7 +143,7 @@ function PlayingCardTile({
           red ? 'text-rose-600' : 'text-slate-900'
         }`}
       >
-        <div className="flex items-center justify-between text-[11px] font-black sm:text-xs">
+        <div className="flex items-center justify-between text-xs font-black">
           <span>{rankLabel}</span>
           <span>{suitSymbol}</span>
         </div>
@@ -607,17 +607,17 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           >
             {gameState.stock.length > 0 ? (
               <>
-                <span className="rounded-full bg-amber-400/95 px-2 py-0.5 text-[11px] font-black text-slate-950 shadow-xs">
+                <span className="rounded-full bg-amber-400/95 px-1.5 py-0.5 text-[13px] leading-tight font-black text-slate-950 shadow-xs">
                   {gameState.stock.length}
                 </span>
-                <span className="mt-1 text-[9px] font-extrabold text-amber-100/90">
+                <span className="mt-1 text-xs leading-none font-extrabold text-amber-100/90">
                   +{gameState.drawCount}
                 </span>
               </>
             ) : (
               <div className="flex flex-col items-center gap-0.5">
                 <RefreshCw className="h-4 w-4 opacity-85" />
-                <span className="text-[9px] font-black opacity-85">
+                <span className="text-xs leading-none font-black opacity-85">
                   {recyclesLeft !== null ? `${recyclesLeft}×` : '∞'}
                 </span>
               </div>
@@ -632,7 +632,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
             {visibleWaste.length === 0 ? (
               <div
                 style={{ width: `${colWidth}px`, height: `${topCardHeight}px` }}
-                className="flex max-w-full items-center justify-center rounded-lg border border-dashed border-emerald-200/35 bg-emerald-950/25 text-[10px] font-bold text-emerald-100/60 sm:rounded-xl"
+                className="flex max-w-full items-center justify-center rounded-lg border border-dashed border-emerald-200/35 bg-emerald-950/25 text-xs font-bold text-emerald-100/60 sm:rounded-xl"
               >
                 —
               </div>
@@ -715,7 +715,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
                     <span className="text-sm font-black sm:text-base">
                       {FOUNDATION_SUIT_ICONS[fIdx]}
                     </span>
-                    <span className="text-[9px] font-black opacity-80">A→K</span>
+                    <span className="text-xs leading-none font-black opacity-85">A→K</span>
                   </button>
                 )}
               </div>
@@ -724,18 +724,18 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
         </div>
 
         {/* Faixa compacta de placar + Toast / Auto-Completar */}
-        <div className="mt-1.5 flex min-h-[28px] min-w-0 items-center justify-between gap-2">
-          <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-extrabold whitespace-nowrap text-white">
-            <span className="rounded-lg bg-slate-900/70 px-2 py-0.5 backdrop-blur-xs">
+        <div className="mt-1.5 flex min-h-[32px] min-w-0 items-center justify-between gap-2 overflow-x-hidden">
+          <div className="flex shrink-0 items-center gap-1.5 text-[13px] font-extrabold whitespace-nowrap text-white">
+            <span className="rounded-lg bg-slate-900/75 px-2 py-0.5 backdrop-blur-xs">
               Mov: {gameState.moves}
             </span>
-            <span className="rounded-lg bg-slate-900/70 px-2 py-0.5 backdrop-blur-xs">
+            <span className="rounded-lg bg-slate-900/75 px-2 py-0.5 backdrop-blur-xs">
               Pts: {gameState.score}
             </span>
           </div>
 
           {toast ? (
-            <span className="min-w-0 truncate rounded-full bg-slate-950/90 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 shadow-xs">
+            <span className="min-w-0 truncate rounded-full bg-slate-950/90 px-2.5 py-0.5 text-sm font-extrabold text-amber-200 shadow-xs">
               {toast}
             </span>
           ) : canAutoComplete ? (
@@ -746,14 +746,14 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
                 setAutoCompleting(true);
                 playFeel('combo');
               }}
-              className="flex shrink-0 animate-pulse items-center gap-1 rounded-full bg-amber-400 px-3 py-0.5 text-[11px] font-black text-slate-950 shadow-md"
+              className="flex min-h-[44px] shrink-0 animate-pulse items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[13px] font-black text-slate-950 shadow-md"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Auto-Completar</span>
+              <span>Completar</span>
             </button>
           ) : (
-            <span className="min-w-0 truncate text-right text-[10px] font-bold text-emerald-100/80 sm:text-[11px]">
-              Toque 2× envia à fundação
+            <span className="min-w-0 truncate text-right text-[13px] font-bold text-emerald-100/90">
+              2× sobe à fundação
             </span>
           )}
         </div>
@@ -808,7 +808,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
                     }}
                     aria-label={`Coluna vazia ${colIdx + 1}`}
                     style={{ height: `${cardHeight}px` }}
-                    className="flex w-full items-center justify-center rounded-lg border border-dashed border-amber-200/45 text-xs font-black text-amber-100/70 sm:rounded-xl"
+                    className="flex w-full items-center justify-center rounded-lg border border-dashed border-amber-200/45 text-sm font-black text-amber-100/70 sm:rounded-xl"
                   >
                     K
                   </button>
@@ -858,7 +858,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           type="button"
           onClick={handleUndo}
           disabled={gameState.history.length === 0 || Boolean(result) || autoCompleting}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl border border-b-2 px-2 py-2 text-[11px] font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:text-sm"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl border border-b-2 px-2 py-2 text-[13px] font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:text-sm"
         >
           <RotateCcw className="h-4 w-4 shrink-0" />
           <span className="truncate">Desfazer</span>
@@ -868,7 +868,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           type="button"
           onClick={handleHint}
           disabled={Boolean(result) || autoCompleting}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-2xl border border-b-2 px-3 py-2 text-[11px] font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:text-sm"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-2xl border border-b-2 px-3 py-2 text-[13px] font-extrabold shadow-xs active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:text-sm"
         >
           <Lightbulb className="h-4 w-4 shrink-0 text-amber-500" />
           <span>Dica</span>
@@ -878,7 +878,7 @@ export function KlondikeGame({ difficulty, onBack }: KlondikeGameProps) {
           type="button"
           onClick={handleQuickFoundationButton}
           disabled={Boolean(result) || autoCompleting || (!canAutoComplete && !anyReadyForFoundation)}
-          className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[11px] font-black text-white shadow-md active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:text-sm ${
+          className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[13px] font-black text-white shadow-md active:scale-[0.98] disabled:opacity-40 sm:gap-1.5 sm:text-sm ${
             canAutoComplete
               ? 'bg-gradient-to-r from-emerald-500 to-teal-600'
               : 'bg-gradient-to-r from-amber-500 to-orange-600'

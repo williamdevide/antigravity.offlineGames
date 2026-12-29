@@ -301,7 +301,7 @@ export function LudoDiceOverlay({
               <motion.span
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`mt-2 rounded-full px-3 py-0.5 text-xs font-black uppercase shadow-xs ${
+                className={`mt-2 rounded-full px-3 py-0.5 text-sm font-black uppercase shadow-xs ${
                   value === 6
                     ? 'bg-[#FFE600] text-slate-950'
                     : value === 1

@@ -54,7 +54,7 @@ function HangmanMinimalFigure({ mistakes }: { mistakes: number }) {
   return (
     <svg
       viewBox="0 0 180 156"
-      className="h-32 w-36 shrink-0 sm:h-40 sm:w-44"
+      className="h-28 w-28 shrink-0 sm:h-36 sm:w-40"
       aria-label={`Erros: ${mistakes} de ${HANGMAN_MAX_MISTAKES}`}
       role="img"
     >
@@ -384,14 +384,14 @@ export function HangmanGame({ difficulty, onBack }: HangmanGameProps) {
         />
 
         {/* Área principal responsiva */}
-        <main className="mx-auto flex min-h-0 w-full max-w-lg min-w-0 flex-1 flex-col justify-between gap-2 overflow-y-auto px-3 py-2">
-          {/* Status compacto */}
-          <div className="milkfed-card flex items-center justify-between gap-2 rounded-2xl border px-3 py-2 shadow-xs">
+        <main className="mx-auto flex min-h-0 w-full max-w-lg min-w-0 flex-1 flex-col justify-between gap-2.5 overflow-x-hidden overflow-y-auto px-3 py-2">
+          {/* Status compacto e legível */}
+          <div className="milkfed-card flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-2 shadow-xs">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-200">
+              <span className="inline-flex min-w-0 shrink items-center gap-1 truncate rounded-full bg-indigo-600 px-3 py-1 text-[13px] font-black text-white shadow-xs">
                 {currentWord.category}
               </span>
-              <span className="milkfed-text-secondary truncate text-xs font-extrabold">
+              <span className="milkfed-text-secondary shrink-0 text-sm font-extrabold">
                 Pts: <strong className="milkfed-text-primary font-mono">{state.score}</strong>
               </span>
             </div>
@@ -400,7 +400,7 @@ export function HangmanGame({ difficulty, onBack }: HangmanGameProps) {
               {Array.from({ length: state.maxMistakes }).map((_, idx) => (
                 <Heart
                   key={idx}
-                  className={`h-4 w-4 transition-all ${
+                  className={`h-4.5 w-4.5 transition-all ${
                     idx < livesLeft
                       ? 'fill-rose-500 text-rose-500'
                       : 'text-slate-300 dark:text-slate-700'
@@ -410,23 +410,23 @@ export function HangmanGame({ difficulty, onBack }: HangmanGameProps) {
             </div>
           </div>
 
-          {/* Ilustração minimalista + pista + slots */}
-          <div className="milkfed-card flex min-w-0 flex-col items-center gap-2.5 rounded-3xl border px-3 py-3 shadow-sm">
-            <div className="flex w-full items-center justify-between gap-3">
+          {/* Ilustração minimalista + card editorial da pista + slots */}
+          <div className="milkfed-card flex min-w-0 flex-col items-center gap-3 rounded-3xl border px-3 py-3 shadow-sm">
+            <div className="flex w-full min-w-0 items-center gap-2.5 sm:gap-3">
               <HangmanMinimalFigure mistakes={state.mistakes} />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="milkfed-muted rounded-2xl border px-3 py-2">
-                  <div className="milkfed-text-secondary text-[10px] font-black tracking-wide uppercase">
+                <div className="milkfed-elevated min-w-0 rounded-2xl border border-l-4 border-l-[#FF6B00] px-3 py-2.5 shadow-sm">
+                  <div className="text-xs font-black tracking-wider text-[var(--accent-strong)] uppercase">
                     Pista
                   </div>
-                  <p className="milkfed-text-primary mt-0.5 text-xs font-bold leading-snug sm:text-sm">
+                  <p className="milkfed-text-primary mt-1 text-[15px] leading-snug font-extrabold break-words sm:text-base">
                     {currentWord.clue}
                   </p>
                 </div>
 
                 {feedback && (
                   <div
-                    className={`rounded-xl px-2.5 py-1 text-center text-xs font-black ${
+                    className={`rounded-xl px-3 py-1.5 text-center text-sm font-black shadow-xs ${
                       feedback.tone === 'good'
                         ? 'bg-emerald-500 text-white'
                         : feedback.tone === 'bad'
@@ -442,25 +442,34 @@ export function HangmanGame({ difficulty, onBack }: HangmanGameProps) {
 
             {/* Letras da palavra (exibe sempre grafia acentuada oficial) */}
             <div
-              className="flex w-full flex-wrap items-center justify-center gap-1.5 pt-1"
+              className="flex w-full flex-wrap items-center justify-center gap-1 pt-1 sm:gap-1.5"
               aria-label="Palavra secreta"
             >
-              {displayChars.map((ch, idx) => (
-                <div
-                  key={`${state.roundIndex}-${idx}`}
-                  className={`flex h-10 w-8 items-center justify-center rounded-xl border-b-4 font-mono text-lg font-black transition-all sm:h-11 sm:w-9 sm:text-xl ${
-                    ch.revealed
-                      ? ch.hinted
-                        ? 'border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-400 dark:bg-amber-950/70 dark:text-amber-200'
-                        : state.roundStatus === 'lost' && !guessedSet.has(ch.normalized)
-                          ? 'border-rose-500 bg-rose-100 text-rose-900 dark:border-rose-500 dark:bg-rose-950/70 dark:text-rose-200'
-                          : 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950/70 dark:text-emerald-100'
-                      : 'milkfed-elevated milkfed-text-primary border-slate-300 dark:border-slate-600'
-                  }`}
-                >
-                  {ch.revealed ? ch.display : ''}
-                </div>
-              ))}
+              {displayChars.map((ch, idx) => {
+                const slotSizeClass =
+                  displayChars.length <= 7
+                    ? 'h-12 w-10 text-2xl'
+                    : displayChars.length <= 10
+                      ? 'h-11 w-8 text-xl'
+                      : 'h-10 w-7 text-lg';
+
+                return (
+                  <div
+                    key={`${state.roundIndex}-${idx}`}
+                    className={`flex items-center justify-center rounded-xl border-b-4 font-mono font-black transition-all ${slotSizeClass} ${
+                      ch.revealed
+                        ? ch.hinted
+                          ? 'border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-400 dark:bg-amber-950/70 dark:text-amber-200'
+                          : state.roundStatus === 'lost' && !guessedSet.has(ch.normalized)
+                            ? 'border-rose-500 bg-rose-100 text-rose-900 dark:border-rose-500 dark:bg-rose-950/70 dark:text-rose-200'
+                            : 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950/70 dark:text-emerald-100'
+                        : 'milkfed-elevated milkfed-text-primary border-slate-300 dark:border-slate-600'
+                    }`}
+                  >
+                    {ch.revealed ? ch.display : ''}
+                  </div>
+                );
+              })}
             </div>
 
             {/* Barra de ação da rodada */}
@@ -469,27 +478,25 @@ export function HangmanGame({ difficulty, onBack }: HangmanGameProps) {
                 <button
                   type="button"
                   onClick={handleNextWord}
-                  className="arcade-btn-3d flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl border-b-emerald-800 bg-emerald-600 px-4 text-sm font-black text-white shadow-md"
+                  className="arcade-btn-3d flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl border-b-emerald-800 bg-emerald-600 px-4 text-sm font-black text-white shadow-md"
                 >
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4.5 w-4.5" />
                   <span>Próxima Palavra</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4.5 w-4.5" />
                 </button>
               ) : (
                 <>
-                  <div className="milkfed-text-secondary flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 px-1 text-xs font-bold">
+                  <div className="milkfed-text-secondary flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 px-1 text-[13px] leading-tight font-bold">
                     <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
-                    <span className="truncate">
-                      Acentos são revelados automaticamente
-                    </span>
+                    <span>Acentos são revelados automaticamente</span>
                   </div>
                   <button
                     type="button"
                     onClick={handleHint}
                     disabled={state.hintsLeft <= 0 || state.roundStatus !== 'playing'}
-                    className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-xs font-black shadow-xs transition-transform active:scale-95 disabled:opacity-45"
+                    className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-sm font-black shadow-xs transition-transform active:scale-95 disabled:opacity-45"
                   >
-                    <Lightbulb className="h-4 w-4 text-amber-500" />
+                    <Lightbulb className="h-4.5 w-4.5 text-amber-500" />
                     <span>Dica ({state.hintsLeft})</span>
                   </button>
                 </>
@@ -516,7 +523,7 @@ export function HangmanGame({ difficulty, onBack }: HangmanGameProps) {
                       onClick={() => handleGuess(letter)}
                       disabled={used || state.roundStatus !== 'playing' || pauseOverlay !== 'none'}
                       aria-label={`Letra ${letter}`}
-                      className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-xl border-b-2 font-mono text-sm font-black shadow-xs transition-transform active:scale-95 disabled:cursor-default ${
+                      className={`flex min-h-[46px] min-w-0 flex-1 items-center justify-center rounded-xl border-b-2 font-mono text-[15px] font-black shadow-xs transition-transform active:scale-95 disabled:cursor-default sm:text-base ${
                         isHit
                           ? 'border-emerald-700 bg-emerald-500 text-white'
                           : isMiss

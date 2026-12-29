@@ -96,7 +96,7 @@ function PyramidCardTile({
           red ? 'text-rose-600' : 'text-slate-900'
         }`}
       >
-        <div className="flex items-center justify-between text-[11px] font-black sm:text-xs">
+        <div className="flex items-center justify-between text-xs font-black">
           <span>{rankLabel}</span>
           <span>{suitSymbol}</span>
         </div>
@@ -116,7 +116,7 @@ function PyramidCardTile({
       )}
 
       {exposed && card.rank === 13 && (
-        <span className="pointer-events-none absolute right-0.5 bottom-0.5 rounded bg-amber-400/95 px-1 text-[8px] font-black text-slate-950 shadow-xs">
+        <span className="pointer-events-none absolute right-0.5 bottom-0.5 rounded bg-amber-400/95 px-1 text-xs leading-none font-black text-slate-950 shadow-xs">
           13
         </span>
       )}
@@ -388,27 +388,27 @@ export function PyramidGame({ difficulty, onBack }: PyramidGameProps) {
       />
 
       {/* Faixa compacta de placar e guia de soma 13 */}
-      <div className="mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between gap-2 px-3 pt-1.5">
-        <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-white">
-          <span className="rounded-lg bg-slate-900/70 px-2 py-0.5 backdrop-blur-xs">
+      <div className="mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between gap-2 overflow-x-hidden px-3 pt-1.5">
+        <div className="flex shrink-0 items-center gap-1.5 text-[13px] font-extrabold whitespace-nowrap text-white">
+          <span className="rounded-lg bg-slate-900/75 px-2 py-0.5 backdrop-blur-xs">
             Mov: {gameState.moves}
           </span>
-          <span className="rounded-lg bg-slate-900/70 px-2 py-0.5 backdrop-blur-xs">
+          <span className="rounded-lg bg-slate-900/75 px-2 py-0.5 backdrop-blur-xs">
             Pts: {gameState.score}
           </span>
         </div>
 
         {toast ? (
-          <span className="truncate rounded-full bg-slate-950/90 px-3 py-0.5 text-[11px] font-bold text-amber-200 shadow-xs">
+          <span className="min-w-0 truncate rounded-full bg-slate-950/90 px-3 py-0.5 text-sm font-extrabold text-amber-200 shadow-xs">
             {toast}
           </span>
         ) : selectedCard ? (
-          <span className="rounded-full bg-amber-400 px-3 py-0.5 text-[11px] font-black text-slate-950 shadow-xs">
+          <span className="min-w-0 truncate rounded-full bg-amber-400 px-3 py-0.5 text-[13px] font-black text-slate-950 shadow-xs">
             {getRankLabel(selectedCard.rank)} ({selectedCard.rank}) + {13 - selectedCard.rank} = 13
           </span>
         ) : (
-          <span className="text-[11px] font-bold text-emerald-100/85">
-            Combine pares = 13 (K sai direto)
+          <span className="min-w-0 truncate text-right text-[13px] font-bold text-emerald-100/90">
+            Soma 13 (K sai direto)
           </span>
         )}
       </div>
@@ -477,7 +477,7 @@ export function PyramidGame({ difficulty, onBack }: PyramidGameProps) {
       <section className="mx-auto flex w-full max-w-md shrink-0 items-center justify-center gap-3 px-3 pb-2">
         {/* Topo da Compra */}
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[10px] font-black tracking-wide text-emerald-100/85 uppercase">
+          <span className="text-[13px] font-black tracking-wide text-emerald-100/95 uppercase">
             Compra ({gameState.stock.length})
           </span>
           {stockTop ? (
@@ -498,7 +498,7 @@ export function PyramidGame({ difficulty, onBack }: PyramidGameProps) {
           ) : (
             <div
               style={{ width: `${trayCardW}px`, height: `${trayCardH}px` }}
-              className="flex items-center justify-center rounded-xl border border-dashed border-amber-200/45 bg-emerald-950/35 text-[10px] font-bold text-amber-100/65"
+              className="flex items-center justify-center rounded-xl border border-dashed border-amber-200/45 bg-emerald-950/35 text-xs font-bold text-amber-100/75"
             >
               Vazio
             </div>
@@ -513,7 +513,7 @@ export function PyramidGame({ difficulty, onBack }: PyramidGameProps) {
             Boolean(result) ||
             (gameState.stock.length === 0 && (gameState.waste.length === 0 || recyclesLeft === 0))
           }
-          className={`mt-4 flex min-h-[52px] min-w-[104px] flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-2 text-xs font-black text-white shadow-md transition-transform active:scale-95 disabled:opacity-40 ${
+          className={`mt-4 flex min-h-[52px] min-w-[104px] flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-2 text-sm font-black text-white shadow-md transition-transform active:scale-95 disabled:opacity-40 ${
             hint?.type === 'draw' || hint?.type === 'recycle'
               ? 'bg-sky-500 ring-2 ring-sky-300'
               : gameState.stock.length > 0
@@ -536,7 +536,7 @@ export function PyramidGame({ difficulty, onBack }: PyramidGameProps) {
 
         {/* Topo do Descarte */}
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[10px] font-black tracking-wide text-emerald-100/85 uppercase">
+          <span className="text-[13px] font-black tracking-wide text-emerald-100/95 uppercase">
             Descarte ({gameState.waste.length})
           </span>
           {wasteTop ? (
@@ -557,7 +557,7 @@ export function PyramidGame({ difficulty, onBack }: PyramidGameProps) {
           ) : (
             <div
               style={{ width: `${trayCardW}px`, height: `${trayCardH}px` }}
-              className="flex items-center justify-center rounded-xl border border-dashed border-emerald-200/40 bg-emerald-950/35 text-[10px] font-bold text-emerald-100/60"
+              className="flex items-center justify-center rounded-xl border border-dashed border-emerald-200/40 bg-emerald-950/35 text-xs font-bold text-emerald-100/70"
             >
               —
             </div>

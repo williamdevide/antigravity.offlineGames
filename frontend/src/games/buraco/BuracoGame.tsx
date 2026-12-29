@@ -86,7 +86,7 @@ function BuracoCard({
           red ? 'text-rose-600' : 'text-slate-900'
         }`}
       >
-        <span className="text-[11px] font-black">{rank}</span>
+        <span className="text-xs font-black">{rank}</span>
         <span className="self-center text-sm font-black">{suit}</span>
       </div>
       {!imgFailed && (
@@ -99,7 +99,7 @@ function BuracoCard({
         />
       )}
       {isWild && (
-        <span className="pointer-events-none absolute right-0.5 bottom-0.5 rounded bg-sky-600 px-1 text-[8px] font-black text-white">
+        <span className="pointer-events-none absolute right-0.5 bottom-0.5 rounded bg-sky-600 px-1 text-xs leading-none font-black text-white">
           C
         </span>
       )}
@@ -168,10 +168,10 @@ function MeldRow({
       }`}
     >
       <div className="flex items-center justify-between gap-2 px-1">
-        <span className="text-[11px] font-black text-white">
+        <span className="text-sm font-black text-white">
           {getSuitSymbol(meld.suit)}
         </span>
-        <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-black ${badgeClass}`}>
+        <span className={`rounded-full px-2 py-0.5 text-[13px] leading-tight font-black ${badgeClass}`}>
           {badgeText}
         </span>
       </div>
@@ -470,14 +470,14 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
         <div className="flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-2 rounded-3xl border-[5px] border-[#5c3219] bg-[radial-gradient(ellipse_at_center,#176b43_0%,#0e4c2e_60%,#072b19_100%)] p-2.5 shadow-[inset_0_0_40px_rgba(0,0,0,0.55),0_12px_28px_rgba(0,0,0,0.5)] sm:gap-2.5 sm:p-4">
           {/* Topo: Resumo do Bot */}
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 py-2 text-white">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="rounded-lg bg-rose-500/30 px-2 py-0.5 text-xs font-black text-rose-100 ring-1 ring-rose-300/40">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="rounded-lg bg-rose-500/30 px-2 py-0.5 text-[13px] font-black text-rose-100 ring-1 ring-rose-300/40">
                 Bot
               </span>
-              <span className="text-xs font-bold text-emerald-100">
+              <span className="text-[13px] font-bold text-emerald-100">
                 {state.botHand.length} cartas
               </span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-amber-200">
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[13px] font-black text-amber-200">
                 {state.botTookMorto ? 'Morto pego' : 'Morto: 11'}
               </span>
             </div>
@@ -511,7 +511,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                 }`}
               >
                 <BuracoCardBack compact />
-                <span className="rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-black text-white">
+                <span className="rounded-full bg-black/50 px-2 py-0.5 text-[13px] font-black text-white">
                   Monte ({state.stock.length})
                 </span>
               </button>
@@ -531,11 +531,11 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                 {topDiscard ? (
                   <BuracoCard card={topDiscard} compact />
                 ) : (
-                  <div className="flex h-[62px] w-[44px] items-center justify-center rounded-lg border-2 border-dashed border-white/35 text-[9px] font-bold text-white/60 sm:h-[74px] sm:w-[52px]">
+                  <div className="flex h-[62px] w-[44px] items-center justify-center rounded-lg border-2 border-dashed border-white/35 text-xs font-bold text-white/60 sm:h-[74px] sm:w-[52px]">
                     Vazio
                   </div>
                 )}
-                <span className="rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-black text-sky-200">
+                <span className="rounded-full bg-black/50 px-2 py-0.5 text-[13px] font-black text-sky-200">
                   Lixo ({state.discard.length})
                 </span>
               </button>
@@ -543,7 +543,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
 
             <div className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center sm:items-end sm:text-right">
               <div
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-extrabold ${
                   state.turn === 'player'
                     ? 'bg-emerald-400 text-slate-950'
                     : 'bg-rose-500/80 text-white'
@@ -559,10 +559,10 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                         : 'Sua Vez: Baixar ou Descartar'}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-emerald-50/95">
+              <p className="text-sm font-extrabold text-emerald-50">
                 {feedback ?? state.lastAction}
               </p>
-              <div className="flex flex-wrap justify-center gap-1.5 text-[10px] font-black text-amber-200 sm:justify-end">
+              <div className="flex flex-wrap justify-center gap-1.5 text-[13px] font-black text-amber-200 sm:justify-end">
                 <span className="rounded bg-black/40 px-2 py-0.5">
                   Seu placar: {state.playerScore.total} pts
                 </span>
@@ -578,18 +578,18 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
 
           {/* Seus jogos na mesa */}
           <div className="flex min-w-0 flex-col gap-1.5">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-black tracking-wide text-emerald-100 uppercase">
+            <div className="flex flex-wrap items-center justify-between gap-1 px-1">
+              <span className="text-[13px] font-black tracking-wide text-emerald-100 uppercase">
                 Seus Jogos ({state.playerMelds.length})
               </span>
               {compatibleMeldIds.size > 0 && (
-                <span className="text-[10px] font-black text-amber-300">
+                <span className="text-[13px] font-black text-amber-300">
                   Toque em um jogo destacado para encaixar
                 </span>
               )}
             </div>
             {state.playerMelds.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-white/25 bg-black/15 px-3 py-2.5 text-center text-xs font-semibold text-emerald-100/75">
+              <div className="rounded-xl border border-dashed border-white/25 bg-black/15 px-3 py-2.5 text-center text-[13px] font-bold text-emerald-100/85">
                 Baixe sequências de 3+ cartas do mesmo naipe (carta 2 é coringa).
               </div>
             ) : (
@@ -616,7 +616,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                 <button
                   type="button"
                   onClick={handleDrawStock}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-amber-300 border-b-amber-600 bg-amber-400 px-3 py-2 text-xs font-black text-slate-950 active:scale-95"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-amber-300 border-b-amber-600 bg-amber-400 px-3 py-2 text-[13px] font-black text-slate-950 active:scale-95 sm:text-sm"
                 >
                   <Layers className="h-4 w-4 shrink-0" />
                   <span>Comprar</span>
@@ -625,7 +625,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                   type="button"
                   disabled={state.discard.length === 0}
                   onClick={handleTakeDiscard}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-sky-300 border-b-sky-700 bg-sky-500 px-3 py-2 text-xs font-black text-white disabled:opacity-45 active:scale-95"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-sky-300 border-b-sky-700 bg-sky-500 px-3 py-2 text-[13px] font-black text-white disabled:opacity-45 active:scale-95 sm:text-sm"
                 >
                   <ArrowDownToLine className="h-4 w-4 shrink-0" />
                   <span>Pegar Lixo</span>
@@ -637,7 +637,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                   type="button"
                   disabled={!isPlayerPlay || !selectedMeldEval?.valid}
                   onClick={handleMeldSelected}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-emerald-300 border-b-emerald-800 bg-emerald-500 px-3 py-2 text-xs font-black text-white disabled:opacity-45 active:scale-95"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-emerald-300 border-b-emerald-800 bg-emerald-500 px-3 py-2 text-[13px] font-black text-white disabled:opacity-45 active:scale-95 sm:text-sm"
                 >
                   <Plus className="h-4 w-4 shrink-0" />
                   <span>Baixar Jogo</span>
@@ -646,7 +646,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                   type="button"
                   disabled={!isPlayerPlay || selectedIds.length !== 1}
                   onClick={handleDiscardSelected}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-rose-300 border-b-rose-800 bg-rose-500 px-3 py-2 text-xs font-black text-white disabled:opacity-45 active:scale-95"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-rose-300 border-b-rose-800 bg-rose-500 px-3 py-2 text-[13px] font-black text-white disabled:opacity-45 active:scale-95 sm:text-sm"
                 >
                   <Send className="h-4 w-4 shrink-0" />
                   <span>Descartar</span>
@@ -660,7 +660,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                 playFeel('tap');
                 setState((prev) => toggleBuracoSortMode(prev));
               }}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-black text-white active:scale-95"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-[13px] font-black text-white active:scale-95 sm:text-sm"
             >
               <ArrowUpDown className="h-4 w-4 shrink-0" />
               <span>Ordenar: {state.sortMode === 'suit' ? 'Naipe' : 'Valor'}</span>
@@ -673,7 +673,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
                 playFeel('tap');
                 setSelectedIds([]);
               }}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-xs font-black text-white disabled:opacity-40 active:scale-95"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-[13px] font-black text-white disabled:opacity-40 active:scale-95 sm:text-sm"
             >
               <X className="h-4 w-4 shrink-0" />
               <span>Limpar ({selectedIds.length})</span>
@@ -682,7 +682,7 @@ export function BuracoGame({ difficulty, onBack }: BuracoGameProps) {
 
           {/* Sua Mão */}
           <div className="mt-auto flex min-w-0 flex-col gap-1.5 rounded-2xl border border-white/15 bg-black/30 p-2">
-            <div className="flex items-center justify-between px-1 text-[11px] font-black text-emerald-100">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[13px] font-black text-emerald-100">
               <span>Sua Mão ({state.playerHand.length} cartas)</span>
               <span className="text-amber-300">
                 {selectedMeldEval?.valid

@@ -376,14 +376,14 @@ export function ColorSortGame({ difficulty, onBack }: ColorSortGameProps) {
           <span
             key={label}
             data-colorsort-mechanic-chip="true"
-            className="rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[10px] font-black text-amber-200 shadow-xs backdrop-blur-xs"
+            className="rounded-full bg-slate-900/85 px-3 py-1 text-[13px] font-black text-amber-200 shadow-xs backdrop-blur-xs"
           >
             {label}
           </span>
         ))}
         {unlockNotice && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-0.5 text-xs font-black text-slate-950 shadow-md">
-            <Sparkles className="h-3 w-3" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1 text-[13px] font-black text-slate-950 shadow-md">
+            <Sparkles className="h-3.5 w-3.5" />
             <span>{unlockNotice}</span>
           </span>
         )}

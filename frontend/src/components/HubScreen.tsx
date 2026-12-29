@@ -163,7 +163,7 @@ export function HubScreen({
               <h1 className="truncate text-base leading-tight font-black tracking-tight">
                 Offline Arcade
               </h1>
-              <p className="milkfed-text-secondary truncate text-[11px] font-bold">
+              <p className="milkfed-text-secondary truncate text-[13px] font-bold">
                 100% Offline • {GAMES_CATALOG.length} jogos
               </p>
             </div>
@@ -186,7 +186,7 @@ export function HubScreen({
               className="milkfed-muted flex h-10 items-center gap-1 rounded-2xl border px-2.5 shadow-inner transition-transform active:scale-95"
             >
               <Zap className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-              <span className="font-mono text-xs font-black sm:text-sm">
+              <span className="font-mono text-[13px] font-black sm:text-sm">
                 {entitlements.unlimitedEnergy ? '∞' : `${energy}/${MAX_ENERGY}`}
               </span>
             </button>
@@ -203,9 +203,9 @@ export function HubScreen({
               className="milkfed-muted flex h-10 items-center gap-1.5 rounded-2xl border px-2.5 shadow-inner transition-transform active:scale-95"
             >
               <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
-              <span className="font-mono text-xs font-black sm:text-sm">{availableStars}</span>
+              <span className="font-mono text-[13px] font-black sm:text-sm">{availableStars}</span>
               <span className="hidden h-3.5 w-px bg-[var(--border-subtle)] sm:inline-block" />
-              <span className="milkfed-text-secondary hidden items-center gap-1 font-mono text-xs font-extrabold sm:inline-flex">
+              <span className="milkfed-text-secondary hidden items-center gap-1 font-mono text-[13px] font-extrabold sm:inline-flex">
                 <Trophy className="h-3.5 w-3.5 text-[var(--accent-strong)]" />
                 {totalWins}
               </span>
@@ -263,7 +263,7 @@ export function HubScreen({
               type="button"
               data-hub-random-btn="true"
               onClick={handleSurpriseMe}
-              className="arcade-btn-3d flex h-11 shrink-0 items-center gap-1.5 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-3.5 text-xs font-black whitespace-nowrap text-white shadow-sm"
+              className="arcade-btn-3d flex h-11 shrink-0 items-center gap-1.5 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-3.5 text-[13px] font-black whitespace-nowrap text-white shadow-sm"
             >
               <Dices className="h-4 w-4 shrink-0" />
               <span>Surpreenda-me</span>
@@ -295,11 +295,11 @@ export function HubScreen({
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-black tracking-wider text-[var(--accent-strong)] uppercase">
+                  <span className="text-[13px] font-black tracking-wider text-[var(--accent-strong)] uppercase">
                     Desafio do Dia
                   </span>
                   <span
-                    className={`rounded-full px-2 py-px text-[10px] font-black ${
+                    className={`rounded-full px-2 py-px text-[13px] font-black ${
                       dailyProgress.dailyChallengeCompleted
                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -308,7 +308,7 @@ export function HubScreen({
                     {dailyProgress.dailyChallengeCompleted ? 'Concluído ✓' : 'Pendente'}
                   </span>
                 </div>
-                <p className="truncate text-xs font-black sm:text-sm">
+                <p className="truncate text-[15px] font-black">
                   {dailyChallengeGame.title} •{' '}
                   {getDifficultyLabelForGame(
                     dailyChallenge.gameId,
@@ -322,7 +322,7 @@ export function HubScreen({
               {dailyBadgeCount > 0 && (
                 <span
                   data-hub-daily-badge="true"
-                  className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 font-mono text-[10px] font-black text-white shadow-xs"
+                  className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 font-mono text-[13px] font-black text-white shadow-xs"
                 >
                   <Sparkles className="h-2.5 w-2.5" />
                   {dailyBadgeCount}
@@ -340,10 +340,10 @@ export function HubScreen({
               className="flex flex-col gap-2"
             >
               <div className="flex items-center justify-between px-0.5">
-                <h2 className="text-xs font-black tracking-wider uppercase">
+                <h2 className="text-[13px] font-black tracking-wider uppercase">
                   Continuar Jogando
                 </h2>
-                <span className="milkfed-muted rounded-full border px-2 py-0.5 font-mono text-[11px] font-black">
+                <span className="milkfed-muted rounded-full border px-2 py-0.5 font-mono text-[13px] font-black">
                   {activeSessionGames.length}
                 </span>
               </div>
@@ -369,7 +369,7 @@ export function HubScreen({
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/25" />
 
-                    <span className="relative z-10 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-slate-950 shadow-xs">
+                    <span className="relative z-10 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-400 px-2 py-0.5 text-[13px] font-black text-slate-950 shadow-xs">
                       <Play className="h-2.5 w-2.5 fill-slate-950" />
                       <span>Em andamento</span>
                     </span>
@@ -378,7 +378,7 @@ export function HubScreen({
                       <p className="truncate text-sm leading-tight font-black text-white uppercase drop-shadow-xs">
                         {game.title}
                       </p>
-                      <p className="truncate text-[10px] font-semibold text-white/80">
+                      <p className="truncate text-[13px] font-semibold text-white/90">
                         Toque para retomar
                       </p>
                     </div>
@@ -407,7 +407,7 @@ export function HubScreen({
                     triggerHaptic(6);
                     setFilter(tab.id);
                   }}
-                  className={`min-h-[40px] shrink-0 rounded-2xl border px-3.5 py-1.5 text-xs font-extrabold whitespace-nowrap transition-all active:scale-95 ${
+                  className={`min-h-[40px] shrink-0 rounded-2xl border px-3.5 py-1.5 text-[13px] font-extrabold whitespace-nowrap transition-all active:scale-95 ${
                     active
                       ? 'border-transparent bg-[var(--text-primary)] text-[var(--surface-bg)] shadow-xs'
                       : 'milkfed-elevated milkfed-text-secondary'
@@ -443,7 +443,7 @@ export function HubScreen({
                   ? 'Nenhum favorito ainda'
                   : 'Nenhum jogo encontrado'}
               </p>
-              <p className="milkfed-text-secondary mt-1 max-w-xs text-xs font-semibold">
+              <p className="milkfed-text-secondary mt-1 max-w-xs text-[15px] leading-snug font-semibold">
                 {filter === 'favorites' && normalizedQuery === ''
                   ? 'Toque no coração em qualquer capa para fixar seus jogos preferidos no topo.'
                   : 'Tente outro termo na busca ou explore todas as categorias do arcade.'}
@@ -457,7 +457,7 @@ export function HubScreen({
                   setSearchQuery('');
                   setFilter('all');
                 }}
-                className="arcade-btn-3d mt-4 min-h-[44px] rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-5 py-2 text-xs font-black text-white shadow-sm"
+                className="arcade-btn-3d mt-4 min-h-[44px] rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-5 py-2 text-sm font-black text-white shadow-sm"
               >
                 Ver todos os jogos
               </button>
@@ -522,20 +522,20 @@ export function HubScreen({
                     {/* Topo: Selo de status + Botão Favoritar */}
                     <div className="relative z-10 flex items-start justify-between gap-1">
                       {hasSavedMatch ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-black text-slate-950 shadow-sm">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 text-[13px] font-black text-slate-950 shadow-sm">
                           <Play className="h-3 w-3 fill-slate-950" />
                           <span>Ativo</span>
                         </span>
                       ) : game.isNew ? (
-                        <span className="rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[11px] font-black text-white shadow-sm">
+                        <span className="rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[13px] font-black text-white shadow-sm">
                           NOVO!
                         </span>
                       ) : game.isPopular ? (
-                        <span className="rounded-full bg-sky-500 px-2.5 py-0.5 text-[11px] font-black text-white shadow-sm">
+                        <span className="rounded-full bg-sky-500 px-2.5 py-0.5 text-[13px] font-black text-white shadow-sm">
                           POPULAR
                         </span>
                       ) : (
-                        <span className="rounded-full bg-slate-950/70 px-2.5 py-0.5 text-[11px] font-bold text-white/95 backdrop-blur-xs">
+                        <span className="rounded-full bg-slate-950/70 px-2.5 py-0.5 text-[13px] font-bold text-white/95 backdrop-blur-xs">
                           {game.subtitle.split(' ')[0]}
                         </span>
                       )}
@@ -571,7 +571,7 @@ export function HubScreen({
                         {game.title}
                       </h2>
                       <div className="mt-2 flex items-center justify-between gap-1">
-                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-white/95">
+                        <div className="flex items-center gap-1.5 text-[13px] font-extrabold text-white/95">
                           <span className="font-mono">Nv.{maxLevel}</span>
                           <span className="inline-flex items-center gap-0.5 font-mono text-amber-300">
                             <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
@@ -579,7 +579,7 @@ export function HubScreen({
                           </span>
                         </div>
                         <span
-                          className={`arcade-btn-3d rounded-xl px-3 py-1 text-xs font-black shadow-sm ${
+                          className={`arcade-btn-3d rounded-xl px-2.5 py-1 text-[13px] font-black shadow-sm ${
                             hasSavedMatch
                               ? 'border-b-emerald-700 bg-emerald-400 text-slate-950'
                               : 'border-b-slate-300 bg-white text-slate-950'

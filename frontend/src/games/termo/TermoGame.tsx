@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Delete, CornerDownLeft, Lightbulb, Sparkles } from 'lucide-react';
+import { Calendar, Check, Delete, CornerDownLeft, Lightbulb, Sparkles } from 'lucide-react';
 import { getDifficultyLabelForGame, type Difficulty } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 import { GameHud } from '../../components/GameHud';
@@ -404,7 +404,7 @@ export function TermoGame({ difficulty, onBack }: TermoGameProps) {
   const activeRowIndex = guesses.length;
 
   return (
-    <div className="milkfed-bg relative flex h-[100dvh] w-full flex-col overflow-hidden">
+    <div className="milkfed-bg relative flex h-[100dvh] w-full flex-col overflow-hidden overflow-x-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(99,102,241,0.12),_transparent_55%)] dark:bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.12),_transparent_55%)]" />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
@@ -427,25 +427,26 @@ export function TermoGame({ difficulty, onBack }: TermoGameProps) {
         />
 
         {/* Barra de modo Palavra do Dia + Dica */}
-        <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2">
+        <div className="mx-auto flex w-full max-w-md min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-2">
           <button
             type="button"
             data-termo-daily-toggle="true"
             onClick={handleToggleDaily}
-            className={`flex min-h-[38px] items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
+            className={`flex min-h-[44px] items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-sm font-black transition-all active:scale-95 ${
               dailyMode
                 ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
                 : 'milkfed-elevated milkfed-text-primary'
             }`}
           >
-            <Calendar className="h-3.5 w-3.5" />
-            <span>{dailyMode ? 'Palavra do Dia ✓' : 'Palavra do Dia'}</span>
+            <Calendar className="h-4 w-4 shrink-0" />
+            <span>Palavra do Dia</span>
+            {dailyMode && <Check className="h-4 w-4 shrink-0" />}
           </button>
 
           <div className="flex items-center gap-1.5">
             {revealedHints.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-xl bg-amber-100 px-2 py-1 text-[11px] font-black text-amber-900 dark:bg-amber-950/70 dark:text-amber-200">
-                <Sparkles className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1 rounded-xl bg-amber-100 px-2.5 py-1.5 text-[13px] font-black text-amber-950 dark:bg-amber-950/70 dark:text-amber-200">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 {revealedHints.map((h) => `${h.index + 1}:${h.letter}`).join(' ')}
               </span>
             )}
@@ -454,21 +455,21 @@ export function TermoGame({ difficulty, onBack }: TermoGameProps) {
               data-termo-hint-btn="true"
               onClick={handleHint}
               disabled={hintsLeft <= 0 || Boolean(result)}
-              className="flex min-h-[38px] items-center gap-1 rounded-2xl bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950 shadow-xs active:scale-95 disabled:opacity-40"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 py-2 text-sm font-black text-slate-950 shadow-xs active:scale-95 disabled:opacity-40"
             >
-              <Lightbulb className="h-3.5 w-3.5" />
+              <Lightbulb className="h-4 w-4 shrink-0" />
               <span>Dica ({hintsLeft})</span>
             </button>
           </div>
         </div>
 
         {/* Toast flutuante */}
-        <div className="flex h-7 shrink-0 items-center justify-center px-3">
+        <div className="flex min-h-[34px] shrink-0 items-center justify-center px-3 py-0.5">
           {toast && (
             <motion.div
               initial={{ opacity: 0, y: -4, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="rounded-full bg-slate-900 px-3 py-1 text-xs font-extrabold text-white shadow-md dark:bg-white dark:text-slate-950"
+              className="rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-black text-white shadow-md dark:bg-white dark:text-slate-950"
             >
               {toast}
             </motion.div>
@@ -566,17 +567,17 @@ export function TermoGame({ difficulty, onBack }: TermoGameProps) {
                     }
                     className={`flex min-h-[46px] items-center justify-center rounded-xl border border-b-2 font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95 ${
                       key === 'ENTER'
-                        ? 'flex-[1.6] border-b-indigo-800 bg-indigo-600 px-2 text-xs text-white'
+                        ? 'flex-[1.6] border-b-indigo-800 bg-indigo-600 px-2 text-[13px] text-white sm:text-sm'
                         : key === 'BACK'
                           ? 'flex-[1.35] border-rose-300 border-b-rose-400 bg-rose-50 px-2 text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300'
-                          : `flex-1 text-sm sm:text-base ${getKeyClasses(state)}`
+                          : `flex-1 text-[15px] sm:text-base ${getKeyClasses(state)}`
                     }`}
                   >
                     {key === 'BACK' ? (
                       <Delete className="h-4.5 w-4.5" />
                     ) : key === 'ENTER' ? (
                       <span className="flex items-center gap-1">
-                        <CornerDownLeft className="h-3.5 w-3.5" />
+                        <CornerDownLeft className="h-4 w-4" />
                         <span>OK</span>
                       </span>
                     ) : (

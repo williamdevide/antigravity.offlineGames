@@ -426,22 +426,22 @@ export function FlappyGame({ difficulty, onBack }: FlappyGameProps) {
         <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2">
           <div className="milkfed-card flex min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border px-3 py-1.5 shadow-xs">
             <div className="min-w-0">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase leading-tight">
                 {hud.endless ? 'Portais' : 'Meta'}
               </div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {hud.endless ? hud.score : `${Math.min(hud.score, hud.targetScore)}/${hud.targetScore}`}
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-xl bg-amber-100 px-2.5 py-1 text-xs font-black text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
-              <Award className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-1.5 rounded-xl bg-amber-100 px-2.5 py-1 text-sm font-black text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+              <Award className="h-4 w-4 shrink-0" />
               <span>{medalLabel}</span>
             </div>
 
             <div className="min-w-0 text-right">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase">Recorde</div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase leading-tight">Recorde</div>
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {bestScore}
               </div>
             </div>
@@ -491,18 +491,18 @@ export function FlappyGame({ difficulty, onBack }: FlappyGameProps) {
             <p className="milkfed-text-secondary mt-1 text-sm font-semibold">
               Meta alcançada! Continue para buscar a medalha de Platina.
             </p>
-            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-black text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-sm font-black text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
+              <Sparkles className="h-4 w-4" />
               <span>+{hud.earnedStars} Estrelas conquistadas</span>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="milkfed-muted rounded-2xl border p-2.5">
-                <div className="milkfed-text-secondary text-xs font-bold">Portais</div>
-                <div className="milkfed-text-primary font-mono text-base font-black">{hud.score}</div>
+                <div className="milkfed-text-secondary text-sm font-bold">Portais</div>
+                <div className="milkfed-text-primary font-mono text-base font-black tabular-nums">{hud.score}</div>
               </div>
               <div className="milkfed-muted rounded-2xl border p-2.5">
-                <div className="milkfed-text-secondary text-xs font-bold">Medalha</div>
+                <div className="milkfed-text-secondary text-sm font-bold">Medalha</div>
                 <div className="milkfed-text-primary text-base font-black">{medalLabel}</div>
               </div>
             </div>

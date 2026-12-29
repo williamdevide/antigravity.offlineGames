@@ -60,7 +60,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
                   <h2 className="milkfed-text-primary text-base font-black">
                     Termos de Uso &amp; Privacidade
                   </h2>
-                  <p className="milkfed-text-secondary font-mono text-[11px] font-semibold">
+                  <p className="milkfed-text-secondary font-mono text-[13px] font-semibold">
                     Offline Arcade Games • Milkfed Devs • v{APP_VERSION}
                   </p>
                 </div>
@@ -79,9 +79,9 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
               </button>
             </div>
 
-            <div className="milkfed-text-secondary mt-4 flex-1 space-y-3 overflow-y-auto pr-1 text-xs leading-relaxed">
+            <div className="milkfed-text-secondary mt-4 flex-1 space-y-3 overflow-y-auto pr-1 text-[15px] leading-relaxed">
               <section className="milkfed-muted rounded-2xl border p-3">
-                <h3 className="milkfed-text-primary font-extrabold">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
                   1. Aceitação e Finalidade
                 </h3>
                 <p className="mt-1">
@@ -92,7 +92,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
               </section>
 
               <section className="milkfed-muted rounded-2xl border p-3">
-                <h3 className="milkfed-text-primary font-extrabold">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
                   2. Privacidade e Armazenamento Local
                 </h3>
                 <p className="mt-1">
@@ -103,7 +103,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
               </section>
 
               <section className="milkfed-muted rounded-2xl border p-3">
-                <h3 className="milkfed-text-primary font-extrabold">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
                   3. Direitos de Uso
                 </h3>
                 <p className="mt-1">
@@ -113,7 +113,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
               </section>
 
               <section className="milkfed-muted rounded-2xl border p-3">
-                <h3 className="milkfed-text-primary font-extrabold">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
                   4. Atualizações Offline (PWA)
                 </h3>
                 <p className="mt-1">

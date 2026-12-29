@@ -126,13 +126,13 @@ export function GamePauseModal({
               <h2 className="milkfed-text-primary mt-3 text-2xl font-black">
                 Sair da Partida?
               </h2>
-              <p className="milkfed-text-secondary mt-1.5 text-sm font-medium leading-relaxed">
+              <p className="milkfed-text-secondary mt-1.5 text-[15px] leading-relaxed font-medium">
                 Encerrar agora finaliza esta partida e reinicia apenas a sua{' '}
                 <strong className="milkfed-text-primary">sequência atual de vitórias</strong>.
                 Suas estrelas continuam 100% protegidas!
               </p>
 
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-700 sm:text-sm dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-[13px] font-black text-emerald-700 sm:text-sm dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span>Suas estrelas ficam protegidas ⭐</span>
               </div>

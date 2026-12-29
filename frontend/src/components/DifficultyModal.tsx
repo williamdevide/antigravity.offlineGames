@@ -235,7 +235,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
                 <ChevronLeft className="h-6 w-6" />
               </button>
 
-              <h2 className="truncate text-2xl font-black tracking-tight uppercase">
+              <h2 className="min-w-0 flex-1 text-center text-xl leading-tight font-black tracking-tight uppercase sm:text-2xl">
                 {game.title}
               </h2>
 
@@ -414,7 +414,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
               </h4>
               <span
                 data-difficulty-mastery-badge={mastery.tier}
-                className={`rounded-full px-3 py-0.5 text-xs font-black uppercase ${mastery.colorClass}`}
+                className={`rounded-full px-3 py-0.5 text-[13px] font-black uppercase ${mastery.colorClass}`}
               >
                 {mastery.label}
               </span>
@@ -443,7 +443,7 @@ export function DifficultyModal({ gameId, onClose, onStart }: DifficultyModalPro
               )}
             </dl>
             {mastery.nextTarget !== null && (
-              <p className="milkfed-text-secondary mt-1.5 text-xs font-bold">
+              <p className="milkfed-text-secondary mt-1.5 text-[13px] font-bold">
                 Próximo selo com {mastery.nextTarget} {mastery.nextTarget === 1 ? 'vitória' : 'vitórias'}
               </p>
             )}

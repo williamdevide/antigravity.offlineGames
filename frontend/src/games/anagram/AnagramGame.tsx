@@ -243,18 +243,18 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
           onRestart={() => resetGame(state.level)}
         />
 
-        <main className="mx-auto flex min-h-0 w-full max-w-lg min-w-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-2">
+        <main className="mx-auto flex min-h-0 w-full max-w-lg min-w-0 flex-1 flex-col gap-2.5 overflow-x-hidden overflow-y-auto px-3 py-2">
           {/* Progresso e pontuação */}
           <div className="milkfed-card rounded-2xl border p-3 shadow-xs">
-            <div className="flex items-center justify-between gap-2 text-xs font-extrabold sm:text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-extrabold">
               <span className="milkfed-text-primary">
-                Meta <strong className="font-mono">{Math.min(state.foundWords.length, state.challenge.targetWords)}/{state.challenge.targetWords}</strong>
+                Meta <strong className="font-mono font-black">{Math.min(state.foundWords.length, state.challenge.targetWords)}/{state.challenge.targetWords}</strong>
               </span>
               <span className="milkfed-text-secondary">
-                Extras: <strong className="milkfed-text-primary font-mono">{state.extraWords.length}</strong>
+                Extras: <strong className="milkfed-text-primary font-mono font-black">{state.extraWords.length}</strong>
               </span>
               <span className="milkfed-text-secondary">
-                Pts: <strong className="milkfed-text-primary font-mono">{state.score}</strong>
+                Pts: <strong className="milkfed-text-primary font-mono font-black">{state.score}</strong>
               </span>
             </div>
             <div className="milkfed-muted mt-2 h-2.5 w-full overflow-hidden rounded-full border">
@@ -263,13 +263,17 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <p className="milkfed-text-secondary mt-2 text-xs font-bold">
-              Pista da palavra-chave ({state.challenge.keywordNormalized.length} letras):{' '}
-              <span className="milkfed-text-primary">{state.challenge.clue}</span>
-            </p>
+            <div className="milkfed-elevated mt-2.5 rounded-2xl border border-l-4 border-l-[#FF6B00] px-3 py-2 shadow-xs">
+              <div className="text-xs font-black tracking-wider text-[var(--accent-strong)] uppercase">
+                Pista ({state.challenge.keywordNormalized.length} letras)
+              </div>
+              <p className="milkfed-text-primary mt-0.5 text-[15px] leading-snug font-extrabold sm:text-base">
+                {state.challenge.clue}
+              </p>
+            </div>
             {state.hintReveal && (
-              <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-black text-amber-950 dark:bg-amber-950/70 dark:text-amber-200">
-                <Lightbulb className="h-3.5 w-3.5" />
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-sm font-black text-amber-950 dark:bg-amber-950/70 dark:text-amber-200">
+                <Lightbulb className="h-4 w-4" />
                 <span className="font-mono tracking-widest">{state.hintReveal.preview}</span>
               </div>
             )}
@@ -278,12 +282,12 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
           {/* Lista de palavras encontradas */}
           <div className="milkfed-card min-h-[78px] rounded-2xl border p-3 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="milkfed-text-secondary text-[11px] font-black tracking-wide uppercase">
+              <span className="milkfed-text-secondary text-[13px] font-black tracking-wide uppercase">
                 Encontradas ({state.foundWords.length})
               </span>
               {state.keywordFound && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
-                  <Sparkles className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-slate-950">
+                  <Sparkles className="h-3.5 w-3.5" />
                   <span>Palavra-chave!</span>
                 </span>
               )}
@@ -291,7 +295,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
 
             <div className="mt-2 flex flex-wrap gap-1.5">
               {state.foundWords.length === 0 && state.extraWords.length === 0 ? (
-                <span className="milkfed-text-secondary text-xs font-semibold">
+                <span className="milkfed-text-secondary text-[13px] leading-snug font-bold">
                   Monte palavras de 3 a {state.challenge.keywordNormalized.length} letras usando as peças abaixo.
                 </span>
               ) : (
@@ -301,13 +305,13 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
                     return (
                       <span
                         key={word}
-                        className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 font-mono text-xs font-black ${
+                        className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 font-mono text-sm font-extrabold ${
                           isKey
                             ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-500/60'
                             : 'bg-emerald-500 text-white'
                         }`}
                       >
-                        <CheckCircle2 className="h-3 w-3" />
+                        <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>{word}</span>
                       </span>
                     );
@@ -315,7 +319,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
                   {state.extraWords.map((word) => (
                     <span
                       key={`extra-${word}`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-sky-500 px-2.5 py-1 font-mono text-xs font-black text-white"
+                      className="inline-flex items-center gap-1 rounded-xl bg-sky-500 px-2.5 py-1 font-mono text-sm font-extrabold text-white"
                     >
                       <span>{word}</span>
                     </span>
@@ -328,7 +332,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
           {/* Feedback inline */}
           {feedback && (
             <div
-              className={`rounded-2xl px-3 py-1.5 text-center text-xs font-black shadow-xs ${
+              className={`rounded-2xl px-3 py-2 text-center text-sm font-black shadow-xs ${
                 feedback.tone === 'bonus'
                   ? 'bg-amber-400 text-slate-950'
                   : feedback.tone === 'good'
@@ -346,7 +350,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
           <div className="milkfed-card flex min-h-[76px] flex-col items-center justify-center rounded-3xl border p-3 shadow-sm">
             <div className="flex min-h-[52px] w-full flex-wrap items-center justify-center gap-1.5">
               {state.selectedTileIds.length === 0 ? (
-                <span className="milkfed-text-secondary font-mono text-sm font-bold tracking-wide">
+                <span className="milkfed-text-secondary font-mono text-[15px] font-bold tracking-wide">
                   {currentWord || 'Toque nas letras'}
                 </span>
               ) : (
@@ -404,10 +408,11 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
               <button
                 type="button"
                 onClick={handleShuffle}
-                className="milkfed-elevated milkfed-text-primary flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 text-[11px] font-black shadow-xs active:scale-95"
+                aria-label="Embaralhar letras"
+                className="milkfed-elevated milkfed-text-primary flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 text-[13px] leading-none font-black shadow-xs active:scale-95 sm:text-sm"
               >
                 <Shuffle className="h-4 w-4" />
-                <span>Embaralhar</span>
+                <span>Misturar</span>
               </button>
               <button
                 type="button"
@@ -416,7 +421,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
                   setState((curr) => backspaceAnagram(curr));
                 }}
                 disabled={state.selectedTileIds.length === 0}
-                className="milkfed-elevated milkfed-text-primary flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 text-[11px] font-black shadow-xs active:scale-95 disabled:opacity-45"
+                className="milkfed-elevated milkfed-text-primary flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 text-[13px] leading-none font-black shadow-xs active:scale-95 disabled:opacity-45 sm:text-sm"
               >
                 <Delete className="h-4 w-4" />
                 <span>Apagar</span>
@@ -428,7 +433,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
                   setState((curr) => clearAnagramSelection(curr));
                 }}
                 disabled={state.selectedTileIds.length === 0}
-                className="milkfed-elevated milkfed-text-primary flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 text-[11px] font-black shadow-xs active:scale-95 disabled:opacity-45"
+                className="milkfed-elevated milkfed-text-primary flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 text-[13px] leading-none font-black shadow-xs active:scale-95 disabled:opacity-45 sm:text-sm"
               >
                 <Eraser className="h-4 w-4" />
                 <span>Limpar</span>
@@ -437,7 +442,7 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
                 type="button"
                 onClick={handleHint}
                 disabled={state.hintsLeft <= 0}
-                className="milkfed-elevated milkfed-text-primary flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 text-[11px] font-black shadow-xs active:scale-95 disabled:opacity-45"
+                className="milkfed-elevated milkfed-text-primary flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 text-[13px] leading-none font-black shadow-xs active:scale-95 disabled:opacity-45 sm:text-sm"
               >
                 <Lightbulb className="h-4 w-4 text-amber-500" />
                 <span>Dica ({state.hintsLeft})</span>
@@ -448,9 +453,9 @@ export function AnagramGame({ difficulty, onBack }: AnagramGameProps) {
               type="button"
               onClick={handleSubmit}
               disabled={state.selectedTileIds.length < 3}
-              className="arcade-btn-3d flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-4 text-sm font-black text-white shadow-md disabled:opacity-50"
+              className="arcade-btn-3d flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-4 text-[15px] font-black text-white shadow-md disabled:opacity-50"
             >
-              <CornerDownLeft className="h-4 w-4" />
+              <CornerDownLeft className="h-4.5 w-4.5" />
               <span>Enviar Palavra</span>
             </button>
           </div>

@@ -387,40 +387,40 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
 
       <main className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto px-2 py-2 sm:mx-auto sm:w-full sm:max-w-4xl sm:gap-3 sm:px-4">
         {/* Barra superior de placar e pontas abertas */}
-        <div className="milkfed-card flex items-center justify-between gap-2 rounded-2xl border px-3 py-2">
-          <div className="flex items-center gap-2">
-            <span className="milkfed-elevated milkfed-text-primary flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-black">
-              <Layers className="h-3.5 w-3.5 text-amber-500" />
-              <span>{mode === '1p' ? 'Bot' : `J${opponentPlayer + 1}`}: {opponentCount}</span>
+        <div className="milkfed-card flex min-w-0 items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-2 sm:gap-2 sm:px-3">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <span className="milkfed-elevated milkfed-text-primary flex items-center gap-1 rounded-xl border px-2 py-1 text-[13px] font-black sm:px-2.5 sm:text-sm">
+              <Layers className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+              <span>{mode === '1p' ? 'Bot' : `J${opponentPlayer + 1}`}: <span className="font-mono tabular-nums">{opponentCount}</span></span>
             </span>
-            <span className="milkfed-elevated milkfed-text-secondary hidden rounded-xl border px-2.5 py-1 text-xs font-bold sm:inline-flex">
-              Monte: {gameState.boneyard.length}
+            <span className="milkfed-elevated milkfed-text-secondary hidden rounded-xl border px-2.5 py-1 text-[13px] font-bold sm:inline-flex">
+              Monte: <span className="ml-1 font-mono tabular-nums">{gameState.boneyard.length}</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-black">
-            <span className="milkfed-text-secondary">Pontas:</span>
+          <div className="flex shrink-0 items-center gap-1 text-[13px] font-black sm:gap-1.5">
+            <span className="milkfed-text-secondary hidden sm:inline">Pontas:</span>
             {gameState.leftEnd !== null && gameState.rightEnd !== null ? (
               <>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-slate-950 shadow-xs">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 font-mono text-sm font-black text-slate-950 tabular-nums shadow-xs">
                   {gameState.leftEnd}
                 </span>
                 <span className="milkfed-text-secondary">/</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500 text-white shadow-xs">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500 font-mono text-sm font-black text-white tabular-nums shadow-xs">
                   {gameState.rightEnd}
                 </span>
               </>
             ) : (
-              <span className="milkfed-text-secondary rounded-lg bg-slate-200/70 px-2 py-1 dark:bg-slate-800/70">
-                Mesa livre
+              <span className="milkfed-text-secondary rounded-lg bg-slate-200/70 px-2 py-1 text-[13px] font-bold dark:bg-slate-800/70">
+                Livre
               </span>
             )}
           </div>
 
           <span
-            className={`rounded-xl px-2.5 py-1 text-xs font-black ${
+            className={`shrink-0 rounded-xl px-2.5 py-1 text-[13px] font-black sm:text-sm ${
               isHumanTurn
-                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300'
                 : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
@@ -441,7 +441,7 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="mx-auto rounded-full bg-slate-900/90 px-4 py-1.5 text-xs font-bold text-white shadow-md dark:bg-amber-400 dark:text-slate-950"
+              className="mx-auto rounded-full bg-slate-900/90 px-4 py-1.5 text-sm font-extrabold text-white shadow-md dark:bg-amber-400 dark:text-slate-950"
             >
               {toast}
             </motion.div>
@@ -500,10 +500,10 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
           {mode === '2p' && !handoffReady && gameState.status === 'playing' && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 rounded-3xl bg-slate-950/92 p-5 text-center backdrop-blur-xs">
               <Eye className="h-9 w-9 text-amber-400" />
-              <h2 className="text-xl font-black text-white">
+              <h2 className="text-xl font-black text-white sm:text-2xl">
                 Passe o aparelho para o Jogador {gameState.turn + 1}
               </h2>
-              <p className="max-w-xs text-sm font-semibold text-slate-300">
+              <p className="max-w-xs text-sm font-semibold text-slate-200 sm:text-[15px]">
                 A mão anterior foi ocultada para manter o jogo justo.
               </p>
               <button
@@ -512,7 +512,7 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
                   audioEngine.playTap();
                   setHandoffReady(true);
                 }}
-                className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black text-slate-950 shadow-md transition-transform active:scale-95"
+                className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black text-slate-950 shadow-md transition-transform active:scale-95 sm:text-[15px]"
               >
                 <Eye className="h-4 w-4" />
                 <span>Ver mão do Jogador {gameState.turn + 1}</span>
@@ -553,8 +553,8 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
         {/* Área da mão do jogador */}
         <section className="milkfed-card rounded-3xl border p-2.5 sm:p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="milkfed-text-primary text-xs font-black sm:text-sm">
-              {mode === '1p' ? 'Sua mão' : `Mão do Jogador ${activePlayer + 1}`} ({activeHand.length})
+            <span className="milkfed-text-primary text-sm font-black">
+              {mode === '1p' ? 'Sua mão' : `Mão do Jogador ${activePlayer + 1}`} (<span className="font-mono tabular-nums">{activeHand.length}</span>)
             </span>
 
             <div className="flex items-center gap-2">
@@ -562,14 +562,14 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
                 <button
                   type="button"
                   onClick={handleDraw}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-black text-white shadow-xs transition-transform active:scale-95"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-sm font-black text-white shadow-xs transition-transform active:scale-95"
                 >
                   <Layers className="h-4 w-4" />
-                  <span>Comprar ({gameState.boneyard.length})</span>
+                  <span>Comprar (<span className="font-mono tabular-nums">{gameState.boneyard.length}</span>)</span>
                 </button>
               )}
               {mustPass && (
-                <span className="flex min-h-[36px] items-center gap-1.5 rounded-xl bg-rose-100 px-3 text-xs font-black text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+                <span className="flex min-h-[38px] items-center gap-1.5 rounded-xl bg-rose-100 px-3 text-[13px] font-black text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
                   <SkipForward className="h-3.5 w-3.5" />
                   <span>Passando...</span>
                 </span>
@@ -579,7 +579,7 @@ export function DominoGame({ difficulty, mode, onBack }: DominoGameProps) {
 
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             {mode === '2p' && !handoffReady ? (
-              <p className="milkfed-text-secondary py-6 text-xs font-bold">
+              <p className="milkfed-text-secondary py-6 text-sm font-bold">
                 Mão protegida até o Jogador {gameState.turn + 1} confirmar
               </p>
             ) : (

@@ -84,7 +84,7 @@ function HeartsCard({
           red ? 'text-rose-600' : 'text-slate-900'
         }`}
       >
-        <span className="text-[11px] font-black">{rank}</span>
+        <span className="text-xs font-black">{rank}</span>
         <span className="self-center text-sm font-black">{suit}</span>
       </div>
       {!imgFailed && (
@@ -130,19 +130,19 @@ function SeatBadge({
 }) {
   return (
     <div
-      className={`flex min-w-0 flex-col items-center rounded-xl border px-2.5 py-1.5 text-center transition-all ${
+      className={`flex min-w-0 flex-col items-center rounded-xl border px-2 py-1.5 text-center transition-all ${
         isTurn
           ? 'border-amber-300 bg-amber-400/20 ring-2 ring-amber-300/75'
           : 'border-white/15 bg-black/35'
       }`}
     >
-      <span className="text-[11px] font-black text-white">
+      <span className="text-[13px] leading-tight font-black text-white">
         {HEARTS_SEAT_NAMES[seat]}
       </span>
-      <span className="font-mono text-xs font-black text-amber-300">
+      <span className="font-mono text-[13px] leading-tight font-black text-amber-300">
         {score} pts{roundPoints > 0 ? ` (+${roundPoints})` : ''}
       </span>
-      <span className="text-[10px] font-semibold text-emerald-100/80">
+      <span className="text-[13px] leading-tight font-semibold text-emerald-100/85">
         {cardCount} cartas
       </span>
     </div>
@@ -377,30 +377,28 @@ export function HeartsGame({ difficulty, onBack }: HeartsGameProps) {
             />
 
             {/* Cruz da Vaza */}
-            <div className="flex min-h-[190px] min-w-0 flex-col items-center justify-between rounded-2xl border border-white/15 bg-black/25 p-2 sm:min-h-[220px]">
+            <div className="flex min-h-[190px] min-w-0 flex-col items-center justify-between gap-1.5 rounded-2xl border border-white/15 bg-black/25 p-2 sm:min-h-[220px]">
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[13px] leading-tight font-black whitespace-nowrap ${
+                  state.heartsBroken
+                    ? 'bg-rose-500/90 text-white'
+                    : 'bg-white/15 text-emerald-100'
+                }`}
+              >
+                {state.heartsBroken ? 'Copas quebradas' : 'Copas fechadas'}
+              </span>
+
               <div className="flex h-[70px] items-center justify-center sm:h-[84px]">
                 {trickCardBySeat(2) && (
                   <HeartsCard card={trickCardBySeat(2)!} compact />
                 )}
               </div>
 
-              <div className="flex w-full items-center justify-around gap-1">
+              <div className="flex w-full items-center justify-around gap-2">
                 <div className="flex h-[70px] w-[50px] items-center justify-center sm:h-[84px] sm:w-[60px]">
                   {trickCardBySeat(1) && (
                     <HeartsCard card={trickCardBySeat(1)!} compact />
                   )}
-                </div>
-
-                <div className="flex flex-col items-center gap-1 text-center">
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
-                      state.heartsBroken
-                        ? 'bg-rose-500/85 text-white'
-                        : 'bg-white/15 text-emerald-100'
-                    }`}
-                  >
-                    {state.heartsBroken ? 'Copas quebradas' : 'Copas fechadas'}
-                  </span>
                 </div>
 
                 <div className="flex h-[70px] w-[50px] items-center justify-center sm:h-[84px] sm:w-[60px]">
@@ -428,12 +426,12 @@ export function HeartsGame({ difficulty, onBack }: HeartsGameProps) {
 
           {/* Status & Ações de Passagem / Fim de Rodada */}
           <div className="flex min-w-0 flex-col items-center gap-2 rounded-xl border border-amber-300/30 bg-black/40 px-3 py-2 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-black text-amber-100">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-extrabold text-amber-100">
               <span>{feedback ?? state.statusMessage}</span>
               {state.lastRoundSummary?.shotTheMoonBy !== null &&
                 state.phase === 'round_over' && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black text-slate-950">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[13px] font-black text-slate-950">
+                    <Sparkles className="h-3.5 w-3.5" />
                     <span>Atirou na Lua!</span>
                   </span>
                 )}
@@ -444,7 +442,7 @@ export function HeartsGame({ difficulty, onBack }: HeartsGameProps) {
                 type="button"
                 disabled={selectedPassIds.length !== 3}
                 onClick={handleConfirmPass}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-amber-200 border-b-amber-600 bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 disabled:opacity-45 active:scale-95"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-amber-200 border-b-amber-600 bg-amber-400 px-4 py-2 text-[13px] font-black text-slate-950 disabled:opacity-45 active:scale-95 sm:text-sm"
               >
                 <Send className="h-4 w-4" />
                 <span>
@@ -458,7 +456,7 @@ export function HeartsGame({ difficulty, onBack }: HeartsGameProps) {
               <button
                 type="button"
                 onClick={handleNextRound}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-emerald-300 border-b-emerald-800 bg-emerald-500 px-5 py-2 text-xs font-black text-white active:scale-95"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-b-2 border-emerald-300 border-b-emerald-800 bg-emerald-500 px-5 py-2 text-sm font-black text-white active:scale-95"
               >
                 <span>Próxima Rodada</span>
                 <ArrowRight className="h-4 w-4" />
@@ -468,7 +466,7 @@ export function HeartsGame({ difficulty, onBack }: HeartsGameProps) {
 
           {/* Seu Placar e Mão */}
           <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-white/15 bg-black/35 p-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-black">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[13px] font-black">
               <span className="text-white">
                 Você • {state.totalScores[0]} pts
                 {state.roundPoints[0] > 0 ? ` (+${state.roundPoints[0]} nesta rodada)` : ''}

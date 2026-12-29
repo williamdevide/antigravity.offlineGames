@@ -304,7 +304,7 @@ export function WhackGame({ difficulty, onBack }: WhackGameProps) {
                 <span>{timeLeftSec}s</span>
               </div>
               {gameState.combo >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-xs font-black text-slate-950">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 font-mono text-sm font-black tabular-nums text-slate-950">
                   <Zap className="h-3.5 w-3.5" />
                   <span>×{multiplier}</span>
                 </span>
@@ -312,10 +312,10 @@ export function WhackGame({ difficulty, onBack }: WhackGameProps) {
             </div>
 
             <div className="text-right">
-              <span className="milkfed-text-primary font-mono text-xl font-black">
+              <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">
                 {gameState.score}
               </span>
-              <span className="milkfed-text-secondary text-xs font-bold">
+              <span className="milkfed-text-secondary font-mono text-sm font-bold tabular-nums">
                 {' '}
                 / {gameState.targetScore} pts
               </span>
@@ -382,7 +382,7 @@ export function WhackGame({ difficulty, onBack }: WhackGameProps) {
                 {/* Pontos flutuantes */}
                 {fb && (
                   <span
-                    className={`pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-950/90 px-2 py-0.5 font-mono text-xs font-black shadow-md ${fb.colorClass}`}
+                    className={`pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-950/90 px-2.5 py-0.5 font-mono text-sm font-black tabular-nums shadow-md ${fb.colorClass}`}
                   >
                     {fb.text}
                   </span>
@@ -395,16 +395,16 @@ export function WhackGame({ difficulty, onBack }: WhackGameProps) {
 
       {/* Legenda rápida + botão reiniciar */}
       <footer className="pb-safe mx-auto flex w-full max-w-lg shrink-0 items-center justify-between gap-2 overflow-x-hidden px-3 pt-1">
-        <div className="milkfed-card milkfed-text-primary flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-3 rounded-2xl border px-2 text-[11px] font-extrabold sm:text-xs">
-          <span className="text-sky-600 dark:text-sky-300">Robô +10</span>
-          <span className="text-amber-600 dark:text-amber-300">Ouro +30</span>
-          <span className="text-rose-600 dark:text-rose-400">Bomba -15</span>
+        <div className="milkfed-card milkfed-text-primary flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 rounded-2xl border px-2 py-1 text-[13px] font-extrabold sm:gap-x-3 sm:text-sm">
+          <span className="whitespace-nowrap text-sky-600 dark:text-sky-300">Robô +10</span>
+          <span className="whitespace-nowrap text-amber-600 dark:text-amber-300">Ouro +30</span>
+          <span className="whitespace-nowrap text-rose-600 dark:text-rose-400">Bomba -15</span>
         </div>
 
         <button
           type="button"
           onClick={() => resetGame(gameState.level)}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 text-xs font-black shadow-xs active:scale-95"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-sm font-black shadow-xs active:scale-95"
         >
           <RotateCcw className="h-4 w-4" />
           <span>Reiniciar</span>

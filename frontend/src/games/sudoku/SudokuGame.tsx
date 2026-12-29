@@ -297,8 +297,8 @@ export function SudokuGame({ difficulty, onBack }: SudokuGameProps) {
       />
 
       {/* Barra de vidas e ações */}
-      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between px-3 pt-1.5">
-        <div className="flex items-center gap-1" aria-label={`Erros: ${mistakes} de ${MAX_MISTAKES}`}>
+      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-1.5 px-2.5 pt-1.5 sm:px-3">
+        <div className="flex items-center gap-0.5 sm:gap-1" aria-label={`Erros: ${mistakes} de ${MAX_MISTAKES}`}>
           {Array.from({ length: MAX_MISTAKES }).map((_, i) => (
             <Heart
               key={i}
@@ -309,19 +309,19 @@ export function SudokuGame({ difficulty, onBack }: SudokuGameProps) {
               }`}
             />
           ))}
-          <span className="ml-1 text-xs font-extrabold text-[#5F524C] dark:text-slate-300">
+          <span className="ml-1 hidden text-[13px] font-extrabold text-[#5F524C] sm:inline dark:text-slate-300">
             Vidas
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={handleUndo}
             disabled={undoStack.length === 0}
-            className="milkfed-elevated flex min-h-[38px] items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-extrabold disabled:opacity-40"
+            className="milkfed-elevated flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2 py-1 text-[13px] font-extrabold disabled:opacity-40"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" />
             <span>Desfazer</span>
           </button>
           <button
@@ -330,29 +330,31 @@ export function SudokuGame({ difficulty, onBack }: SudokuGameProps) {
               audioEngine.playTap();
               setPencilMode((p) => !p);
             }}
-            className={`flex min-h-[38px] items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-extrabold ${
+            className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2 py-1 text-[13px] font-extrabold ${
               pencilMode
                 ? 'border-violet-600 bg-violet-600 text-white'
                 : 'milkfed-elevated'
             }`}
           >
-            <Pencil className="h-3.5 w-3.5" />
-            <span>Lápis</span>
+            <Pencil className="h-4 w-4" />
+            <span>Notas</span>
           </button>
           <button
             type="button"
+            aria-label="Apagar célula"
             onClick={handleErase}
-            className="milkfed-elevated flex min-h-[38px] items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-extrabold"
+            className="milkfed-elevated flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border px-2 py-1 text-[13px] font-extrabold"
           >
-            <Eraser className="h-3.5 w-3.5" />
+            <Eraser className="h-4 w-4" />
           </button>
           <button
             type="button"
+            aria-label="Usar dica"
             onClick={handleHint}
             disabled={hintsLeft <= 0}
-            className="flex min-h-[38px] items-center gap-1 rounded-xl bg-amber-400 px-2.5 py-1 text-xs font-black text-slate-950 disabled:opacity-40"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl bg-amber-400 px-2.5 py-1 text-[13px] font-black text-slate-950 disabled:opacity-40"
           >
-            <Lightbulb className="h-3.5 w-3.5" />
+            <Lightbulb className="h-4 w-4" />
             <span>{hintsLeft}</span>
           </button>
         </div>
@@ -408,7 +410,7 @@ export function SudokuGame({ difficulty, onBack }: SudokuGameProps) {
                     {val}
                   </span>
                 ) : notes[idx].length > 0 ? (
-                  <div className="grid h-full w-full grid-cols-3 grid-rows-3 p-0.5 text-[8px] font-bold text-[#5F524C] dark:text-slate-400">
+                  <div className="grid h-full w-full grid-cols-3 grid-rows-3 p-0.5 text-[9px] font-bold text-[#5F524C] sm:text-[10px] dark:text-slate-400">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
                       <span key={d} className="flex items-center justify-center leading-none">
                         {notes[idx].includes(d) ? d : ''}
@@ -436,7 +438,7 @@ export function SudokuGame({ difficulty, onBack }: SudokuGameProps) {
               className="milkfed-elevated flex min-h-[50px] flex-col items-center justify-center rounded-2xl border py-1 shadow-xs active:scale-95 disabled:opacity-30"
             >
               <span className="text-lg font-black leading-none">{digit}</span>
-              <span className="mt-0.5 text-[10px] font-bold text-[#5F524C] dark:text-slate-400">
+              <span className="mt-0.5 text-xs leading-none font-extrabold text-[#5F524C] dark:text-slate-400">
                 {Math.max(0, 9 - digitCounts[digit])}
               </span>
             </button>

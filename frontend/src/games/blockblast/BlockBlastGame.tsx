@@ -425,16 +425,16 @@ export function BlockBlastGame({ difficulty, onBack }: BlockBlastGameProps) {
         {/* Placar + Progresso + Combo */}
         <section className="flex w-full flex-col gap-1.5">
           <div className="grid grid-cols-3 gap-2">
-            <div className="milkfed-card rounded-2xl border px-2.5 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+            <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
+              <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">
                 Pontos
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">{score}</div>
             </div>
 
-            <div className="milkfed-card rounded-2xl border px-2.5 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Trophy className="h-3 w-3 text-amber-500" />
+            <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>Meta</span>
               </div>
               <div className="font-mono text-base font-black text-[#FF6B00] dark:text-amber-400">
@@ -442,9 +442,9 @@ export function BlockBlastGame({ difficulty, onBack }: BlockBlastGameProps) {
               </div>
             </div>
 
-            <div className="milkfed-card rounded-2xl border px-2.5 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Flame className="h-3 w-3 text-rose-500" />
+            <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Flame className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                 <span>Combo</span>
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">
@@ -586,7 +586,7 @@ export function BlockBlastGame({ difficulty, onBack }: BlockBlastGameProps) {
               );
             })}
           </div>
-          <p className="milkfed-text-secondary mt-1 text-center text-[11px] font-semibold">
+          <p className="milkfed-text-secondary mt-1.5 text-center text-[13px] leading-snug font-semibold">
             Arraste uma peça até a grade OU toque na peça e toque onde encaixar
           </p>
         </section>

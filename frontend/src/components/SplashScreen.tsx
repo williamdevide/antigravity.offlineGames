@@ -79,7 +79,7 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
       <div className="pointer-events-none absolute -right-24 -bottom-24 h-64 w-64 rounded-full bg-violet-500/12 blur-3xl dark:bg-violet-500/18" />
 
       {/* Pill superior */}
-      <div className="milkfed-elevated relative z-10 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-extrabold tracking-wide shadow-xs">
+      <div className="milkfed-elevated relative z-10 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[13px] font-extrabold tracking-wide shadow-xs">
         <WifiOff className="h-4 w-4 text-[var(--accent-strong)]" />
         <span>100% OFFLINE • MILKFED DEVS</span>
       </div>
@@ -122,12 +122,12 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
             style={{ width: `${percent}%` }}
             className="h-full rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-[#FF6B00] transition-[width] duration-75"
           />
-          <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+          <span className="absolute inset-0 flex items-center justify-center font-mono text-[13px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
             {percent}%
           </span>
         </div>
 
-        <div className="milkfed-text-secondary flex w-full items-center justify-between text-xs font-bold">
+        <div className="milkfed-text-secondary flex w-full items-center justify-between gap-2 text-[13px] font-bold">
           <span className="font-mono">Milkfed Devs • v{APP_VERSION}</span>
           <span className="font-extrabold text-[var(--accent-strong)]">
             Toque para entrar →

@@ -236,8 +236,8 @@ export function Sliding15Game({ difficulty, onBack }: Sliding15GameProps) {
         <section className="flex w-full min-w-0 flex-col gap-2">
           <div className="grid grid-cols-3 gap-2">
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Footprints className="h-3 w-3" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Footprints className="h-3.5 w-3.5 shrink-0" />
                 <span>Movs</span>
               </div>
               <div
@@ -254,8 +254,8 @@ export function Sliding15Game({ difficulty, onBack }: Sliding15GameProps) {
             </div>
 
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Clock className="h-3 w-3" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Clock className="h-3.5 w-3.5 shrink-0" />
                 <span>Tempo</span>
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">
@@ -264,8 +264,8 @@ export function Sliding15Game({ difficulty, onBack }: Sliding15GameProps) {
             </div>
 
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Trophy className="h-3 w-3 text-amber-500" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>Meta</span>
               </div>
               <div className="font-mono text-base font-black text-[#FF6B00] dark:text-amber-400">
@@ -334,7 +334,7 @@ export function Sliding15Game({ difficulty, onBack }: Sliding15GameProps) {
 
         <section className="flex w-full max-w-[366px] flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <div className="milkfed-card flex flex-1 items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-xs font-bold">
+            <div className="milkfed-card flex flex-1 items-center justify-center gap-2 rounded-2xl border px-3 py-2 text-[13px] font-bold">
               <span className="milkfed-text-secondary">No lugar:</span>
               <span className="milkfed-text-primary font-mono text-sm font-black">
                 {correctCount}/{size * size - 1}
@@ -350,7 +350,7 @@ export function Sliding15Game({ difficulty, onBack }: Sliding15GameProps) {
               <span>Embaralhar</span>
             </button>
           </div>
-          <p className="milkfed-text-secondary text-center text-[11px] font-semibold">
+          <p className="milkfed-text-secondary text-center text-[13px] leading-snug font-semibold">
             Toque em qualquer peça da linha ou coluna do espaço vazio para deslizar em bloco
           </p>
         </section>

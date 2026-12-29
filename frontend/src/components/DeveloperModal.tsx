@@ -73,13 +73,13 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                   <Code2 className="h-7 w-7 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <span className="inline-block rounded-full bg-[#FF6B00]/25 px-2.5 py-0.5 text-xs font-extrabold tracking-wide text-[#FFE600] uppercase">
+                  <span className="inline-block rounded-full bg-[#FF6B00]/25 px-2.5 py-0.5 text-[13px] font-extrabold tracking-wide text-[#FFE600] uppercase">
                     Estúdio Criador
                   </span>
                   <h2 className="mt-0.5 text-lg font-black tracking-tight sm:text-xl">
                     Milkfed Devs && Reqs Lords
                   </h2>
-                  <p className="text-xs font-semibold text-zinc-300">
+                  <p className="text-[13px] font-semibold text-zinc-200">
                     Por Prof. William Devidé Komel • PWAs Offline
                   </p>
                 </div>
@@ -87,7 +87,7 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
             </div>
 
             <div className="p-5">
-              <p className="milkfed-text-primary text-sm leading-relaxed">
+              <p className="milkfed-text-primary text-[15px] leading-relaxed font-medium">
                 A <strong>Milkfed Devs && Reqs Lords</strong> desenvolve experiências casuais leves,
                 responsivas e sem anúncios invasivos, pensadas para rodar em 60fps mesmo sem
                 conexão com a internet.
@@ -97,48 +97,48 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
               <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <div className="milkfed-muted rounded-2xl border p-3">
                   <WifiOff className="h-4 w-4 text-emerald-500" />
-                  <p className="milkfed-text-primary mt-1.5 text-xs font-extrabold">
+                  <p className="milkfed-text-primary mt-1.5 text-sm font-extrabold">
                     100% Offline-First
                   </p>
-                  <p className="milkfed-text-secondary mt-0.5 text-[11px]">
+                  <p className="milkfed-text-secondary mt-0.5 text-[13px] leading-snug font-semibold">
                     Progresso salvo localmente via PWA.
                   </p>
                 </div>
 
                 <div className="milkfed-muted rounded-2xl border p-3">
                   <Cpu className="h-4 w-4 text-sky-500" />
-                  <p className="milkfed-text-primary mt-1.5 text-xs font-extrabold">
+                  <p className="milkfed-text-primary mt-1.5 text-sm font-extrabold">
                     Motores Próprios
                   </p>
-                  <p className="milkfed-text-secondary mt-0.5 text-[11px]">
+                  <p className="milkfed-text-secondary mt-0.5 text-[13px] leading-snug font-semibold">
                     Física 2D, IA adaptativa e áudio procedural.
                   </p>
                 </div>
 
                 <div className="milkfed-muted rounded-2xl border p-3">
                   <Smartphone className="h-4 w-4 text-indigo-500" />
-                  <p className="milkfed-text-primary mt-1.5 text-xs font-extrabold">
+                  <p className="milkfed-text-primary mt-1.5 text-sm font-extrabold">
                     Mobile-First
                   </p>
-                  <p className="milkfed-text-secondary mt-0.5 text-[11px]">
+                  <p className="milkfed-text-secondary mt-0.5 text-[13px] leading-snug font-semibold">
                     Interface otimizada para jogar com uma mão.
                   </p>
                 </div>
 
                 <div className="milkfed-muted rounded-2xl border p-3">
                   <ShieldCheck className="h-4 w-4 text-amber-500" />
-                  <p className="milkfed-text-primary mt-1.5 text-xs font-extrabold">
+                  <p className="milkfed-text-primary mt-1.5 text-sm font-extrabold">
                     Privacidade Total
                   </p>
-                  <p className="milkfed-text-secondary mt-0.5 text-[11px]">
+                  <p className="milkfed-text-secondary mt-0.5 text-[13px] leading-snug font-semibold">
                     Zero rastreamento ou coleta de dados.
                   </p>
                 </div>
               </div>
 
               {/* Créditos de Arte Aberta (CC0 / CC-BY 3.0) */}
-              <div className="milkfed-muted milkfed-text-secondary mt-3 rounded-2xl border p-3 text-xs">
-                <p className="milkfed-text-primary font-black">
+              <div className="milkfed-muted milkfed-text-secondary mt-3 rounded-2xl border p-3 text-[13px] font-medium">
+                <p className="milkfed-text-primary text-sm font-black">
                   Arte Aberta &amp; Texturas (CC0 / CC-BY 3.0)
                 </p>
                 <p className="mt-1 leading-relaxed">
@@ -150,7 +150,7 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
               </div>
 
               {/* Ficha Técnica */}
-              <div className="milkfed-elevated mt-3.5 flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-xs">
+              <div className="milkfed-elevated mt-3.5 flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-[13px]">
                 <span className="milkfed-text-secondary font-semibold">
                   Offline Arcade Games
                 </span>
@@ -167,7 +167,7 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                     onClose();
                     onOpenTerms();
                   }}
-                  className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 text-xs font-extrabold shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 text-[13px] font-extrabold shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
                 >
                   <FileText className="h-4 w-4 text-amber-500" />
                   <span>Ver Termos de Uso</span>
@@ -179,7 +179,7 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                     audioEngine.playTap();
                     onClose();
                   }}
-                  className="arcade-btn-3d flex min-h-[48px] flex-1 items-center justify-center rounded-2xl border-b-indigo-800 bg-indigo-600 text-xs font-black text-white shadow-md"
+                  className="arcade-btn-3d flex min-h-[48px] flex-1 items-center justify-center rounded-2xl border-b-indigo-800 bg-indigo-600 text-[13px] font-black text-white shadow-md"
                 >
                   Voltar ao Hub
                 </button>

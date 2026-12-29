@@ -187,7 +187,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     <h2 className="text-lg leading-tight font-black tracking-tight">
                       Energia Arcade
                     </h2>
-                    <p className="milkfed-text-secondary text-xs font-semibold">
+                    <p className="milkfed-text-secondary text-[13px] font-semibold">
                       Recarrega automaticamente mesmo offline
                     </p>
                   </div>
@@ -237,13 +237,13 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     {!isUnlimited && energy < MAX_ENERGY ? (
                       <span
                         data-energy-countdown="true"
-                        className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-black text-amber-700 dark:text-amber-300"
+                        className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 font-mono text-[13px] font-black text-amber-700 dark:text-amber-300"
                       >
                         <Clock className="h-3.5 w-3.5" />
                         +1 ⚡ em {formatEnergyCountdown(msUntilNext)}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[13px] font-black text-emerald-700 dark:text-emerald-300">
                         <Check className="h-3.5 w-3.5 stroke-[3]" />
                         {isUnlimited ? 'Passe Ativo' : energy > MAX_ENERGY ? 'Com Bônus!' : 'Cheia!'}
                       </span>
@@ -264,7 +264,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     />
                   </div>
 
-                  <p className="milkfed-text-secondary mt-2.5 flex items-start gap-1.5 text-xs font-bold leading-snug">
+                  <p className="milkfed-text-secondary mt-2.5 flex items-start gap-1.5 text-[13px] leading-snug font-bold">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-strong)]" />
                     <span>
                       Cada nova partida usa {ENERGY_COST_NEW_MATCH} ⚡ • Retomar partidas salvas é
@@ -282,7 +282,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
-                      className={`rounded-2xl border px-3.5 py-2.5 text-xs font-extrabold ${
+                      className={`rounded-2xl border px-3.5 py-2.5 text-[13px] font-extrabold ${
                         feedback.tone === 'success'
                           ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300'
                           : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900/70 dark:bg-amber-950/50 dark:text-amber-300'
@@ -300,8 +300,8 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                       <Gift className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-black">Recarga Gratuita do Dia</p>
-                      <p className="milkfed-text-secondary text-xs font-semibold">
+                      <p className="truncate text-[15px] font-black">Recarga Gratuita do Dia</p>
+                      <p className="milkfed-text-secondary text-[13px] font-semibold">
                         +{ENERGY_FREE_REFILL_AMOUNT} ⚡ de presente • 1× por dia
                       </p>
                     </div>
@@ -312,7 +312,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     data-energy-free-refill-btn="true"
                     disabled={!canClaimFreeToday}
                     onClick={handleFreeRefill}
-                    className={`min-h-[44px] shrink-0 rounded-2xl px-3.5 py-2 text-xs font-black transition-transform active:scale-95 ${
+                    className={`min-h-[44px] shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-black transition-transform active:scale-95 ${
                       canClaimFreeToday
                         ? 'arcade-btn-3d border-b-emerald-700 bg-emerald-500 text-white shadow-sm'
                         : 'milkfed-muted milkfed-text-secondary cursor-not-allowed border opacity-75'
@@ -329,10 +329,10 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                       <Star className="h-5 w-5 fill-amber-400 text-amber-500" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-black">
+                      <p className="text-[15px] leading-tight font-black">
                         Trocar {ENERGY_STAR_EXCHANGE_COST} ⭐ por +{ENERGY_STAR_EXCHANGE_AMOUNT} ⚡
                       </p>
-                      <p className="milkfed-text-secondary text-xs font-semibold">
+                      <p className="milkfed-text-secondary text-[13px] font-semibold">
                         Seu saldo atual:{' '}
                         <span className="font-mono font-black text-[var(--text-primary)]">
                           {availableStars} ⭐
@@ -345,7 +345,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                     type="button"
                     data-energy-star-refill-btn="true"
                     onClick={handleStarExchange}
-                    className={`arcade-btn-3d min-h-[44px] shrink-0 rounded-2xl px-3.5 py-2 text-xs font-black shadow-sm ${
+                    className={`arcade-btn-3d min-h-[44px] shrink-0 rounded-2xl px-3.5 py-2 text-[13px] font-black shadow-sm ${
                       availableStars >= ENERGY_STAR_EXCHANGE_COST && energy < MAX_ENERGY
                         ? 'border-b-[#C2410C] bg-[#FF6B00] text-white'
                         : 'milkfed-muted milkfed-text-secondary border border-b-2'
@@ -369,16 +369,16 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                               <Crown className="h-5 w-5" />
                             </span>
                             <div>
-                              <h3 className="text-sm leading-tight font-black">{plan.name}</h3>
-                              <p className="milkfed-text-secondary text-[11px] font-semibold">
+                              <h3 className="text-[15px] leading-tight font-black">{plan.name}</h3>
+                              <p className="milkfed-text-secondary text-[13px] font-semibold">
                                 {plan.tagline}
                               </p>
                             </div>
                           </div>
 
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-600/15 px-2.5 py-1 text-[10px] font-black text-[var(--accent-violet)]">
-                            <Sparkles className="h-3 w-3" />
-                            Em breve na Play Store
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-600/15 px-2.5 py-1 text-[13px] font-black text-[var(--accent-violet)]">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            Em breve
                           </span>
                         </div>
 
@@ -386,7 +386,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                           {plan.perks.map((perk) => (
                             <li
                               key={perk}
-                              className="milkfed-text-secondary flex items-center gap-2 text-xs font-semibold"
+                              className="milkfed-text-secondary flex items-center gap-2 text-[13px] font-semibold"
                             >
                               <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                               <span>{perk}</span>
@@ -394,7 +394,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                           ))}
                         </ul>
 
-                        <p className="milkfed-text-secondary border-t border-[var(--border-subtle)] pt-2 text-[11px] font-bold">
+                        <p className="milkfed-text-secondary border-t border-[var(--border-subtle)] pt-2 text-[13px] font-bold">
                           {plan.priceLabel} • Nenhuma cobrança ativa nesta versão offline.
                         </p>
                       </div>

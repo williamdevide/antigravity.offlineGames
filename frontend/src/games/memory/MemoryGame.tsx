@@ -296,11 +296,11 @@ export function MemoryGame({ difficulty, mode, onBack }: MemoryGameProps) {
               }`}
             >
               <div className="min-w-0">
-                <p className="milkfed-text-secondary text-[11px] font-bold">Jogador 1</p>
-                <p className="milkfed-text-primary font-mono text-lg font-black">{gameState.scores2p[0]}</p>
+                <p className="milkfed-text-secondary text-[13px] font-bold">Jogador 1</p>
+                <p className="milkfed-text-primary font-mono text-xl font-black tabular-nums">{gameState.scores2p[0]}</p>
               </div>
               {gameState.currentPlayer === 1 && (
-                <span className="shrink-0 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-black text-white">
+                <span className="shrink-0 rounded-full bg-emerald-500 px-2.5 py-0.5 text-[13px] font-black text-white">
                   Sua vez
                 </span>
               )}
@@ -313,11 +313,11 @@ export function MemoryGame({ difficulty, mode, onBack }: MemoryGameProps) {
               }`}
             >
               <div className="min-w-0">
-                <p className="milkfed-text-secondary text-[11px] font-bold">Jogador 2</p>
-                <p className="milkfed-text-primary font-mono text-lg font-black">{gameState.scores2p[1]}</p>
+                <p className="milkfed-text-secondary text-[13px] font-bold">Jogador 2</p>
+                <p className="milkfed-text-primary font-mono text-xl font-black tabular-nums">{gameState.scores2p[1]}</p>
               </div>
               {gameState.currentPlayer === 2 && (
-                <span className="shrink-0 rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-black text-white">
+                <span className="shrink-0 rounded-full bg-sky-500 px-2.5 py-0.5 text-[13px] font-black text-white">
                   Sua vez
                 </span>
               )}
@@ -325,22 +325,22 @@ export function MemoryGame({ difficulty, mode, onBack }: MemoryGameProps) {
           </div>
         ) : (
           <div className="milkfed-card flex min-w-0 items-center justify-between gap-2 rounded-2xl border px-3 py-2">
-            <div className="flex min-w-0 items-center gap-3 text-xs font-extrabold sm:text-sm">
+            <div className="flex min-w-0 items-center gap-3 text-sm font-extrabold">
               <span className="milkfed-text-primary whitespace-nowrap">
-                Pares: <strong className="font-mono">{gameState.matches}/{gameState.totalPairs}</strong>
+                Pares: <strong className="font-mono font-black tabular-nums">{gameState.matches}/{gameState.totalPairs}</strong>
               </span>
               <span className="milkfed-text-secondary whitespace-nowrap">
-                Jog.: <strong className="milkfed-text-primary font-mono">{gameState.moves}</strong>
+                Jog.: <strong className="milkfed-text-primary font-mono font-black tabular-nums">{gameState.moves}</strong>
               </span>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               {gameState.combo >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">
-                  <Zap className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 font-mono text-sm font-black tabular-nums text-slate-950">
+                  <Zap className="h-3.5 w-3.5" />
                   <span>×{multiplier}</span>
                 </span>
               )}
-              <span className="rounded-xl bg-indigo-600 px-2.5 py-0.5 font-mono text-xs font-black text-white sm:text-sm">
+              <span className="rounded-xl bg-indigo-600 px-2.5 py-0.5 font-mono text-sm font-black tabular-nums text-white sm:text-base">
                 {gameState.score} pts
               </span>
             </div>
@@ -431,17 +431,17 @@ export function MemoryGame({ difficulty, mode, onBack }: MemoryGameProps) {
 
       {/* Rodapé compacto */}
       <footer className="pb-safe mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between gap-2 overflow-x-hidden px-3 pt-1">
-        <div className="milkfed-card milkfed-text-secondary flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-2xl border px-3 text-xs font-extrabold sm:text-sm">
-          <span className="truncate">
+        <div className="milkfed-card milkfed-text-secondary flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-2xl border px-3 text-[13px] font-extrabold sm:text-sm">
+          <span className="truncate font-mono tabular-nums">
             {mode === '2p'
               ? 'Acerte um par para ganhar turno extra'
-              : `Tempo: ${gameState.elapsedSec}s • Melhor combo: ×${getMemoryComboMultiplier(gameState.bestCombo)}`}
+              : `Tempo: ${gameState.elapsedSec}s • Melhor: ×${getMemoryComboMultiplier(gameState.bestCombo)}`}
           </span>
         </div>
         <button
           type="button"
           onClick={() => resetGame(gameState.level)}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 text-xs font-black shadow-xs active:scale-95 sm:text-sm"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 text-sm font-black shadow-xs active:scale-95"
         >
           <RotateCcw className="h-4 w-4" />
           <span>Novo Jogo</span>

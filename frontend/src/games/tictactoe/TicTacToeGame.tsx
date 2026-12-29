@@ -286,7 +286,7 @@ export function TicTacToeGame({ difficulty, mode, onBack }: TicTacToeGameProps) 
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSwitchVariant(item.id)}
-                className={`flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-black transition-all active:scale-95 sm:text-sm ${
+                className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 text-[13px] font-black transition-all active:scale-95 sm:text-sm ${
                   active
                     ? 'bg-orange-500 text-white shadow-sm'
                     : 'milkfed-text-secondary hover:bg-black/5 dark:hover:bg-white/5'
@@ -312,16 +312,16 @@ export function TicTacToeGame({ difficulty, mode, onBack }: TicTacToeGameProps) 
                 : 'opacity-85'
             }`}
           >
-            <div className="flex items-center gap-1 text-xs font-extrabold text-sky-600 dark:text-sky-400">
+            <div className="flex items-center gap-1 text-[13px] font-extrabold text-sky-600 dark:text-sky-400">
               <X className="h-3.5 w-3.5 stroke-[3]" />
               <span>{mode === '1p' ? 'Você' : 'J1'}</span>
             </div>
-            <span className="milkfed-text-primary font-mono text-xl font-black">{score.x}</span>
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">{score.x}</span>
           </div>
 
           <div className="milkfed-card flex flex-col items-center justify-center rounded-2xl border px-2 py-2">
-            <span className="milkfed-text-secondary text-[11px] font-bold">Empates</span>
-            <span className="milkfed-text-primary font-mono text-xl font-black">{score.draws}</span>
+            <span className="milkfed-text-secondary text-[13px] font-bold">Empates</span>
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">{score.draws}</span>
           </div>
 
           <div
@@ -331,22 +331,38 @@ export function TicTacToeGame({ difficulty, mode, onBack }: TicTacToeGameProps) 
                 : 'opacity-85'
             }`}
           >
-            <div className="flex items-center gap-1 text-xs font-extrabold text-orange-600 dark:text-orange-400">
+            <div className="flex items-center gap-1 text-[13px] font-extrabold text-orange-600 dark:text-orange-400">
               <Circle className="h-3.5 w-3.5 stroke-[3]" />
               <span>{mode === '1p' ? 'IA' : 'J2'}</span>
             </div>
-            <span className="milkfed-text-primary font-mono text-xl font-black">{score.o}</span>
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">{score.o}</span>
           </div>
         </div>
 
         {/* Faixa de status da partida */}
-        <div className="milkfed-elevated flex min-h-[38px] w-full max-w-md items-center justify-center gap-2 rounded-2xl border px-3 py-1.5 text-center shadow-xs">
+        <div
+          className={`milkfed-elevated flex min-h-[42px] w-full max-w-md items-center justify-center gap-2 rounded-2xl border px-3.5 py-2 text-center shadow-xs ${
+            !gameState.winner && !gameState.isDraw
+              ? gameState.turn === 'X'
+                ? 'border-sky-400/70'
+                : 'border-orange-400/70'
+              : ''
+          }`}
+        >
           {variant === 'infinite3' && expiringIndex !== null ? (
             <InfinityIcon className="h-4 w-4 shrink-0 text-amber-500" />
           ) : (
             <Sparkles className="h-4 w-4 shrink-0 text-orange-500" />
           )}
-          <span className="milkfed-text-primary text-xs font-extrabold sm:text-sm">
+          <span
+            className={`text-sm font-black sm:text-[15px] ${
+              !gameState.winner && !gameState.isDraw && !aiThinking
+                ? gameState.turn === 'X'
+                  ? 'text-sky-700 dark:text-sky-300'
+                  : 'text-orange-700 dark:text-orange-300'
+                : 'milkfed-text-primary'
+            }`}
+          >
             {aiThinking
               ? 'IA analisando o tabuleiro...'
               : gameState.winner
@@ -441,7 +457,7 @@ export function TicTacToeGame({ difficulty, mode, onBack }: TicTacToeGameProps) 
                   )}
 
                   {isExpiring && (
-                    <span className="absolute right-1 bottom-1 rounded bg-amber-500 px-1 py-0.5 text-[9px] font-black leading-none text-white">
+                    <span className="absolute right-1 bottom-1 rounded bg-amber-500 px-1.5 py-0.5 text-xs font-black leading-none text-white shadow-xs">
                       SAI
                     </span>
                   )}
@@ -453,11 +469,11 @@ export function TicTacToeGame({ difficulty, mode, onBack }: TicTacToeGameProps) 
 
         {/* Rodapé compacto de controle */}
         <div className="flex w-full max-w-md items-center justify-between gap-2 px-1">
-          <p className="milkfed-text-secondary text-xs font-semibold">{variantConfig.description}</p>
+          <p className="milkfed-text-secondary text-[13px] font-semibold">{variantConfig.description}</p>
           <button
             type="button"
             onClick={handleRestart}
-            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-xs font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
+            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-sm font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Limpar</span>

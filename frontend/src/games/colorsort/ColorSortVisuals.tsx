@@ -185,7 +185,7 @@ export function LiquidTubeView({
                   slotIdx === 0 ? 'rounded-b-full' : ''
                 }`}
               >
-                <span className="text-xs font-black text-amber-300 drop-shadow-xs">?</span>
+                <span className="text-sm font-black text-amber-300 drop-shadow-xs">?</span>
               </div>
             );
           }
@@ -263,8 +263,10 @@ export function LiquidTubeView({
               }}
               className="h-5 w-5 rounded-full border-2 border-white shadow-md"
             />
-            <span className="rounded bg-slate-950/75 px-1 py-0.5 text-[8px] font-black text-white uppercase">
-              Só {restrictedMeta.name.slice(0, 4)}
+            <span className="rounded bg-slate-950/80 px-1 py-0.5 text-center text-[10px] leading-tight font-black text-white uppercase">
+              Só
+              <br />
+              {restrictedMeta.name.slice(0, 4)}
             </span>
           </div>
         )}
@@ -279,7 +281,7 @@ export function LiquidTubeView({
             className="absolute inset-0 z-25 flex flex-col items-center justify-center rounded-b-full border-t-4 border-amber-300/80 px-1 text-center text-white shadow-inner"
           >
             <span className="text-lg drop-shadow-xs">🧣</span>
-            <span className="mt-1 rounded-full bg-amber-300 px-1.5 py-0.5 text-[9px] font-black text-slate-950 shadow-xs">
+            <span className="mt-1 rounded-full bg-amber-300 px-1.5 py-0.5 text-xs font-black text-slate-950 shadow-xs">
               {completedCount}/{special.clothUnlockAt}
             </span>
           </div>
@@ -306,7 +308,7 @@ export function LiquidTubeView({
                 />
               )}
             </svg>
-            <span className="relative z-10 flex items-center gap-0.5 rounded-full bg-sky-900/90 px-2 py-0.5 text-[10px] font-black text-sky-100 shadow-md ring-1 ring-white/60">
+            <span className="relative z-10 flex items-center gap-0.5 rounded-full bg-sky-900/90 px-2 py-0.5 text-xs font-black text-sky-100 shadow-md ring-1 ring-white/60">
               <Snowflake className="h-3 w-3" />
               <span>{special.frozenMovesLeft}</span>
             </span>
@@ -333,7 +335,7 @@ export function LiquidTubeView({
       {isRestricted && restrictedMeta && tube.length > 0 && !complete && (
         <span
           style={{ backgroundColor: restrictedMeta.hex }}
-          className="mt-1 self-center rounded-full px-1.5 py-0.5 text-[8px] font-black text-white uppercase shadow-xs"
+          className="mt-1 self-center rounded-full px-1.5 py-0.5 text-center text-[10px] leading-tight font-black whitespace-nowrap text-white uppercase shadow-xs"
         >
           Só {restrictedMeta.name.slice(0, 4)}
         </span>
@@ -445,7 +447,7 @@ export function PourAnimationOverlay({
                 return (
                   <div
                     key={slotIdx}
-                    className="flex h-1/4 w-full items-center justify-center bg-slate-700 text-[10px] font-black text-amber-300"
+                    className="flex h-1/4 w-full items-center justify-center bg-slate-700 text-sm font-black text-amber-300"
                   >
                     ?
                   </div>

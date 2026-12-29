@@ -333,8 +333,8 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
         />
 
         {/* Barra de status e ações */}
-        <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 py-2">
-          <div className="milkfed-card flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-black">
+        <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 py-1.5">
+          <div className="milkfed-card flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-[13px] font-black">
             <span className="milkfed-text-secondary">Tempo</span>
             <span className="milkfed-text-primary font-mono text-sm">
               {String(min).padStart(2, '0')}:{String(sec).padStart(2, '0')}
@@ -347,7 +347,7 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
               aria-label="Desfazer jogada"
               onClick={handleUndo}
               disabled={undoStack.length === 0}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-xs font-extrabold active:scale-95 disabled:opacity-40"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-[13px] font-extrabold active:scale-95 disabled:opacity-40"
             >
               <RotateCcw className="h-4 w-4" />
               <span className="hidden sm:inline">Desfazer</span>
@@ -360,7 +360,7 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
                 audioEngine.playTap();
                 setPencilMode((p) => !p);
               }}
-              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-xs font-extrabold active:scale-95 ${
+              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-[13px] font-extrabold active:scale-95 ${
                 pencilMode
                   ? 'border-indigo-600 bg-indigo-600 text-white'
                   : 'milkfed-elevated milkfed-text-primary'
@@ -374,7 +374,7 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
               type="button"
               aria-label="Apagar célula"
               onClick={handleErase}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border px-2.5 text-xs font-extrabold active:scale-95"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border px-2.5 text-[13px] font-extrabold active:scale-95"
             >
               <Eraser className="h-4 w-4" />
             </button>
@@ -384,13 +384,44 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
               aria-label="Usar dica"
               onClick={handleHint}
               disabled={hintsLeft <= 0}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl bg-amber-400 px-2.5 text-xs font-black text-slate-950 active:scale-95 disabled:opacity-40"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl bg-amber-400 px-2.5 text-[13px] font-black text-slate-950 active:scale-95 disabled:opacity-40"
             >
               <Lightbulb className="h-4 w-4" />
               <span>{hintsLeft}</span>
             </button>
           </div>
         </div>
+
+        {/* Faixa de leitura ampliada da gaiola ativa */}
+        {(() => {
+          const activeCage =
+            selectedCageId >= 0
+              ? puzzle.cages.find((cage) => cage.id === selectedCageId)
+              : undefined;
+          return (
+            <div
+              data-kenken-active-cage="true"
+              className="milkfed-card mx-auto mb-1 w-[calc(100%-1.5rem)] max-w-md shrink-0 rounded-xl border border-l-4 border-l-[#FF6B00] px-3 py-2 shadow-xs"
+            >
+              <p className="milkfed-text-primary text-[15px] leading-snug font-extrabold">
+                {activeCage ? (
+                  activeCage.op === '' ? (
+                    <span>Gaiola: valor fixo {activeCage.target} (1 casa)</span>
+                  ) : (
+                    <span>
+                      Gaiola: alvo {formatCageClue(activeCage)} ({activeCage.cells.length}{' '}
+                      {activeCage.cells.length === 1 ? 'casa' : 'casas'})
+                    </span>
+                  )
+                ) : (
+                  <span className="milkfed-text-secondary">
+                    Toque em uma casa para ver o alvo da gaiola.
+                  </span>
+                )}
+              </p>
+            </div>
+          );
+        })()}
 
         {/* Grade KenKen com gaiolas de borda grossa */}
         <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 items-center justify-center px-3 py-1">
@@ -459,7 +490,7 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
                   >
                     {anchorInfo && (
                       <span
-                        className={`pointer-events-none absolute top-0.5 left-1 text-[10px] leading-none font-black sm:text-[11px] ${
+                        className={`pointer-events-none absolute top-0.5 left-1 text-[11px] leading-none font-black sm:text-xs ${
                           conflicts.badCageIds.has(anchorInfo.cageId)
                             ? 'text-rose-600 dark:text-rose-300'
                             : conflicts.solvedCageIds.has(anchorInfo.cageId)
@@ -482,7 +513,7 @@ export function KenKenGame({ difficulty, onBack }: KenKenGameProps) {
                         {val}
                       </span>
                     ) : cellNotes.length > 0 ? (
-                      <div className="grid h-full w-full grid-cols-3 p-0.5 text-[8px] font-bold text-slate-600 dark:text-slate-300">
+                      <div className="grid h-full w-full grid-cols-3 p-0.5 text-[9px] font-bold text-slate-600 sm:text-[10px] dark:text-slate-300">
                         {digits.map((d) => (
                           <span key={d} className="flex items-center justify-center leading-none">
                             {cellNotes.includes(d) ? d : ''}

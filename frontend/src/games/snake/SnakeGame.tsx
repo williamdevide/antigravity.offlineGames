@@ -556,40 +556,40 @@ export function SnakeGame({ difficulty, onBack }: SnakeGameProps) {
         <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2">
           <div className="milkfed-card flex min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border px-3 py-1.5 shadow-xs">
             <div className="min-w-0">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase tracking-wide">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase tracking-wide leading-tight">
                 Pontos
               </div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {hud.score}
               </div>
             </div>
 
-            <div className="h-7 w-px bg-[var(--border-subtle)]" />
+            <div className="h-8 w-px bg-[var(--border-subtle)]" />
 
             <div className="min-w-0 text-center">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase tracking-wide">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase tracking-wide leading-tight">
                 {hud.endless ? 'Maçãs' : 'Meta'}
               </div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {hud.endless ? hud.apples : `${Math.min(hud.apples, hud.targetApples)}/${hud.targetApples}`}
               </div>
             </div>
 
-            <div className="h-7 w-px bg-[var(--border-subtle)]" />
+            <div className="h-8 w-px bg-[var(--border-subtle)]" />
 
             <div className="min-w-0 text-right">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase tracking-wide">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase tracking-wide leading-tight">
                 Recorde
               </div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {bestScore}
               </div>
             </div>
           </div>
 
           {hud.combo > 1 && (
-            <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-amber-400 px-2.5 py-2 text-xs font-black text-amber-950 shadow-sm">
-              <Zap className="h-3.5 w-3.5" />
+            <div className="flex shrink-0 items-center gap-1 rounded-2xl bg-amber-400 px-2.5 py-2 font-mono text-sm font-black tabular-nums text-amber-950 shadow-sm">
+              <Zap className="h-4 w-4" />
               <span>{hud.combo}x</span>
             </div>
           )}
@@ -687,19 +687,19 @@ export function SnakeGame({ difficulty, onBack }: SnakeGameProps) {
             <p className="milkfed-text-secondary mt-1 text-sm font-semibold">
               Você coletou {hud.apples} maçãs na Arena {ARENA_LABELS[arenaMode]}.
             </p>
-            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-black text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-sm font-black text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
+              <Sparkles className="h-4 w-4" />
               <span>+{hud.earnedStars} Estrelas conquistadas</span>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="milkfed-muted rounded-2xl border p-2.5">
-                <div className="milkfed-text-secondary text-xs font-bold">Pontos</div>
-                <div className="milkfed-text-primary font-mono text-base font-black">{hud.score}</div>
+                <div className="milkfed-text-secondary text-sm font-bold">Pontos</div>
+                <div className="milkfed-text-primary font-mono text-base font-black tabular-nums">{hud.score}</div>
               </div>
               <div className="milkfed-muted rounded-2xl border p-2.5">
-                <div className="milkfed-text-secondary text-xs font-bold">Douradas</div>
-                <div className="milkfed-text-primary font-mono text-base font-black">{hud.goldenEaten}</div>
+                <div className="milkfed-text-secondary text-sm font-bold">Douradas</div>
+                <div className="milkfed-text-primary font-mono text-base font-black tabular-nums">{hud.goldenEaten}</div>
               </div>
             </div>
 

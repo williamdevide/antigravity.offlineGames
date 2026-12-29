@@ -230,11 +230,11 @@ export function PegSolitaireGame({ difficulty, onBack }: PegSolitaireGameProps) 
         {/* Painel compacto */}
         <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 py-2">
           <div className="flex items-center gap-2">
-            <div className="milkfed-card flex items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-black">
+            <div className="milkfed-card flex items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-[13px] font-black">
               <span className="milkfed-text-secondary">Pinos</span>
               <span className="milkfed-text-primary font-mono text-sm">{status.pegsLeft}</span>
             </div>
-            <div className="milkfed-card flex items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-black">
+            <div className="milkfed-card flex items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-[13px] font-black">
               <span className="milkfed-text-secondary">Saltos</span>
               <span className="milkfed-text-primary font-mono text-sm">{moves}</span>
             </div>
@@ -245,14 +245,14 @@ export function PegSolitaireGame({ difficulty, onBack }: PegSolitaireGameProps) 
             aria-label="Desfazer último salto"
             onClick={handleUndo}
             disabled={history.length === 0}
-            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-black active:scale-95 disabled:opacity-40"
+            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-[13px] font-black active:scale-95 disabled:opacity-40"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Desfazer</span>
           </button>
         </div>
 
-        <p className="milkfed-card mx-auto mb-1 shrink-0 rounded-full border px-3 py-1 text-center text-xs font-bold milkfed-text-secondary">
+        <p className="milkfed-card milkfed-text-secondary mx-auto mb-1 shrink-0 rounded-full border px-3.5 py-1 text-center text-[13px] font-bold">
           {variant.subtitle}
         </p>
 

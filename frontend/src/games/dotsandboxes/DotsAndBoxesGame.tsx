@@ -248,17 +248,17 @@ export function DotsAndBoxesGame({ difficulty, mode, onBack }: DotsAndBoxesGameP
               !gameState.finished && gameState.turn === 1 ? 'ring-2 ring-sky-500 shadow-sm' : 'opacity-85'
             }`}
           >
-            <span className="text-xs font-extrabold text-sky-600 dark:text-sky-400">
+            <span className="text-[13px] font-extrabold text-sky-600 dark:text-sky-400">
               {mode === '1p' ? 'Você' : 'J1'}
             </span>
-            <span className="milkfed-text-primary font-mono text-xl font-black">
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">
               {gameState.scores.p1}
             </span>
           </div>
 
           <div className="milkfed-card flex flex-col items-center justify-center rounded-2xl border px-2 py-2">
-            <span className="milkfed-text-secondary text-[11px] font-bold">Restantes</span>
-            <span className="milkfed-text-primary font-mono text-xl font-black">
+            <span className="milkfed-text-secondary text-[13px] font-bold">Restantes</span>
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">
               {totalBoxes - gameState.scores.p1 - gameState.scores.p2}
             </span>
           </div>
@@ -268,19 +268,35 @@ export function DotsAndBoxesGame({ difficulty, mode, onBack }: DotsAndBoxesGameP
               !gameState.finished && gameState.turn === 2 ? 'ring-2 ring-orange-500 shadow-sm' : 'opacity-85'
             }`}
           >
-            <span className="text-xs font-extrabold text-orange-600 dark:text-orange-400">
+            <span className="text-[13px] font-extrabold text-orange-600 dark:text-orange-400">
               {mode === '1p' ? 'IA' : 'J2'}
             </span>
-            <span className="milkfed-text-primary font-mono text-xl font-black">
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">
               {gameState.scores.p2}
             </span>
           </div>
         </div>
 
         {/* Status / aviso */}
-        <div className="milkfed-elevated flex min-h-[38px] w-full max-w-md items-center justify-center gap-2 rounded-2xl border px-3 py-1.5 text-center shadow-xs">
+        <div
+          className={`milkfed-elevated flex min-h-[42px] w-full max-w-md items-center justify-center gap-2 rounded-2xl border px-3.5 py-2 text-center shadow-xs ${
+            !gameState.finished && !banner
+              ? gameState.turn === 1
+                ? 'border-sky-400/70'
+                : 'border-orange-400/70'
+              : ''
+          }`}
+        >
           <Sparkles className="h-4 w-4 shrink-0 text-sky-500" />
-          <span className="milkfed-text-primary text-xs font-extrabold sm:text-sm">
+          <span
+            className={`text-sm font-black sm:text-[15px] ${
+              !gameState.finished && !banner && !aiThinking
+                ? gameState.turn === 1
+                  ? 'text-sky-700 dark:text-sky-300'
+                  : 'text-orange-700 dark:text-orange-300'
+                : 'milkfed-text-primary'
+            }`}
+          >
             {banner
               ? banner
               : aiThinking
@@ -463,13 +479,13 @@ export function DotsAndBoxesGame({ difficulty, mode, onBack }: DotsAndBoxesGameP
 
         {/* Rodapé */}
         <div className="flex w-full max-w-md items-center justify-between gap-2 px-1">
-          <p className="milkfed-text-secondary text-xs font-semibold">
+          <p className="milkfed-text-secondary text-[13px] font-semibold">
             Feche o 4º lado de uma caixa para pontuar e jogar outra vez.
           </p>
           <button
             type="button"
             onClick={handleRestart}
-            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-xs font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
+            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-sm font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Nova</span>

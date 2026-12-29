@@ -862,7 +862,7 @@ function TrophyShelf({ progress }: { progress: ProgressMap }) {
       </div>
       {/* Wooden shelf plank */}
       <div className="mt-1 h-[3px] w-full rounded-full bg-gradient-to-r from-amber-700 via-amber-500 to-amber-700" />
-      <span className="mt-0.5 font-mono text-[9px] leading-none font-black text-amber-200">
+      <span className="mt-0.5 font-mono text-[13px] leading-none font-black text-amber-200">
         {summary.unlockedCount}/{summary.totalCount}
       </span>
     </div>

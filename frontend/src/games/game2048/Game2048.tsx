@@ -309,23 +309,23 @@ export function Game2048({ difficulty, onBack }: Game2048Props) {
       <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col items-center justify-between gap-2.5 px-3 py-3 pb-safe">
         {/* Placar + Recorde + Meta */}
         <section className="grid w-full grid-cols-3 gap-2">
-          <div className="milkfed-card rounded-2xl border px-3 py-2 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[11px] font-extrabold uppercase tracking-wider">
+          <div className="milkfed-card rounded-2xl border px-2 py-2 text-center shadow-xs">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase tracking-wide">
               Pontos
             </div>
             <div className="milkfed-text-primary font-mono text-lg font-black">{score}</div>
           </div>
 
-          <div className="milkfed-card rounded-2xl border px-3 py-2 text-center shadow-xs">
-            <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[11px] font-extrabold uppercase tracking-wider">
-              <Trophy className="h-3 w-3 text-amber-500" />
+          <div className="milkfed-card rounded-2xl border px-2 py-2 text-center shadow-xs">
+            <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase tracking-wide">
+              <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" />
               <span>Recorde</span>
             </div>
             <div className="milkfed-text-primary font-mono text-lg font-black">{bestScore}</div>
           </div>
 
-          <div className="milkfed-card rounded-2xl border px-3 py-2 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[11px] font-extrabold uppercase tracking-wider">
+          <div className="milkfed-card rounded-2xl border px-2 py-2 text-center shadow-xs">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase tracking-wide">
               Meta
             </div>
             <div className="font-mono text-lg font-black text-[#FF6B00] dark:text-amber-400">
@@ -336,7 +336,7 @@ export function Game2048({ difficulty, onBack }: Game2048Props) {
 
         {/* Barra de progresso até a peça meta */}
         <div className="w-full px-0.5">
-          <div className="milkfed-text-secondary mb-1 flex items-center justify-between text-xs font-bold">
+          <div className="milkfed-text-secondary mb-1 flex items-center justify-between text-[13px] font-bold">
             <span>Maior peça: <strong className="milkfed-text-primary font-mono">{maxTile}</strong></span>
             <span>{moves} jogadas</span>
           </div>
@@ -473,7 +473,7 @@ export function Game2048({ difficulty, onBack }: Game2048Props) {
               </button>
             </div>
           ) : (
-            <p className="milkfed-text-secondary text-center text-xs font-semibold">
+            <p className="milkfed-text-secondary text-center text-[13px] leading-snug font-semibold">
               Deslize no tabuleiro ou use as setas / WASD para fundir números iguais.
             </p>
           )}

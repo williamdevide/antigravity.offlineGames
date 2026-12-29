@@ -226,7 +226,7 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
         }
       } else if (b.kind === 'bonus') {
         ctx.fillStyle = '#713F12';
-        ctx.font = '900 10px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.font = '900 14px "Plus Jakarta Sans", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('+', b.x + b.w / 2, b.y + b.h / 2 + 0.5);
@@ -242,11 +242,11 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
       ctx.shadowBlur = 10;
       ctx.fillStyle = style.fill;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, POWERUP_RADIUS, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, POWERUP_RADIUS + 2, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.fillStyle = '#0F172A';
-      ctx.font = '900 9px "JetBrains Mono", monospace';
+      ctx.font = '900 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(style.label, p.x, p.y + 0.5);
@@ -490,8 +490,8 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
         <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2">
           <div className="milkfed-card flex min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border px-3 py-1.5 shadow-xs">
             <div className="min-w-0">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase">Pontos</div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase leading-tight">Pontos</div>
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {hud.score}
               </div>
             </div>
@@ -500,7 +500,7 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
               {[0, 1, 2].map((i) => (
                 <Heart
                   key={i}
-                  className={`h-4.5 w-4.5 ${
+                  className={`h-5 w-5 ${
                     i < hud.lives
                       ? 'fill-rose-500 text-rose-500'
                       : 'text-[var(--border-subtle)]'
@@ -510,8 +510,8 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
             </div>
 
             <div className="min-w-0 text-right">
-              <div className="milkfed-text-secondary text-[10px] font-bold uppercase">Recorde</div>
-              <div className="milkfed-text-primary font-mono text-base font-black leading-tight">
+              <div className="milkfed-text-secondary text-[13px] font-bold uppercase leading-tight">Recorde</div>
+              <div className="milkfed-text-primary font-mono text-base font-black tabular-nums leading-tight sm:text-lg">
                 {bestScore}
               </div>
             </div>
@@ -520,14 +520,14 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
           {(hud.wideSec > 0 || hud.laserSec > 0) && (
             <div className="flex shrink-0 items-center gap-1">
               {hud.wideSec > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-2 py-1 text-xs font-black text-white">
-                  <Maximize2 className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-2.5 py-1.5 font-mono text-sm font-black tabular-nums text-white">
+                  <Maximize2 className="h-3.5 w-3.5" />
                   {hud.wideSec}s
                 </span>
               )}
               {hud.laserSec > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-xl bg-rose-500 px-2 py-1 text-xs font-black text-white">
-                  <Zap className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-xl bg-rose-500 px-2.5 py-1.5 font-mono text-sm font-black tabular-nums text-white">
+                  <Zap className="h-3.5 w-3.5" />
                   {hud.laserSec}s
                 </span>
               )}
@@ -571,8 +571,8 @@ export function BrickBreakerGame({ difficulty, onBack }: BrickBreakerGameProps) 
               <span>Lançar Bola</span>
             </button>
           ) : (
-            <div className="milkfed-card milkfed-text-secondary inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+            <div className="milkfed-card milkfed-text-secondary inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-extrabold sm:text-sm">
+              <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
               <span>Arraste a raquete e colete bônus</span>
             </div>
           )}

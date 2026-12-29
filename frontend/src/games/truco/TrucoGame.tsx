@@ -59,7 +59,7 @@ function TrucoCardBack({
       <div className="flex h-full w-full flex-col items-center justify-center rounded-lg border border-amber-200/50 bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.22),transparent_70%)]">
         <span className="text-amber-300/90 text-sm sm:text-lg font-black">♦♣</span>
         {blindLabel && (
-          <span className="mt-1 rounded bg-amber-400/90 px-1 py-0.5 text-[9px] font-black text-slate-950">
+          <span className="mt-1 rounded bg-amber-400/95 px-1.5 py-0.5 text-xs leading-none font-black text-slate-950">
             CEGAS
           </span>
         )}
@@ -89,26 +89,28 @@ function TrucoCardFace({
         : 'h-26 w-[74px] sm:h-32 sm:w-[92px]';
 
   const content = (
-    <div
-      className={`relative overflow-hidden rounded-xl border-2 bg-white shadow-xl transition-all select-none ${sizeClass} ${
-        manilha
-          ? 'border-amber-400 ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)]'
-          : 'border-slate-200/95'
-      } ${
-        selectable
-          ? 'cursor-pointer hover:-translate-y-2 hover:shadow-2xl active:scale-95'
-          : ''
-      }`}
-    >
-      <img
-        src={getCardImageUrl(card.suit, card.rank)}
-        alt={`${getRankLabel(card.rank)}${getSuitSymbol(card.suit)}`}
-        draggable={false}
-        className="pointer-events-none h-full w-full object-fill"
-      />
+    <div className="relative select-none">
+      <div
+        className={`relative overflow-hidden rounded-xl border-2 bg-white shadow-xl transition-all select-none ${sizeClass} ${
+          manilha
+            ? 'border-amber-400 ring-2 ring-amber-300/80 shadow-[0_0_20px_rgba(251,191,36,0.55)]'
+            : 'border-slate-200/95'
+        } ${
+          selectable
+            ? 'cursor-pointer hover:-translate-y-2 hover:shadow-2xl active:scale-95'
+            : ''
+        }`}
+      >
+        <img
+          src={getCardImageUrl(card.suit, card.rank)}
+          alt={`${getRankLabel(card.rank)}${getSuitSymbol(card.suit)}`}
+          draggable={false}
+          className="pointer-events-none h-full w-full object-fill"
+        />
+      </div>
       {manilha && (
-        <div className="pointer-events-none absolute inset-x-0.5 top-0.5 flex items-center justify-center">
-          <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black tracking-tight text-slate-950 shadow-xs">
+        <div className="pointer-events-none absolute inset-x-0 -top-2.5 z-10 flex items-center justify-center">
+          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-xs leading-none font-black tracking-tight whitespace-nowrap text-slate-950 shadow-sm ring-1 ring-amber-200">
             {getManilhaSuitLabel(card.suit)}
           </span>
         </div>
@@ -133,7 +135,7 @@ function TrucoCardFace({
 }
 
 function RoundDot({ winner, index }: { winner?: TrucoRoundWinner; index: number }) {
-  const base = 'flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-black';
+  const base = 'flex h-7 w-7 items-center justify-center rounded-full border text-[13px] leading-none font-black';
   if (winner === 'player') {
     return (
       <span className={`${base} border-emerald-300 bg-emerald-500 text-white shadow-xs`} title={`Rodada ${index + 1}: Você`}>
@@ -392,25 +394,25 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                 😎
               </div>
               <div>
-                <div className="text-[10px] font-extrabold tracking-wider text-emerald-200/80 uppercase">
+                <div className="text-[13px] leading-tight font-extrabold tracking-wide text-emerald-200/90 uppercase">
                   Você
                 </div>
                 <div className="font-mono text-xl leading-none font-black text-white">
                   {state.playerScore}
-                  <span className="text-xs font-bold text-white/50">/{TRUCO_TARGET_SCORE}</span>
+                  <span className="text-[13px] font-bold text-white/60">/{TRUCO_TARGET_SCORE}</span>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col items-center gap-1">
               <div
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-black tracking-wide shadow-xs ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-black tracking-wide whitespace-nowrap shadow-xs ${
                   state.stake >= 3
                     ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-200/80'
                     : 'bg-white/15 text-amber-100'
                 }`}
               >
-                <Flame className="h-3.5 w-3.5" />
+                <Flame className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   Vale {state.stake} pt{state.stake > 1 ? 's' : ''}
                 </span>
@@ -424,12 +426,12 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
 
             <div className="flex items-center gap-2 text-right">
               <div>
-                <div className="text-[10px] font-extrabold tracking-wider text-rose-200/80 uppercase">
+                <div className="text-[13px] leading-tight font-extrabold tracking-wide text-rose-200/90 uppercase">
                   Bot
                 </div>
                 <div className="font-mono text-xl leading-none font-black text-white">
                   {state.botScore}
-                  <span className="text-xs font-bold text-white/50">/{TRUCO_TARGET_SCORE}</span>
+                  <span className="text-[13px] font-bold text-white/60">/{TRUCO_TARGET_SCORE}</span>
                 </div>
               </div>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/25 text-base font-black text-rose-200 ring-1 ring-rose-400/40">
@@ -451,10 +453,10 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                 </motion.div>
               ))}
               {state.botHand.length === 0 && (
-                <span className="py-4 text-xs font-bold text-white/45">Sem cartas na mão</span>
+                <span className="py-4 text-[13px] font-bold text-white/55">Sem cartas na mão</span>
               )}
             </div>
-            <div className="min-h-5 text-center text-xs font-bold text-emerald-100/90">
+            <div className="min-h-6 text-center text-sm font-extrabold text-emerald-50">
               {state.phase === 'mao_de_11_decision' && state.specialHand === 'mao_de_11_bot'
                 ? '🤖 Bot está avaliando as cartas da Mão de 11...'
                 : state.phase === 'awaiting_bet_response' && state.pendingBet?.by === 'player'
@@ -486,16 +488,16 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                   <TrucoCardFace card={state.vira} manilha={false} size="sm" />
                 </motion.div>
               </div>
-              <div className="rounded-xl border border-amber-300/45 bg-black/45 px-2 py-1 text-center backdrop-blur-xs">
-                <div className="text-[9px] font-extrabold tracking-wider text-amber-200/80 uppercase">
+              <div className="rounded-xl border border-amber-300/45 bg-black/50 px-2.5 py-1.5 text-center backdrop-blur-xs">
+                <div className="text-[13px] leading-tight font-extrabold tracking-wide whitespace-nowrap text-amber-100 uppercase">
                   Vira {getRankLabel(state.vira.rank)}
                   {getSuitSymbol(state.vira.suit)}
                 </div>
-                <div className="flex items-center justify-center gap-1 text-xs font-black text-amber-300">
-                  <Crown className="h-3.5 w-3.5" />
+                <div className="flex items-center justify-center gap-1 text-sm font-extrabold whitespace-nowrap text-amber-300">
+                  <Crown className="h-3.5 w-3.5 shrink-0" />
                   <span>Manilha {getRankLabel(state.manilhaRank)}</span>
                 </div>
-                <div className="text-[9px] font-bold text-white/70">♦ &lt; ♠ &lt; ♥ &lt; ♣</div>
+                <div className="text-[13px] leading-tight font-bold whitespace-nowrap text-white/85">♦ &lt; ♠ &lt; ♥ &lt; ♣</div>
               </div>
             </div>
 
@@ -503,8 +505,8 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
             <div className="flex flex-col items-center gap-2">
               <div className="flex min-h-[120px] items-center justify-center gap-3 sm:min-h-[140px] sm:gap-5">
                 {/* Carta do Bot na mesa */}
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-[10px] font-extrabold tracking-wider text-rose-200/85 uppercase">
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold tracking-wider text-rose-200 uppercase">
                     Bot
                   </span>
                   {latestTrickToShow.botCard ? (
@@ -521,15 +523,15 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                       />
                     </motion.div>
                   ) : (
-                    <div className="flex h-26 w-[74px] items-center justify-center rounded-xl border-2 border-dashed border-white/20 bg-black/15 text-xs font-bold text-white/30 sm:h-32 sm:w-[92px]">
+                    <div className="flex h-26 w-[74px] items-center justify-center rounded-xl border-2 border-dashed border-white/25 bg-black/15 text-[13px] font-bold text-white/40 sm:h-32 sm:w-[92px]">
                       —
                     </div>
                   )}
                 </div>
 
                 {/* Carta do Jogador na mesa */}
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-[10px] font-extrabold tracking-wider text-emerald-200/85 uppercase">
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold tracking-wider text-emerald-200 uppercase">
                     Você
                   </span>
                   {latestTrickToShow.playerCard ? (
@@ -546,7 +548,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                       />
                     </motion.div>
                   ) : (
-                    <div className="flex h-26 w-[74px] items-center justify-center rounded-xl border-2 border-dashed border-emerald-300/35 bg-emerald-950/25 text-xs font-bold text-emerald-200/45 sm:h-32 sm:w-[92px]">
+                    <div className="flex h-26 w-[74px] items-center justify-center rounded-xl border-2 border-dashed border-emerald-300/40 bg-emerald-950/25 px-1 text-center text-[13px] font-bold text-emerald-200/60 sm:h-32 sm:w-[92px]">
                       Sua carta
                     </div>
                   )}
@@ -564,7 +566,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.85, opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                className="relative z-20 mx-auto mb-1 inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-4 py-1.5 text-xs font-black tracking-wide text-white shadow-lg sm:text-sm"
+                className="relative z-20 mx-auto mb-1 inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-4 py-1.5 text-[15px] font-extrabold tracking-wide text-white shadow-lg sm:text-base"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>{state.bannerText}</span>
@@ -576,22 +578,22 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
           <div className="relative z-20 mb-2 flex min-h-12 items-center justify-center">
             {state.phase === 'mao_de_11_decision' && state.specialHand === 'mao_de_11_player' ? (
               <div className="flex w-full flex-col items-center gap-2 rounded-2xl border border-amber-300/60 bg-black/55 p-2.5 text-center backdrop-blur-xs">
-                <div className="flex items-center gap-1.5 text-xs font-black text-amber-300">
-                  <ShieldAlert className="h-4 w-4" />
+                <div className="flex items-center gap-1.5 text-sm font-extrabold text-amber-300">
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
                   <span>MÃO DE 11! Veja suas cartas abaixo e decida:</span>
                 </div>
                 <div className="flex w-full gap-2">
                   <button
                     type="button"
                     onClick={() => handlePlayerMaoDe11(true)}
-                    className="arcade-btn-3d flex-1 rounded-2xl border-b-emerald-800 bg-emerald-500 px-3 py-2.5 text-xs font-black text-white shadow-md sm:text-sm"
+                    className="arcade-btn-3d min-h-[44px] flex-1 rounded-2xl border-b-emerald-800 bg-emerald-500 px-3 py-2.5 text-[13px] font-black text-white shadow-md sm:text-sm"
                   >
                     Jogar valendo 3!
                   </button>
                   <button
                     type="button"
                     onClick={() => handlePlayerMaoDe11(false)}
-                    className="arcade-btn-3d flex-1 rounded-2xl border-b-rose-800 bg-rose-600 px-3 py-2.5 text-xs font-black text-white shadow-md sm:text-sm"
+                    className="arcade-btn-3d min-h-[44px] flex-1 rounded-2xl border-b-rose-800 bg-rose-600 px-3 py-2.5 text-[13px] font-black text-white shadow-md sm:text-sm"
                   >
                     Correr (Bot +1)
                   </button>
@@ -599,7 +601,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
               </div>
             ) : state.phase === 'awaiting_bet_response' && state.pendingBet?.by === 'bot' ? (
               <div className="flex w-full flex-col items-center gap-2 rounded-2xl border border-amber-300/70 bg-black/60 p-2.5 text-center backdrop-blur-xs">
-                <div className="text-xs font-black text-amber-300 sm:text-sm">
+                <div className="text-sm font-extrabold text-amber-300 sm:text-[15px]">
                   🔥 Bot gritou {getStakeCallLabel(state.pendingBet.toStake)} (vale{' '}
                   {state.pendingBet.toStake} pts)!
                 </div>
@@ -607,7 +609,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                   <button
                     type="button"
                     onClick={() => handlePlayerBetResponse('accept')}
-                    className="arcade-btn-3d flex-1 rounded-2xl border-b-emerald-800 bg-emerald-500 px-3 py-2.5 text-xs font-black text-white shadow-md sm:text-sm"
+                    className="arcade-btn-3d min-h-[44px] flex-1 rounded-2xl border-b-emerald-800 bg-emerald-500 px-3 py-2.5 text-[13px] font-black text-white shadow-md sm:text-sm"
                   >
                     ACEITAR ({state.pendingBet.toStake})
                   </button>
@@ -615,7 +617,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                     <button
                       type="button"
                       onClick={() => handlePlayerBetResponse('raise')}
-                      className="arcade-btn-3d flex-1 rounded-2xl border-b-amber-700 bg-amber-400 px-3 py-2.5 text-xs font-black text-slate-950 shadow-md sm:text-sm"
+                      className="arcade-btn-3d min-h-[44px] flex-1 rounded-2xl border-b-amber-700 bg-amber-400 px-3 py-2.5 text-[13px] font-black text-slate-950 shadow-md sm:text-sm"
                     >
                       {getStakeCallLabel(nextStakeForPlayer)} ({nextStakeForPlayer})
                     </button>
@@ -623,7 +625,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                   <button
                     type="button"
                     onClick={() => handlePlayerBetResponse('fold')}
-                    className="arcade-btn-3d flex-1 rounded-2xl border-b-rose-800 bg-rose-600 px-3 py-2.5 text-xs font-black text-white shadow-md sm:text-sm"
+                    className="arcade-btn-3d min-h-[44px] flex-1 rounded-2xl border-b-rose-800 bg-rose-600 px-3 py-2.5 text-[13px] font-black text-white shadow-md sm:text-sm"
                   >
                     CORRER (+{state.pendingBet.fromStake})
                   </button>
@@ -636,7 +638,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                   playFeel('tap');
                   setState((prev) => dealNextHand(prev));
                 }}
-                className="arcade-btn-3d inline-flex items-center gap-2 rounded-2xl border-b-amber-700 bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 shadow-lg"
+                className="arcade-btn-3d inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-b-amber-700 bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 shadow-lg"
               >
                 <Trophy className="h-4 w-4" />
                 <span>Próxima Mão</span>
@@ -647,7 +649,7 @@ export function TrucoGame({ difficulty, onBack }: TrucoGameProps) {
                   <button
                     type="button"
                     onClick={handlePlayerRaise}
-                    className="arcade-btn-3d inline-flex items-center gap-2 rounded-2xl border-b-[#B91C1C] bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 px-6 py-2.5 text-sm font-black tracking-wide text-white shadow-lg sm:text-base"
+                    className="arcade-btn-3d inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-b-[#B91C1C] bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 px-6 py-2.5 text-sm font-black tracking-wide text-white shadow-lg sm:text-base"
                   >
                     <Zap className="h-4 w-4 fill-current" />
                     <span>

@@ -320,13 +320,13 @@ export function WordSearchGame({ difficulty, onBack }: WordSearchGameProps) {
   const sec = elapsedSec % 60;
   const fontSizeClass =
     puzzle.cols >= 12
-      ? 'text-[12px] sm:text-sm'
+      ? 'text-[13px] sm:text-[15px]'
       : puzzle.cols >= 10
-        ? 'text-sm sm:text-base'
+        ? 'text-[15px] sm:text-base'
         : 'text-base sm:text-lg';
 
   return (
-    <div className="milkfed-bg relative flex h-[100dvh] w-full flex-col overflow-hidden">
+    <div className="milkfed-bg relative flex h-[100dvh] w-full flex-col overflow-hidden overflow-x-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.12),_transparent_55%)] dark:bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.12),_transparent_55%)]" />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
@@ -345,17 +345,17 @@ export function WordSearchGame({ difficulty, onBack }: WordSearchGameProps) {
         />
 
         {/* Tema + Prévia da seleção + Botão Dica */}
-        <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2">
+        <div className="mx-auto flex w-full max-w-md min-w-0 shrink-0 items-center justify-between gap-2 px-3 pt-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-black ${themeMeta.accentBg} ${themeMeta.accentText}`}
+            className={`inline-flex min-w-0 items-center gap-1.5 truncate rounded-2xl px-3 py-2 text-[13px] font-black sm:text-sm ${themeMeta.accentBg} ${themeMeta.accentText}`}
           >
-            <span>{puzzle.themeEmoji}</span>
-            <span>Tema: {puzzle.themeName}</span>
+            <span className="shrink-0">{puzzle.themeEmoji}</span>
+            <span className="truncate">Tema: {puzzle.themeName}</span>
           </span>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             {activeWordPreview && (
-              <span className="rounded-xl bg-indigo-600 px-2.5 py-1 font-mono text-xs font-black text-white shadow-xs">
+              <span className="rounded-xl bg-indigo-600 px-2.5 py-1.5 font-mono text-sm font-black text-white shadow-xs">
                 {activeWordPreview}
               </span>
             )}
@@ -364,9 +364,9 @@ export function WordSearchGame({ difficulty, onBack }: WordSearchGameProps) {
               data-wordsearch-hint-btn="true"
               onClick={handleHint}
               disabled={hintsLeft <= 0 || Boolean(result)}
-              className="flex min-h-[36px] items-center gap-1 rounded-2xl bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 shadow-xs active:scale-95 disabled:opacity-40"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 py-2 text-sm font-black text-slate-950 shadow-xs active:scale-95 disabled:opacity-40"
             >
-              <Lightbulb className="h-3.5 w-3.5" />
+              <Lightbulb className="h-4 w-4 shrink-0" />
               <span>Dica ({hintsLeft})</span>
             </button>
           </div>
@@ -462,13 +462,13 @@ export function WordSearchGame({ difficulty, onBack }: WordSearchGameProps) {
 
         {/* Lista de palavras do tema */}
         <footer className="pb-safe mx-auto w-full max-w-md shrink-0 px-3 pt-1">
-          <div className="milkfed-card rounded-2xl border p-2.5 shadow-xs">
-            <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
-              <span className="milkfed-text-secondary flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-amber-500" />
-                Arraste ou toque na 1ª e última letra
+          <div className="milkfed-card rounded-2xl border border-l-4 border-l-[#FF6B00] p-2.5 shadow-xs">
+            <div className="mb-2 flex items-center justify-between gap-2 text-[13px] font-bold">
+              <span className="milkfed-text-secondary flex min-w-0 items-center gap-1.5">
+                <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
+                <span className="leading-tight">Arraste ou toque na 1ª e última letra</span>
               </span>
-              <span className="milkfed-text-primary font-black">
+              <span className="milkfed-text-primary shrink-0 font-mono text-sm font-black">
                 {foundWords.length}/{puzzle.words.length}
               </span>
             </div>
@@ -481,13 +481,13 @@ export function WordSearchGame({ difficulty, onBack }: WordSearchGameProps) {
                     key={word.id}
                     data-ws-word={word.normalized}
                     data-ws-found={found ? 'true' : 'false'}
-                    className={`inline-flex items-center gap-1 rounded-xl border px-2 py-0.5 text-xs font-extrabold transition-all ${
+                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-sm font-extrabold transition-all ${
                       found
                         ? `${palette.chip} line-through opacity-85`
                         : 'milkfed-elevated milkfed-text-primary'
                     }`}
                   >
-                    {found && <Check className="h-3 w-3 shrink-0" />}
+                    {found && <Check className="h-3.5 w-3.5 shrink-0" />}
                     <span>{word.display}</span>
                   </span>
                 );

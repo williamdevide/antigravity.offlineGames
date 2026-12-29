@@ -523,19 +523,19 @@ export function AirHockeyGame({ difficulty, mode, onBack }: AirHockeyGameProps) 
           <div className="milkfed-card flex w-full items-center justify-between rounded-2xl border px-4 py-1.5 shadow-xs">
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-3.5 rounded-full bg-rose-500 shadow-xs" />
-              <span className="milkfed-text-secondary text-xs font-black uppercase">
+              <span className="milkfed-text-secondary text-sm font-black uppercase">
                 {mode === '2p' ? 'Vermelho' : 'Bot'}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-xl font-black">
+            <div className="flex items-center gap-2 font-mono text-2xl font-black tabular-nums">
               <span className="text-rose-500">{hud.p2}</span>
-              <span className="milkfed-text-secondary text-sm">×</span>
+              <span className="milkfed-text-secondary text-base">×</span>
               <span className="text-sky-500">{hud.p1}</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="milkfed-text-secondary text-xs font-black uppercase">
+              <span className="milkfed-text-secondary text-sm font-black uppercase">
                 {mode === '2p' ? 'Azul' : 'Você'}
               </span>
               <span className="h-3.5 w-3.5 rounded-full bg-sky-500 shadow-xs" />

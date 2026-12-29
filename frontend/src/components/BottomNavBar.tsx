@@ -76,7 +76,7 @@ export function BottomNavBar({
                   <span
                     data-daily-badge="true"
                     aria-label={`${dailyBadgeCount} recompensas prontas no Diário`}
-                    className="absolute -top-1.5 -right-2.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 py-px font-mono text-[9px] leading-tight font-black text-white shadow-xs ring-2 ring-[var(--surface-card)]"
+                    className="absolute -top-2 -right-3 inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 py-px font-mono text-xs leading-none font-black text-white shadow-xs ring-2 ring-[var(--surface-card)]"
                   >
                     {dailyBadgeCount > 99 ? '99+' : dailyBadgeCount}
                   </span>
@@ -84,16 +84,16 @@ export function BottomNavBar({
                 {showShopBadge && (
                   <span
                     aria-label={`${availableStars} estrelas disponíveis`}
-                    className="absolute -top-1.5 -right-3 inline-flex items-center gap-0.5 rounded-full bg-[#FF6B00] px-1 py-px font-mono text-[9px] leading-tight font-black text-white shadow-xs"
+                    className="absolute -top-2 -right-4 inline-flex items-center gap-0.5 rounded-full bg-[#FF6B00] px-1.5 py-px font-mono text-xs leading-none font-black text-white shadow-xs"
                   >
-                    <Star className="h-2 w-2 fill-amber-200 text-amber-200" />
+                    <Star className="h-2.5 w-2.5 fill-amber-200 text-amber-200" />
                     {availableStars > 99 ? '99+' : availableStars}
                   </span>
                 )}
               </span>
 
               <span
-                className={`relative z-10 text-[10px] leading-tight tracking-tight sm:text-[11px] ${
+                className={`relative z-10 text-xs leading-tight tracking-tight ${
                   isActive ? 'font-black' : 'font-bold'
                 }`}
               >

@@ -124,7 +124,7 @@ export function ProfileScreen({
               <h1 className="truncate text-base leading-tight font-black tracking-tight">
                 Meu Perfil
               </h1>
-              <p className="milkfed-text-secondary font-mono text-[11px] font-bold">
+              <p className="milkfed-text-secondary font-mono text-[13px] font-bold">
                 v{APP_VERSION} • 100% Offline
               </p>
             </div>
@@ -180,13 +180,13 @@ export function ProfileScreen({
               </div>
 
               <div className="relative z-10 min-w-0 flex-1 text-white">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-200 uppercase backdrop-blur-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[13px] font-black tracking-wider text-amber-200 uppercase backdrop-blur-xs">
                   Jogador Arcade
                 </span>
                 <h2 className="mt-1 truncate text-lg leading-tight font-black drop-shadow-xs">
                   {avatarItem?.name ?? 'Haruto Shonen'}
                 </h2>
-                <p className="truncate text-xs font-semibold text-white/85">
+                <p className="truncate text-[13px] font-semibold text-white/90">
                   {petItem
                     ? `Pet: ${petItem.name}`
                     : outfitItem
@@ -202,7 +202,7 @@ export function ProfileScreen({
                     triggerHaptic(10);
                     onOpenHouse();
                   }}
-                  className="arcade-btn-3d mt-2.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border-b-[#C2410C] bg-[#FF6B00] px-3 py-1.5 text-xs font-black text-white shadow-sm"
+                  className="arcade-btn-3d mt-2.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-b-[#C2410C] bg-[#FF6B00] px-3 py-1.5 text-[13px] font-black text-white shadow-sm"
                 >
                   <Home className="h-3.5 w-3.5" />
                   <span>Personalizar Casa</span>
@@ -217,7 +217,7 @@ export function ProfileScreen({
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {availableStars}
                 </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                <span className="milkfed-text-secondary mt-1 text-[13px] font-bold">
                   Estrelas
                 </span>
               </div>
@@ -227,7 +227,7 @@ export function ProfileScreen({
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {totalWins}
                 </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                <span className="milkfed-text-secondary mt-1 text-[13px] font-bold">
                   Vitórias
                 </span>
               </div>
@@ -237,7 +237,7 @@ export function ProfileScreen({
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {dailyStreak}d
                 </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                <span className="milkfed-text-secondary mt-1 text-[13px] font-bold">
                   Ofensiva
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function ProfileScreen({
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {entitlements.unlimitedEnergy ? '∞' : `${energy}/${MAX_ENERGY}`}
                 </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                <span className="milkfed-text-secondary mt-1 text-[13px] font-bold">
                   Energia
                 </span>
               </button>
@@ -275,7 +275,7 @@ export function ProfileScreen({
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {claimedAchievementIds.length}/{ACHIEVEMENTS_CATALOG.length}
                 </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                <span className="milkfed-text-secondary mt-1 text-[13px] font-bold">
                   Conquistas
                 </span>
               </button>
@@ -285,7 +285,7 @@ export function ProfileScreen({
                 <span className="mt-1 font-mono text-sm leading-none font-black">
                   {playedGamesCount}/{ALL_GAME_IDS.length}
                 </span>
-                <span className="milkfed-text-secondary mt-1 text-[10px] font-bold">
+                <span className="milkfed-text-secondary mt-1 text-[13px] font-bold">
                   Jogados
                 </span>
               </div>
@@ -301,7 +301,7 @@ export function ProfileScreen({
                   Tema Visual
                 </h2>
               </div>
-              <span className="milkfed-text-secondary text-[11px] font-bold">
+              <span className="milkfed-text-secondary text-[13px] font-bold">
                 4 estilos Milkfed
               </span>
             </div>
@@ -365,8 +365,8 @@ export function ProfileScreen({
 
                     <div className="mt-2 flex items-start justify-between gap-1.5">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-black">{opt.label}</p>
-                        <p className="milkfed-text-secondary truncate text-[10px] font-semibold">
+                        <p className="truncate text-[13px] font-black">{opt.label}</p>
+                        <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                           {opt.description}
                         </p>
                       </div>
@@ -406,15 +406,15 @@ export function ProfileScreen({
                   <CalendarCheck className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-black">Diário &amp; Conquistas</p>
-                  <p className="milkfed-text-secondary truncate text-xs font-semibold">
+                  <p className="truncate text-[15px] font-black">Diário &amp; Conquistas</p>
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                     Desafio do Dia, 3 missões, baú e 30 medalhas
                   </p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 {dailyBadgeCount > 0 && (
-                  <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 font-mono text-[10px] font-black text-white">
+                  <span className="inline-flex min-w-[22px] items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 font-mono text-[13px] font-black text-white">
                     {dailyBadgeCount}
                   </span>
                 )}
@@ -437,10 +437,10 @@ export function ProfileScreen({
                   <Volume2 className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-black">
+                  <p className="truncate text-[15px] font-black">
                     Configurações de Áudio &amp; Vibração
                   </p>
-                  <p className="milkfed-text-secondary truncate text-xs font-semibold">
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                     SFX, música chiptune, hápticos e temas
                   </p>
                 </div>
@@ -463,10 +463,10 @@ export function ProfileScreen({
                   <Code2 className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-black">
+                  <p className="truncate text-[15px] font-black">
                     Sobre Milkfed Devs &amp;&amp; Reqs Lords
                   </p>
-                  <p className="milkfed-text-secondary truncate text-xs font-semibold">
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                     Créditos, arquitetura offline e versão
                   </p>
                 </div>
@@ -489,10 +489,10 @@ export function ProfileScreen({
                   <FileText className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-black">
+                  <p className="truncate text-[15px] font-black">
                     Termos de Uso &amp; Privacidade
                   </p>
-                  <p className="milkfed-text-secondary truncate text-xs font-semibold">
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                     Zero rastreamento, 100% no seu dispositivo
                   </p>
                 </div>

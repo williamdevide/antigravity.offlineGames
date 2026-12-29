@@ -128,7 +128,7 @@ export function SettingsModal({
               <h2 className="text-xl font-black tracking-tight text-[var(--accent-strong)] uppercase">
                 Configurações
               </h2>
-              <p className="milkfed-text-secondary text-xs font-bold">
+              <p className="milkfed-text-secondary text-[13px] font-bold">
                 Salvo localmente no seu aparelho
               </p>
             </div>
@@ -145,7 +145,7 @@ export function SettingsModal({
                     <h3 className="milkfed-text-primary text-base font-extrabold leading-tight">
                       Aparência &amp; Temas
                     </h3>
-                    <p className="milkfed-text-secondary text-xs font-semibold">
+                    <p className="milkfed-text-secondary text-[13px] font-semibold">
                       4 paletas Milkfed de alto contraste
                     </p>
                   </div>
@@ -205,10 +205,10 @@ export function SettingsModal({
                       </div>
 
                       <div className="mt-2">
-                        <p className="milkfed-text-primary truncate text-xs font-black">
+                        <p className="milkfed-text-primary truncate text-[13px] font-black">
                           {opt.label}
                         </p>
-                        <p className="milkfed-text-secondary truncate text-[11px] font-semibold">
+                        <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                           {opt.description}
                         </p>
                       </div>
@@ -287,8 +287,8 @@ export function SettingsModal({
                   <div className="flex items-center gap-2.5">
                     <Music className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <div>
-                      <p className="milkfed-text-primary text-sm font-extrabold">Música</p>
-                      <p className="milkfed-text-secondary text-xs font-semibold">
+                      <p className="milkfed-text-primary text-[15px] font-extrabold">Música</p>
+                      <p className="milkfed-text-secondary text-[13px] font-semibold">
                         {musicVolume > 0 ? 'Trilha ativa' : 'Silenciada'}
                       </p>
                     </div>
@@ -309,8 +309,8 @@ export function SettingsModal({
                   <div className="flex items-center gap-2.5">
                     <Vibrate className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
                     <div>
-                      <p className="milkfed-text-primary text-sm font-extrabold">Vibração</p>
-                      <p className="milkfed-text-secondary text-xs font-semibold">
+                      <p className="milkfed-text-primary text-[15px] font-extrabold">Vibração</p>
+                      <p className="milkfed-text-secondary text-[13px] font-semibold">
                         Toque tátil
                       </p>
                     </div>
@@ -335,7 +335,7 @@ export function SettingsModal({
                   <span className="block font-mono text-2xl font-black text-[var(--accent-strong)]">
                     60
                   </span>
-                  <span className="milkfed-text-secondary block text-xs font-black tracking-wider uppercase">
+                  <span className="milkfed-text-secondary block text-[13px] font-black tracking-wider uppercase">
                     FPS
                   </span>
                 </div>
@@ -348,7 +348,7 @@ export function SettingsModal({
                   />
                 </div>
 
-                <div className="flex items-center gap-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
+                <div className="flex items-center gap-1 text-[13px] font-extrabold text-emerald-700 dark:text-emerald-400">
                   <ShieldCheck className="h-4 w-4" />
                   <span>PWA</span>
                 </div>
@@ -385,7 +385,7 @@ export function SettingsModal({
                 </button>
               </div>
 
-              <p className="milkfed-text-secondary text-center font-mono text-xs font-bold">
+              <p className="milkfed-text-secondary text-center font-mono text-[13px] font-bold">
                 Offline Arcade Games • v{APP_VERSION} • Milkfed Devs && Reqs Lords
               </p>
             </div>

@@ -416,7 +416,7 @@ export function LudoGame({
           triggerEventBanner('Bateu no centro e voltou!', 'bounce', false);
         } else if (moved.blockedByShield) {
           audioEngine.playPieceMove(false);
-          triggerEventBanner('🛡️ Dupla igual protegida!', 'shield', false);
+          triggerEventBanner('Dupla igual protegida!', 'shield', false);
         } else {
           audioEngine.playPieceMove(false);
         }
@@ -655,9 +655,9 @@ export function LudoGame({
       />
 
       {/* Barra dos jogadores + botão Velocidade 1×/2× */}
-      <div className="mx-auto flex w-full max-w-md shrink-0 items-center gap-1.5 px-3 pt-1.5">
+      <div className="mx-auto flex w-full max-w-md min-w-0 shrink-0 items-center gap-1.5 overflow-x-hidden px-3 pt-1.5">
         <div
-          className={`grid flex-1 gap-1.5 ${
+          className={`grid min-w-0 flex-1 gap-1.5 ${
             gameState.activePlayers.length === 2
               ? 'grid-cols-2'
               : gameState.activePlayers.length === 3
@@ -672,15 +672,15 @@ export function LudoGame({
             return (
               <div
                 key={c}
-                className={`flex items-center justify-between gap-1 rounded-xl border px-1.5 py-1 text-[11px] font-black transition-all ${
+                className={`flex min-w-0 items-center justify-between gap-1 rounded-xl border px-1.5 py-1.5 text-xs font-black transition-all ${
                   isTurn
                     ? 'border-[#FF6B00] bg-white shadow-sm ring-2 ring-[#FF6B00]/40 dark:bg-slate-900'
-                    : 'border-slate-200 bg-white/75 opacity-75 dark:border-slate-800 dark:bg-slate-900/60'
+                    : 'border-slate-200 bg-white/75 opacity-80 dark:border-slate-800 dark:bg-slate-900/60'
                 }`}
               >
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: info.fill }} />
                 <span className="truncate">{getSeatLabel(c)}</span>
-                <span className="shrink-0">{homeCount}/4</span>
+                <span className="shrink-0 font-mono tabular-nums">{homeCount}/4</span>
               </div>
             );
           })}
@@ -694,7 +694,7 @@ export function LudoGame({
             setLudoFastMode(!ludoFastMode);
           }}
           title="Alternar velocidade das animações e robôs"
-          className={`flex min-h-[30px] shrink-0 items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-black transition-all active:scale-95 ${
+          className={`flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1 text-[13px] font-black transition-all active:scale-95 ${
             ludoFastMode
               ? 'border-[#FF6B00] bg-amber-100 text-[#C2410C] dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
               : 'border-slate-300 bg-white/85 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
@@ -1081,7 +1081,7 @@ export function LudoGame({
                 className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center px-3"
               >
                 <span
-                  className={`rounded-full px-3.5 py-1 text-xs font-black uppercase shadow-lg ring-2 ring-white/80 ${
+                  className={`rounded-full px-3.5 py-1 text-sm font-black uppercase shadow-lg ring-2 ring-white/80 ${
                     feedbackBanner.tone === 'capture'
                       ? 'bg-rose-600 text-white'
                       : feedbackBanner.tone === 'shield'
@@ -1104,10 +1104,10 @@ export function LudoGame({
         <div className="milkfed-card flex min-h-[54px] flex-1 items-center gap-2 rounded-2xl border px-3.5 py-2">
           <Star className="h-4.5 w-4.5 shrink-0 fill-amber-400 text-amber-500" />
           <div className="min-w-0">
-            <p className={`text-xs font-black uppercase ${COLOR_INFO[activeColor].text}`}>
+            <p className={`text-sm font-black uppercase ${COLOR_INFO[activeColor].text}`}>
               Vez: {COLOR_INFO[activeColor].name} ({getSeatLabel(activeColor)})
             </p>
-            <p className="truncate text-xs font-bold text-[#5F524C] dark:text-slate-300">
+            <p className="truncate text-[13px] font-bold text-[#5F524C] dark:text-slate-300">
               {animToken ? 'Movendo peça...' : gameState.statusText}
             </p>
           </div>

@@ -11,9 +11,9 @@ interface BackgammonCheckerProps {
 }
 
 const CHECKER_SIZE_CLASSES = {
-  sm: 'h-3.5 w-3.5 text-[8px]',
-  md: 'h-6 w-6 sm:h-7 sm:w-7 text-[10px]',
-  lg: 'h-8 w-8 text-[11px]',
+  sm: 'h-3.5 w-3.5 text-xs',
+  md: 'h-6 w-6 sm:h-7 sm:w-7 text-xs',
+  lg: 'h-8 w-8 text-[13px]',
 } as const;
 
 /**
@@ -230,7 +230,7 @@ export function DiceRollStage({
               initial={{ opacity: 0, y: 6, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0 }}
-              className={`mt-2 rounded-full px-3 py-1 text-xs font-black tracking-wide uppercase shadow-lg ${
+              className={`mt-2 rounded-full px-3.5 py-1 text-[13px] font-black tracking-wide uppercase shadow-lg sm:text-sm ${
                 isDoubles
                   ? 'bg-[#FFE600] text-[#29170B]'
                   : 'bg-[#1E293B]/95 text-amber-100 ring-1 ring-amber-300/40'

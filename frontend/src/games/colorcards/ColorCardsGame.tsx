@@ -123,10 +123,10 @@ function ColorCardTile({
       </div>
 
       {/* Cantos */}
-      <span className="pointer-events-none absolute top-1 left-1.5 text-[11px] leading-none font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] sm:text-xs">
+      <span className="pointer-events-none absolute top-1 left-1.5 text-[13px] leading-none font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] sm:text-sm">
         {symbol}
       </span>
-      <span className="pointer-events-none absolute right-1.5 bottom-1 rotate-180 text-[11px] leading-none font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] sm:text-xs">
+      <span className="pointer-events-none absolute right-1.5 bottom-1 rotate-180 text-[13px] leading-none font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] sm:text-sm">
         {symbol}
       </span>
 
@@ -139,7 +139,7 @@ function ColorCardTile({
             <span className="bg-amber-400" />
             <span className="bg-emerald-500" />
           </div>
-          <span className="mt-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[11px] leading-none font-black text-white">
+          <span className="mt-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[13px] leading-none font-black text-white">
             {card.value === 'wild4' ? '+4' : 'COR'}
           </span>
         </div>
@@ -422,19 +422,19 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
               return (
                 <div
                   key={bot.id}
-                  className={`relative flex flex-1 flex-col items-center rounded-2xl border px-2.5 py-2 transition-all ${
+                  className={`relative flex min-w-0 flex-1 flex-col items-center rounded-2xl border px-2 py-2 transition-all ${
                     isTurn
                       ? 'border-amber-300 bg-slate-800/95 shadow-[0_0_18px_rgba(251,191,36,0.35)]'
                       : 'border-white/10 bg-slate-900/75'
                   }`}
                 >
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex min-w-0 items-center gap-1.5">
                     <span className="text-lg">{bot.avatarEmoji}</span>
-                    <span className="text-xs font-black text-white sm:text-sm">{bot.name}</span>
+                    <span className="truncate text-[13px] font-black text-white sm:text-sm">{bot.name}</span>
                   </div>
                   <div className="mt-1 flex items-center gap-1">
                     <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-xs font-black ${
+                      className={`rounded-full px-2 py-0.5 font-mono text-[13px] font-black ${
                         bot.hand.length === 1
                           ? 'bg-rose-500 text-white animate-pulse'
                           : 'bg-white/15 text-slate-100'
@@ -444,7 +444,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                     </span>
                   </div>
                   {bot.hand.length === 1 && bot.calledLastCard && (
-                    <span className="mt-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                    <span className="mt-1 rounded-full bg-amber-400 px-2 py-0.5 text-[13px] font-black text-slate-950">
                       ÚLTIMA!
                     </span>
                   )}
@@ -452,7 +452,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                     <button
                       type="button"
                       onClick={() => handleCatchBot(playerIdx)}
-                      className="mt-1 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white shadow-sm animate-bounce"
+                      className="mt-1 flex min-h-[44px] items-center justify-center rounded-full bg-rose-500 px-3 py-1 text-[13px] font-black text-white shadow-sm animate-bounce"
                     >
                       PEGAR! (+2)
                     </button>
@@ -466,7 +466,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
           <div className="relative my-auto flex flex-col items-center justify-center gap-3 py-1">
             {/* Indicador de Direção e Cor Ativa */}
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/80 px-3 py-1 text-xs font-extrabold text-slate-200">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-900/80 px-3 py-1 text-[13px] font-extrabold text-slate-100">
                 {state.direction === 1 ? (
                   <RefreshCw className="h-3.5 w-3.5 text-sky-400" />
                 ) : (
@@ -476,7 +476,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
               </div>
 
               <div
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-black shadow-xs ${activeColorStyle.pill}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-black shadow-xs ${activeColorStyle.pill}`}
               >
                 <span>Cor ativa: {COLOR_LABELS_PT[state.activeColor]}</span>
               </div>
@@ -506,12 +506,12 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                     <span className="bg-amber-400" />
                     <span className="bg-emerald-500" />
                   </div>
-                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-black text-white">
-                    <Layers className="h-3 w-3" />
+                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[13px] font-black text-white">
+                    <Layers className="h-3.5 w-3.5" />
                     {state.drawPile.length}
                   </span>
                 </motion.button>
-                <span className="text-[11px] font-extrabold text-slate-300">
+                <span className="text-[13px] font-extrabold text-slate-200">
                   {isHumanTurn && !humanHasPlayable && !state.hasDrawnThisTurn
                     ? 'Toque p/ Comprar!'
                     : 'Comprar'}
@@ -532,7 +532,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                     </motion.div>
                   </AnimatePresence>
                 </div>
-                <span className="text-[11px] font-extrabold text-slate-300">Mesa</span>
+                <span className="text-[13px] font-extrabold text-slate-200">Mesa</span>
               </div>
             </div>
 
@@ -545,14 +545,14 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                     initial={{ scale: 0.75, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-3.5 py-1 text-xs font-black text-white shadow-md"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 px-3.5 py-1 text-[15px] font-extrabold text-white shadow-md"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-4 w-4" />
                     <span>{state.bannerText}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
-              <p className="max-w-md text-xs font-bold text-slate-300 sm:text-sm">
+              <p className="max-w-md text-sm font-extrabold text-slate-100 sm:text-[15px]">
                 {state.lastActionText}
               </p>
             </div>
@@ -578,7 +578,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
               <button
                 type="button"
                 onClick={handlePassAfterDraw}
-                className="arcade-btn-3d inline-flex items-center gap-1.5 rounded-2xl border-b-slate-800 bg-slate-600 px-4 py-2 text-xs font-black text-white shadow-md sm:text-sm"
+                className="arcade-btn-3d inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border-b-slate-800 bg-slate-600 px-4 py-2 text-[13px] font-black text-white shadow-md sm:text-sm"
               >
                 <SkipForward className="h-4 w-4" />
                 <span>Passar Vez</span>
@@ -587,7 +587,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
 
             {!showLastCardButton && !(isHumanTurn && state.hasDrawnThisTurn) && (
               <div
-                className={`rounded-full px-3.5 py-1 text-xs font-black ${
+                className={`rounded-full px-3.5 py-1 text-sm font-extrabold ${
                   isHumanTurn
                     ? 'bg-emerald-500/25 text-emerald-300 ring-1 ring-emerald-400/50'
                     : 'bg-white/10 text-slate-300'
@@ -604,10 +604,10 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
 
           {/* Mão do Jogador */}
           <div className="pb-safe relative flex w-full flex-col rounded-3xl border border-white/10 bg-slate-900/75 px-2 pt-3 pb-2 backdrop-blur-xs">
-            <div className="mb-1 flex items-center justify-between px-2 text-[11px] font-extrabold text-slate-300">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-1 px-2 text-[13px] font-extrabold text-slate-200">
               <span>Sua Mão ({human?.hand.length ?? 0})</span>
               {human?.calledLastCard && (
-                <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[13px] font-black text-slate-950">
                   ÚLTIMA AVISADA!
                 </span>
               )}
@@ -646,7 +646,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                 className="w-full max-w-xs rounded-3xl border border-white/20 bg-slate-900 p-5 text-center shadow-2xl"
               >
                 <h2 className="text-xl font-black text-white">Escolha a Nova Cor</h2>
-                <p className="mt-1 text-xs font-semibold text-slate-300">
+                <p className="mt-1 text-[13px] font-semibold text-slate-200">
                   Toque na cor que vai dominar a mesa
                 </p>
 
@@ -671,7 +671,7 @@ export function ColorCardsGame({ difficulty, onBack }: ColorCardsGameProps) {
                     playFeel('tap');
                     setState((prev) => cancelWildColorSelection(prev));
                   }}
-                  className="mt-4 w-full rounded-2xl border border-white/15 bg-white/10 py-2.5 text-xs font-extrabold text-slate-200 hover:bg-white/15"
+                  className="mt-4 min-h-[44px] w-full rounded-2xl border border-white/15 bg-white/10 py-2.5 text-sm font-extrabold text-slate-100 hover:bg-white/15"
                 >
                   Cancelar
                 </button>

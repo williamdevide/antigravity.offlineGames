@@ -233,31 +233,31 @@ export function ReversiGame({ difficulty, mode, onBack }: ReversiGameProps) {
 
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-x-hidden overflow-y-auto px-2.5 py-2.5 sm:gap-3">
         {/* Placar de discos */}
-        <div className="milkfed-card flex w-full max-w-[440px] items-center justify-between rounded-2xl border px-3 py-2">
+        <div className="milkfed-card flex w-full max-w-[440px] items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-2">
           <div
-            className={`flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs font-black ${
+            className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-black ${
               isBlackTurn
                 ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950'
                 : 'milkfed-text-secondary opacity-70'
             }`}
           >
-            <span className="h-4 w-4 rounded-full border border-slate-500 bg-slate-950" />
-            <span>{mode === '1p' ? 'Você' : 'J1'}: {counts.black}</span>
+            <span className="h-4 w-4 shrink-0 rounded-full border border-slate-500 bg-slate-950" />
+            <span>{mode === '1p' ? 'Você' : 'J1'}: <span className="font-mono tabular-nums">{counts.black}</span></span>
           </div>
 
-          <span className="milkfed-text-secondary text-xs font-extrabold">
+          <span className="milkfed-text-secondary text-[13px] font-extrabold">
             {aiThinking ? 'Bot pensando...' : `${validMovesMap.size} opções`}
           </span>
 
           <div
-            className={`flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs font-black ${
+            className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-black ${
               !isBlackTurn
                 ? 'bg-slate-200 text-slate-950 ring-2 ring-slate-400'
                 : 'milkfed-text-secondary opacity-70'
             }`}
           >
-            <span className="h-4 w-4 rounded-full border border-slate-400 bg-white" />
-            <span>{mode === '1p' ? 'Bot' : 'J2'}: {counts.white}</span>
+            <span className="h-4 w-4 shrink-0 rounded-full border border-slate-400 bg-white" />
+            <span>{mode === '1p' ? 'Bot' : 'J2'}: <span className="font-mono tabular-nums">{counts.white}</span></span>
           </div>
         </div>
 
@@ -267,7 +267,7 @@ export function ReversiGame({ difficulty, mode, onBack }: ReversiGameProps) {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="rounded-full bg-slate-900/90 px-4 py-1.5 text-xs font-bold text-white shadow-md dark:bg-amber-400 dark:text-slate-950"
+              className="rounded-full bg-slate-900/90 px-4 py-1.5 text-sm font-extrabold text-white shadow-md dark:bg-amber-400 dark:text-slate-950"
             >
               {toast}
             </motion.div>
@@ -311,7 +311,7 @@ export function ReversiGame({ difficulty, mode, onBack }: ReversiGameProps) {
                   )}
 
                   {cell === 0 && canPlayHere && (
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-300/80 text-[9px] font-black text-slate-950 shadow-xs sm:h-5 sm:w-5 sm:text-[10px]">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-300/90 font-mono text-xs font-black text-slate-950 tabular-nums shadow-xs sm:h-6 sm:w-6">
                       {flipCount}
                     </span>
                   )}

@@ -169,7 +169,7 @@ export function GameResultModal({
             <h2 className="milkfed-text-primary mt-3 text-2xl font-black">
               {title}
             </h2>
-            <p className="milkfed-text-secondary mt-1 text-sm font-semibold leading-snug">
+            <p className="milkfed-text-secondary mt-1 text-[15px] leading-snug font-semibold">
               {subtitle}
             </p>
 
@@ -201,7 +201,7 @@ export function GameResultModal({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35 }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-black text-amber-900 sm:text-sm dark:bg-amber-950/70 dark:text-amber-300"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-[13px] font-black text-amber-900 sm:text-sm dark:bg-amber-950/70 dark:text-amber-300"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>+{stars} Estrelas acumuladas para Brindes</span>
@@ -213,7 +213,7 @@ export function GameResultModal({
               <div className="mt-3 flex justify-center">
                 <div
                   data-lost-stars-badge="true"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-black text-emerald-700 sm:text-sm dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-[13px] font-black text-emerald-700 sm:text-sm dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   <span>Suas estrelas estão protegidas! ⭐</span>
@@ -228,7 +228,7 @@ export function GameResultModal({
                     key={st.label}
                     className="milkfed-muted rounded-2xl border p-2.5"
                   >
-                    <div className="milkfed-text-secondary text-xs font-bold">
+                    <div className="milkfed-text-secondary text-[13px] font-bold">
                       {st.label}
                     </div>
                     <div className="milkfed-text-primary mt-0.5 font-mono text-base font-black">

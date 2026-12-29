@@ -193,19 +193,19 @@ export function Connect4Game({ difficulty, mode, onBack }: Connect4GameProps) {
 
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-x-hidden overflow-y-auto px-3 py-3">
         {/* Indicador de turno */}
-        <div className="milkfed-card flex w-full max-w-[440px] items-center justify-between rounded-2xl border px-3.5 py-2">
+        <div className="milkfed-card flex w-full max-w-[440px] items-center justify-between gap-2 rounded-2xl border px-3 py-2">
           <div
-            className={`flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs font-black transition-opacity ${
+            className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-black transition-opacity ${
               isJ1Turn
-                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
-                : 'milkfed-text-secondary opacity-60'
+                ? 'bg-rose-100 text-rose-800 ring-2 ring-rose-400/70 dark:bg-rose-950/70 dark:text-rose-200'
+                : 'milkfed-text-secondary opacity-65'
             }`}
           >
             <span className="h-3.5 w-3.5 rounded-full bg-rose-500 ring-2 ring-rose-300" />
             <span>{mode === '1p' ? 'Você' : 'J1'}</span>
           </div>
 
-          <span className="milkfed-text-secondary text-xs font-extrabold">
+          <span className="milkfed-text-secondary text-[13px] font-extrabold">
             {aiThinking
               ? 'Bot pensando...'
               : gameState.status === 'playing'
@@ -214,10 +214,10 @@ export function Connect4Game({ difficulty, mode, onBack }: Connect4GameProps) {
           </span>
 
           <div
-            className={`flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs font-black transition-opacity ${
+            className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-black transition-opacity ${
               !isJ1Turn
-                ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
-                : 'milkfed-text-secondary opacity-60'
+                ? 'bg-amber-100 text-amber-900 ring-2 ring-amber-400/70 dark:bg-amber-950/70 dark:text-amber-200'
+                : 'milkfed-text-secondary opacity-65'
             }`}
           >
             <span className="h-3.5 w-3.5 rounded-full bg-amber-400 ring-2 ring-amber-200" />

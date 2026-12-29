@@ -243,28 +243,31 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
           onRestart={() => resetGame(state.level)}
         />
 
-        <main className="mx-auto flex min-h-0 w-full max-w-lg min-w-0 flex-1 flex-col justify-between gap-2 overflow-y-auto px-2.5 py-2">
-          {/* Pista ativa no topo */}
-          <div className="milkfed-card flex items-center gap-2 rounded-2xl border p-2 shadow-xs">
+        <main className="mx-auto flex min-h-0 w-full max-w-lg min-w-0 flex-1 flex-col justify-between gap-2 overflow-x-hidden overflow-y-auto px-2.5 py-2">
+          {/* Card editorial da pista ativa no topo */}
+          <div className="milkfed-elevated flex items-center gap-2 rounded-2xl border border-l-4 border-l-[#FF6B00] p-2.5 shadow-sm">
             <button
               type="button"
               onClick={() => handleCycleClue(-1)}
               aria-label="Pista anterior"
-              className="milkfed-elevated milkfed-text-primary flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-b-2 active:scale-95"
+              className="milkfed-muted milkfed-text-primary flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-b-2 active:scale-95"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4.5 w-4.5" />
             </button>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="shrink-0 rounded-md bg-indigo-600 px-1.5 py-0.5 text-[10px] font-black text-white uppercase">
-                  {activeWord?.number} {activeWord?.direction === 'H' ? 'Horizontal' : 'Vertical'}
+                <span
+                  aria-label={`${activeWord?.number} ${activeWord?.direction === 'H' ? 'Horizontal' : 'Vertical'}`}
+                  className="shrink-0 rounded-md bg-indigo-600 px-2 py-0.5 text-xs font-black text-white uppercase"
+                >
+                  {activeWord?.number}{activeWord?.direction}
                 </span>
-                <span className="milkfed-text-secondary truncate text-[10px] font-bold uppercase">
+                <span className="milkfed-text-secondary truncate text-[13px] font-bold uppercase">
                   {state.puzzle.theme} • {progressPct}%
                 </span>
               </div>
-              <p className="milkfed-text-primary mt-0.5 line-clamp-2 text-xs font-extrabold leading-tight sm:text-sm">
+              <p className="milkfed-text-primary mt-1 line-clamp-3 text-[15px] leading-snug font-extrabold sm:text-base">
                 {activeWord?.clue}
               </p>
             </div>
@@ -273,16 +276,16 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
               type="button"
               onClick={() => handleCycleClue(1)}
               aria-label="Próxima pista"
-              className="milkfed-elevated milkfed-text-primary flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-b-2 active:scale-95"
+              className="milkfed-muted milkfed-text-primary flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-b-2 active:scale-95"
             >
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4.5 w-4.5" />
             </button>
           </div>
 
           {/* Grade das palavras cruzadas */}
           <div className="flex min-h-0 flex-1 items-center justify-center py-0.5">
             <div
-              className="milkfed-card grid w-full max-w-[366px] gap-[2px] rounded-2xl border-2 border-slate-800/80 bg-slate-900 p-1.5 shadow-xl dark:border-slate-600"
+              className="milkfed-card grid w-full max-w-[370px] gap-[2px] rounded-2xl border-2 border-slate-800/80 bg-slate-900 p-1.5 shadow-xl dark:border-slate-600"
               style={{
                 gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
               }}
@@ -332,15 +335,15 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
                       }}
                       aria-label={`Linha ${r + 1}, coluna ${c + 1}${val ? `, letra ${val}` : ''}`}
                       className={`relative flex aspect-square min-w-0 items-center justify-center rounded-[5px] font-mono font-black transition-colors focus:outline-none ${cellClasses} ${
-                        gridCols >= 8 ? 'text-sm sm:text-base' : 'text-base sm:text-lg'
+                        gridCols >= 8 ? 'text-[15px] sm:text-base' : 'text-lg sm:text-xl'
                       }`}
                     >
                       {num !== null && (
-                        <span className="pointer-events-none absolute top-[1px] left-[2px] font-sans text-[8px] leading-none font-black text-slate-600 sm:text-[9px]">
+                        <span className="pointer-events-none absolute top-[1px] left-[2px] font-sans text-xs leading-none font-black text-slate-700">
                           {num}
                         </span>
                       )}
-                      <span>{val}</span>
+                      <span className={num !== null ? 'translate-y-[3px]' : ''}>{val}</span>
                     </button>
                   );
                 }),
@@ -356,7 +359,7 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
                 playFeel('tap');
                 setState((curr) => ({ ...curr, showErrors: !curr.showErrors }));
               }}
-              className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3 text-xs font-black shadow-xs active:scale-95 ${
+              className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3 text-sm font-black shadow-xs active:scale-95 ${
                 state.showErrors
                   ? 'border-rose-600 bg-rose-500 text-white'
                   : 'milkfed-elevated milkfed-text-primary'
@@ -366,8 +369,8 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
               <span>{state.showErrors ? 'Ocultar Erros' : 'Validar'}</span>
             </button>
 
-            <div className="milkfed-card flex min-h-[44px] items-center gap-1 rounded-2xl border px-2.5 text-xs font-black">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <div className="milkfed-card flex min-h-[44px] items-center gap-1.5 rounded-2xl border px-3 text-sm font-black">
+              <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />
               <span className="milkfed-text-primary font-mono">
                 {boardProgress.completedWordIds.length}/{state.puzzle.words.length}
               </span>
@@ -377,7 +380,7 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
               type="button"
               onClick={handleHint}
               disabled={state.hintsLeft <= 0}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3 text-xs font-black shadow-xs active:scale-95 disabled:opacity-45"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-3 text-sm font-black shadow-xs active:scale-95 disabled:opacity-45"
             >
               <Lightbulb className="h-4 w-4 text-amber-500" />
               <span>Dica ({state.hintsLeft})</span>
@@ -399,9 +402,9 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
                         type="button"
                         onClick={handleBackspace}
                         aria-label="Apagar letra"
-                        className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[48px] items-center justify-center rounded-xl border-b-2 border-slate-300 shadow-xs active:scale-95 dark:border-slate-600"
+                        className="milkfed-elevated milkfed-text-primary flex min-h-[46px] min-w-[48px] items-center justify-center rounded-xl border-b-2 border-slate-300 shadow-xs active:scale-95 dark:border-slate-600"
                       >
-                        <Delete className="h-4 w-4" />
+                        <Delete className="h-4.5 w-4.5" />
                       </button>
                     );
                   }
@@ -411,7 +414,7 @@ export function CrosswordGame({ difficulty, onBack }: CrosswordGameProps) {
                       type="button"
                       onClick={() => handleLetter(key)}
                       aria-label={`Digitar ${key}`}
-                      className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-xl border-b-2 border-slate-300 font-mono text-sm font-black shadow-xs active:scale-95 dark:border-slate-600"
+                      className="milkfed-elevated milkfed-text-primary flex min-h-[46px] min-w-0 flex-1 items-center justify-center rounded-xl border-b-2 border-slate-300 font-mono text-[15px] font-black shadow-xs active:scale-95 sm:text-base dark:border-slate-600"
                     >
                       {key}
                     </button>

@@ -259,8 +259,8 @@ export function FlowGame({ difficulty, onBack }: FlowGameProps) {
       <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col items-center justify-between gap-2.5 px-3 py-3 pb-safe">
         {/* Status de Tubos & Cobertura */}
         <section className="grid w-full grid-cols-3 gap-2">
-          <div className="milkfed-card rounded-2xl border px-2.5 py-2 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+          <div className="milkfed-card rounded-2xl border px-2 py-2 text-center shadow-xs">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">
               Tubos
             </div>
             <div className="milkfed-text-primary font-mono text-base font-black">
@@ -268,8 +268,8 @@ export function FlowGame({ difficulty, onBack }: FlowGameProps) {
             </div>
           </div>
 
-          <div className="milkfed-card rounded-2xl border px-2.5 py-2 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+          <div className="milkfed-card rounded-2xl border px-2 py-2 text-center shadow-xs">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">
               Grade
             </div>
             <div className="font-mono text-base font-black text-emerald-600 dark:text-emerald-400">
@@ -277,8 +277,8 @@ export function FlowGame({ difficulty, onBack }: FlowGameProps) {
             </div>
           </div>
 
-          <div className="milkfed-card rounded-2xl border px-2.5 py-2 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+          <div className="milkfed-card rounded-2xl border px-2 py-2 text-center shadow-xs">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">
               Jogadas
             </div>
             <div className="milkfed-text-primary font-mono text-base font-black">{moves}</div>
@@ -424,8 +424,8 @@ export function FlowGame({ difficulty, onBack }: FlowGameProps) {
             </button>
           </div>
 
-          <p className="milkfed-text-secondary flex items-center justify-center gap-1 text-center text-[11px] font-semibold">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+          <p className="milkfed-text-secondary flex items-center justify-center gap-1.5 text-center text-[13px] leading-snug font-semibold">
+            <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
             <span>Ligue todos os pares de cores cobrindo 100% da grade</span>
           </p>
         </section>

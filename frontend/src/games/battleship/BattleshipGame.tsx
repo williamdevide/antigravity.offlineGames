@@ -980,7 +980,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 audioEngine.playTap();
                 setAiTimeMenuOpen((prev) => !prev);
               }}
-              className={`flex h-8 items-center gap-0.5 rounded-xl border px-1.5 text-[11px] font-extrabold active:scale-95 sm:h-9 sm:gap-1 sm:px-2 sm:text-xs ${
+              className={`flex h-9 items-center gap-1 rounded-xl border px-2.5 text-[13px] font-extrabold active:scale-95 sm:h-10 ${
                 aiTimeMenuOpen
                   ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950/70 dark:text-blue-200'
                   : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -1001,7 +1001,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
               className="fixed inset-0 z-30 cursor-default bg-transparent"
             />
             <div className="absolute top-14 right-3 z-40 w-52 rounded-2xl border border-slate-200 bg-white/98 p-2.5 shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/98">
-              <p className="mb-2 text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+              <p className="mb-2 text-[13px] font-extrabold text-slate-700 dark:text-slate-200">
                 Tempo da jogada da IA
               </p>
               <div className="grid grid-cols-5 gap-1">
@@ -1016,7 +1016,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       setAiTimeMenuOpen(false);
                       setStatusMsg(`Tempo da jogada da IA definido para ${sec}s.`);
                     }}
-                    className={`rounded-xl py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
+                    className={`min-h-[40px] rounded-xl py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
                       battleshipAiTurnSeconds === sec
                         ? 'bg-blue-600 text-white shadow-xs'
                         : 'border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -1032,9 +1032,9 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
       </div>
 
       {/* Faixa de status tático + Zoom rápido */}
-      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-2 pt-1.5 sm:px-3">
+      <div className="mx-auto flex w-full max-w-md min-w-0 shrink-0 items-center justify-between gap-2 overflow-x-hidden px-2 pt-1.5 sm:px-3">
         <span
-          className={`truncate rounded-full px-3 py-1 text-xs font-bold shadow-xs backdrop-blur-xs ${
+          className={`min-w-0 truncate rounded-full px-3 py-1 text-[13px] font-black shadow-xs backdrop-blur-xs sm:text-sm ${
             turn === 'player'
               ? 'bg-white/95 text-sky-900 dark:bg-slate-900/95 dark:text-sky-300'
               : 'bg-amber-100/95 text-amber-900 dark:bg-amber-950/90 dark:text-amber-300'
@@ -1043,13 +1043,13 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           {statusMsg}
         </span>
 
-        <div className="flex shrink-0 items-center gap-1 rounded-full border border-slate-200/80 bg-white/95 px-2 py-0.5 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/95">
+        <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-slate-200/80 bg-white/95 px-1.5 py-0.5 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/95">
           <button
             type="button"
             aria-label="Diminuir zoom"
             onClick={() => applyZoom(zoom - 0.45)}
             disabled={zoom <= MIN_ZOOM}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -1057,7 +1057,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
             type="button"
             aria-label="Resetar zoom"
             onClick={resetCamera}
-            className="px-1 text-xs font-extrabold text-slate-700 dark:text-slate-200"
+            className="px-1 font-mono text-[13px] font-black text-slate-700 tabular-nums dark:text-slate-200"
           >
             {zoom.toFixed(1)}×
           </button>
@@ -1066,7 +1066,7 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
             aria-label="Aumentar zoom"
             onClick={() => applyZoom(zoom + 0.45)}
             disabled={zoom >= MAX_ZOOM}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 disabled:opacity-35 dark:text-slate-300"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -1138,19 +1138,19 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                       variant="player"
                     />
                   </div>
-                  <span className="mt-0.5 w-full truncate text-[10px] font-extrabold text-slate-800 dark:text-slate-100">
+                  <span className="mt-0.5 w-full truncate text-xs font-extrabold leading-tight text-slate-800 dark:text-slate-100">
                     {meta.shortLabel}
                   </span>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                    {meta.length}u • {placedCount}/{instances.length}
+                  <span className="font-mono text-xs font-bold leading-tight text-slate-600 tabular-nums dark:text-slate-300">
+                    {meta.length}u {placedCount}/{instances.length}
                   </span>
                   {allPlaced ? (
-                    <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
-                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
+                      <Check className="h-3 w-3" strokeWidth={3} />
                     </span>
                   ) : (
-                    <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-extrabold text-white shadow-xs">
-                      x{remainingCount}
+                    <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 font-mono text-xs font-black text-white tabular-nums shadow-xs">
+                      ×{remainingCount}
                     </span>
                   )}
                 </button>
@@ -1284,9 +1284,9 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 <button
                   type="button"
                   onClick={resetCamera}
-                  className="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-xs"
+                  className="absolute right-2.5 bottom-2.5 flex min-h-[38px] items-center gap-1.5 rounded-full bg-slate-900/85 px-3 py-1.5 text-[13px] font-extrabold text-white shadow-sm backdrop-blur-xs"
                 >
-                  <Maximize2 className="h-3.5 w-3.5" />
+                  <Maximize2 className="h-4 w-4" />
                   <span>Ajustar</span>
                 </button>
               )}
@@ -1300,10 +1300,10 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 type="button"
                 aria-label="Girar navio"
                 onClick={rotateOrientation}
-                className="flex min-h-[40px] items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 py-2 text-xs font-extrabold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
+                className="flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 px-1.5 py-2 text-[13px] font-extrabold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
               >
-                <RotateCw className="h-4 w-4" />
-                <span>{orientation === 'H' ? 'Horiz.' : 'Vert.'}</span>
+                <RotateCw className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{orientation === 'H' ? 'Horiz.' : 'Vert.'}</span>
               </button>
 
               <button
@@ -1312,25 +1312,25 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 onClick={() => {
                   if (previewCell) confirmPlacementAt(previewCell.x, previewCell.y);
                 }}
-                className="flex min-h-[40px] items-center justify-center gap-1 rounded-2xl bg-blue-600 py-2 text-xs font-extrabold text-white shadow-xs active:scale-95 disabled:opacity-40"
+                className="flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-2xl bg-blue-600 px-1.5 py-2 text-[13px] font-extrabold text-white shadow-xs active:scale-95 disabled:opacity-40"
               >
-                <Check className="h-4 w-4" />
-                <span>Fixar</span>
+                <Check className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Fixar</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleRandomizePlayer}
-                className="flex min-h-[40px] items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 py-2 text-xs font-extrabold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
+                className="flex min-h-[44px] min-w-0 items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/95 px-1 py-2 text-[13px] font-extrabold text-slate-700 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
               >
-                <Shuffle className="h-4 w-4" />
-                <span>Aleatório</span>
+                <Shuffle className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Aleatório</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleClearPlayer}
-                className="flex min-h-[40px] items-center justify-center rounded-2xl border border-slate-200 bg-white/95 py-2 text-xs font-bold text-slate-500 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-400"
+                className="flex min-h-[44px] min-w-0 items-center justify-center rounded-2xl border border-slate-200 bg-white/95 px-1.5 py-2 text-[13px] font-extrabold text-slate-600 shadow-xs active:scale-95 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-300"
               >
                 Limpar
               </button>
@@ -1359,18 +1359,18 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 audioEngine.playTap();
                 setViewedBoard('enemy');
               }}
-              className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-extrabold transition-all backdrop-blur-xs sm:text-sm ${
+              className={`flex min-h-[44px] min-w-0 items-center justify-between gap-1 rounded-2xl border px-2.5 py-2 text-[13px] font-extrabold transition-all backdrop-blur-xs sm:text-sm ${
                 viewedBoard === 'enemy'
                   ? 'border-rose-400 bg-rose-600 text-white shadow-md'
                   : 'border-slate-200/80 bg-white/90 text-slate-700 disabled:opacity-65 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200'
               }`}
             >
-              <span className="flex items-center gap-1.5">
-                <Crosshair className="h-4 w-4" />
-                <span>Ataque (Inimigo)</span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Crosshair className="h-4 w-4 shrink-0" />
+                <span className="truncate">Ataque</span>
               </span>
               <span
-                className={`rounded-md px-1.5 py-0.5 text-[11px] ${
+                className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[13px] font-black tabular-nums ${
                   viewedBoard === 'enemy'
                     ? 'bg-white/20 text-white'
                     : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
@@ -1388,18 +1388,18 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 audioEngine.playTap();
                 setViewedBoard('player');
               }}
-              className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-xs font-extrabold transition-all backdrop-blur-xs sm:text-sm ${
+              className={`flex min-h-[44px] min-w-0 items-center justify-between gap-1 rounded-2xl border px-2.5 py-2 text-[13px] font-extrabold transition-all backdrop-blur-xs sm:text-sm ${
                 viewedBoard === 'player'
                   ? 'border-blue-400 bg-blue-600 text-white shadow-md'
                   : 'border-slate-200/80 bg-white/90 text-slate-700 disabled:opacity-65 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200'
               }`}
             >
-              <span className="flex items-center gap-1.5">
-                <Shield className="h-4 w-4" />
-                <span>Sua Frota (Azul)</span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Shield className="h-4 w-4 shrink-0" />
+                <span className="truncate">Sua Frota</span>
               </span>
               <span
-                className={`rounded-md px-1.5 py-0.5 text-[11px] ${
+                className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[13px] font-black tabular-nums ${
                   viewedBoard === 'player'
                     ? 'bg-white/20 text-white'
                     : 'bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300'
@@ -1625,9 +1625,9 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
                 <button
                   type="button"
                   onClick={resetCamera}
-                  className="absolute right-2.5 bottom-2.5 z-30 flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur-xs"
+                  className="absolute right-2.5 bottom-2.5 z-30 flex min-h-[38px] items-center gap-1.5 rounded-full bg-slate-900/85 px-3 py-1.5 text-[13px] font-extrabold text-white shadow-sm backdrop-blur-xs"
                 >
-                  <Maximize2 className="h-3 w-3" />
+                  <Maximize2 className="h-4 w-4" />
                   <span>Ajustar</span>
                 </button>
               )}
@@ -1635,27 +1635,27 @@ export function BattleshipGame({ difficulty, onBack }: BattleshipGameProps) {
           </div>
 
           {/* Rodapé compacto de placar do combate */}
-          <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/92 px-3.5 py-2.5 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/92">
+          <div className="flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-xs backdrop-blur-xs dark:border-slate-700 dark:bg-slate-900/95">
             <div className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
-                Sua Frota: <strong>{playerShipsLeft}/{config.fleet.length}</strong>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" />
+              <span className="text-[13px] font-bold text-slate-700 dark:text-slate-200">
+                Frota: <strong className="font-mono text-sm font-black tabular-nums">{playerShipsLeft}/{config.fleet.length}</strong>
               </span>
             </div>
 
             <div className="h-4 w-px bg-slate-200 dark:bg-slate-700" />
 
             <div className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
-              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
-                Inimigo: <strong>{enemyShipsLeft}/{config.fleet.length}</strong>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-600" />
+              <span className="text-[13px] font-bold text-slate-700 dark:text-slate-200">
+                Inimigo: <strong className="font-mono text-sm font-black tabular-nums">{enemyShipsLeft}/{config.fleet.length}</strong>
               </span>
             </div>
 
             <div className="h-4 w-px bg-slate-200 dark:bg-slate-700" />
 
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              Tiros: <strong className="text-slate-800 dark:text-white">{shotsFired}</strong>
+            <span className="text-[13px] font-bold text-slate-600 dark:text-slate-300">
+              Tiros: <strong className="font-mono text-sm font-black text-slate-900 tabular-nums dark:text-white">{shotsFired}</strong>
             </span>
           </div>
         </main>

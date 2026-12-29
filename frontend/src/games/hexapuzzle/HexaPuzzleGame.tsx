@@ -349,13 +349,13 @@ export function HexaPuzzleGame({ difficulty, onBack }: HexaPuzzleGameProps) {
         <section className="flex w-full min-w-0 flex-col gap-1.5">
           <div className="grid grid-cols-3 gap-2">
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">Pontos</div>
+              <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">Pontos</div>
               <div className="milkfed-text-primary font-mono text-base font-black">{score}</div>
             </div>
 
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Trophy className="h-3 w-3 text-amber-500" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>Meta</span>
               </div>
               <div className="font-mono text-base font-black text-[#FF6B00] dark:text-amber-400">
@@ -364,8 +364,8 @@ export function HexaPuzzleGame({ difficulty, onBack }: HexaPuzzleGameProps) {
             </div>
 
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Flame className="h-3 w-3 text-rose-500" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Flame className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                 <span>Combo</span>
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">
@@ -476,16 +476,16 @@ export function HexaPuzzleGame({ difficulty, onBack }: HexaPuzzleGameProps) {
           </div>
 
           <div className="mt-1.5 flex items-center justify-between gap-2">
-            <p className="milkfed-text-secondary flex-1 text-[11px] font-semibold">
+            <p className="milkfed-text-secondary flex-1 text-[13px] leading-snug font-semibold">
               Toque em uma peça e depois na célula alvo para encaixar nos 3 eixos
             </p>
             {result?.won === false && (
               <button
                 type="button"
                 onClick={() => startLevel(level, true)}
-                className="milkfed-elevated milkfed-text-primary flex min-h-[44px] items-center gap-1 rounded-xl border px-3 text-xs font-black"
+                className="milkfed-elevated milkfed-text-primary flex min-h-[44px] items-center gap-1 rounded-xl border px-3 text-[13px] font-black"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-4 w-4" />
                 <span>Recomeçar</span>
               </button>
             )}
@@ -530,7 +530,7 @@ export function HexaPuzzleGame({ difficulty, onBack }: HexaPuzzleGameProps) {
 
       {result?.won && !endlessMode && (
         <div className="pointer-events-none fixed inset-x-0 bottom-3 z-[60] flex justify-center">
-          <span className="rounded-full bg-slate-900/90 px-3 py-1 text-[11px] font-bold text-white shadow-lg">
+          <span className="rounded-full bg-slate-900/90 px-3.5 py-1.5 text-[13px] font-bold text-white shadow-lg">
             Toque em &quot;Rejogar&quot; para continuar jogando esta grade
           </span>
         </div>

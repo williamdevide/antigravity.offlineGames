@@ -171,7 +171,7 @@ export function LudoConfigPanel() {
                   audioEngine.playTap();
                   setLudoPieceStyle(id);
                 }}
-                className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-1.5 text-[11px] font-extrabold transition-all active:scale-95 ${
+                className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-1.5 text-[13px] leading-tight font-extrabold transition-all active:scale-95 ${
                   active
                     ? 'border-[#FF6B00] bg-amber-50 text-[#2C2420] ring-2 ring-[#FF6B00]/40 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                     : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'
@@ -187,18 +187,18 @@ export function LudoConfigPanel() {
 
       {/* Mesa: Você sempre Vermelho + Amigos + Robôs (total 2..4) */}
       <div className="milkfed-card flex flex-col gap-2.5 rounded-3xl border p-3.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
           <p className="text-sm font-black uppercase text-[#5F524C] dark:text-slate-300">
             Mesa do Ludo ({ludoHumans + ludoBots}/4 jogadores)
           </p>
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-black text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[13px] font-black text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">
             <span className="h-2 w-2 rounded-full bg-rose-500" />
             Você: Vermelho (inf. esq.)
           </span>
         </div>
 
         <div>
-          <p className="mb-1 text-[11px] font-bold text-[#5F524C] dark:text-slate-400">
+          <p className="mb-1 text-[13px] font-bold text-[#5F524C] dark:text-slate-300">
             Amigos adicionais
           </p>
           <div className="grid grid-cols-4 gap-1.5">
@@ -231,7 +231,7 @@ export function LudoConfigPanel() {
         </div>
 
         <div>
-          <p className="mb-1 text-[11px] font-bold text-[#5F524C] dark:text-slate-400">
+          <p className="mb-1 text-[13px] font-bold text-[#5F524C] dark:text-slate-300">
             Robôs (IA)
           </p>
           <div className="grid grid-cols-4 gap-1.5">
@@ -272,7 +272,7 @@ export function LudoConfigPanel() {
         </div>
 
         <div>
-          <p className="mb-1 text-[11px] font-bold text-[#5F524C] dark:text-slate-400">
+          <p className="mb-1 text-[13px] font-bold text-[#5F524C] dark:text-slate-300">
             Ritmo de Partida
           </p>
           <div className="grid grid-cols-2 gap-1.5">
@@ -410,7 +410,7 @@ export function SnakeConfigPanel() {
                 audioEngine.playTap();
                 setGamePref('snake', 'arena', id);
               }}
-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-extrabold transition-all active:scale-95 ${
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-[13px] font-extrabold transition-all active:scale-95 ${
                 active
                   ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/40 dark:border-[#FFE600] dark:bg-[#1E222D] dark:text-[#FFE600]'
                   : 'milkfed-elevated text-[#5F524C] dark:text-slate-300'

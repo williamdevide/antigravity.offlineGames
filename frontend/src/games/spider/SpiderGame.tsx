@@ -479,7 +479,7 @@ export function SpiderGame({ difficulty, onBack }: SpiderGameProps) {
       />
 
       {/* Faixa superior: 4 espaços amplos de baralhos completados + placar compacto */}
-      <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center justify-between gap-2 px-2 pt-1.5 sm:px-4">
+      <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center justify-between gap-2 overflow-x-hidden px-2 pt-1.5 sm:px-4">
         <div data-spider-foundations="true" className="flex items-center gap-1.5 sm:gap-2.5">
           {[0, 1, 2, 3].map((slot) => {
             const suit = gameState.completedSuits[slot];
@@ -507,7 +507,7 @@ export function SpiderGame({ difficulty, onBack }: SpiderGameProps) {
                 ) : (
                   <div className="flex flex-col items-center justify-center leading-none">
                     <Spade className="h-3.5 w-3.5 opacity-60 sm:h-4 sm:w-4" />
-                    <span className="mt-1 text-[9px] font-black tracking-tight opacity-70 sm:text-[10px]">
+                    <span className="mt-1 text-xs leading-none font-black tracking-tight opacity-80">
                       K→A
                     </span>
                   </div>
@@ -517,7 +517,7 @@ export function SpiderGame({ difficulty, onBack }: SpiderGameProps) {
           })}
         </div>
 
-        <div className="flex flex-col items-end gap-1 text-xs font-bold text-slate-700 dark:text-slate-200">
+        <div className="flex shrink-0 flex-col items-end gap-1 text-[13px] font-bold text-slate-700 dark:text-slate-200">
           <span className="rounded-xl bg-white/95 px-2.5 py-1 shadow-xs ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
             Mov: {gameState.moves}
           </span>
@@ -528,9 +528,9 @@ export function SpiderGame({ difficulty, onBack }: SpiderGameProps) {
       </div>
 
       {/* Toast informativo */}
-      <div className="mx-auto flex h-6 w-full max-w-3xl items-center justify-center px-3">
+      <div className="mx-auto flex min-h-[28px] w-full max-w-3xl items-center justify-center overflow-x-hidden px-3 py-0.5">
         {toast && (
-          <span className="rounded-full bg-slate-900 px-3 py-0.5 text-[11px] font-bold text-white shadow-sm dark:bg-slate-100 dark:text-slate-900">
+          <span className="max-w-full truncate rounded-full bg-slate-900 px-3 py-0.5 text-sm font-extrabold text-white shadow-sm dark:bg-slate-100 dark:text-slate-900">
             {toast}
           </span>
         )}
@@ -583,7 +583,7 @@ export function SpiderGame({ difficulty, onBack }: SpiderGameProps) {
                 {col.length === 0 && (
                   <div
                     style={{ height: `${cardHeight}px` }}
-                    className="flex items-center justify-center rounded-xl border border-dashed border-amber-200/45 bg-emerald-950/20 text-xs font-extrabold text-amber-100/65"
+                    className="flex items-center justify-center rounded-xl border border-dashed border-amber-200/45 bg-emerald-950/20 text-sm font-extrabold text-amber-100/75"
                   >
                     K
                   </div>

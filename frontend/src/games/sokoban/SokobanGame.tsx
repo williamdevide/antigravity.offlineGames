@@ -241,8 +241,8 @@ export function SokobanGame({ difficulty, onBack }: SokobanGameProps) {
         <section className="flex w-full min-w-0 flex-col gap-1.5">
           <div className="grid grid-cols-3 gap-2">
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Target className="h-3 w-3 text-emerald-500" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Target className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>Alvos</span>
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">
@@ -251,8 +251,8 @@ export function SokobanGame({ difficulty, onBack }: SokobanGameProps) {
             </div>
 
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Footprints className="h-3 w-3" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Footprints className="h-3.5 w-3.5 shrink-0" />
                 <span>Passos</span>
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">
@@ -261,8 +261,8 @@ export function SokobanGame({ difficulty, onBack }: SokobanGameProps) {
             </div>
 
             <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-                <Box className="h-3 w-3 text-amber-500" />
+              <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+                <Box className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>Empurros</span>
               </div>
               <div className="milkfed-text-primary font-mono text-base font-black">
@@ -272,8 +272,8 @@ export function SokobanGame({ difficulty, onBack }: SokobanGameProps) {
           </div>
 
           {deadlocked && (
-            <div className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-100/95 px-3 py-1 text-xs font-extrabold text-amber-950 dark:border-amber-500/50 dark:bg-amber-950/80 dark:text-amber-200">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <div className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-100/95 px-3 py-1.5 text-[13px] leading-snug font-extrabold text-amber-950 dark:border-amber-500/50 dark:bg-amber-950/80 dark:text-amber-200">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>Uma caixa está travada no canto — use Desfazer ou Reiniciar</span>
             </div>
           )}
@@ -355,7 +355,7 @@ export function SokobanGame({ difficulty, onBack }: SokobanGameProps) {
             disabled={history.length === 0}
             aria-label="Desfazer movimento"
             onClick={handleUndo}
-            className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-3 py-2 text-[11px] font-black shadow-xs disabled:opacity-40"
+            className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-3 py-2 text-[13px] font-black shadow-xs disabled:opacity-40"
           >
             <Undo2 className="h-5 w-5" />
             <span>Desfazer</span>
@@ -402,7 +402,7 @@ export function SokobanGame({ difficulty, onBack }: SokobanGameProps) {
             type="button"
             aria-label="Reiniciar fase"
             onClick={() => startLevel(level)}
-            className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-3 py-2 text-[11px] font-black shadow-xs"
+            className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-3 py-2 text-[13px] font-black shadow-xs"
           >
             <RotateCcw className="h-5 w-5" />
             <span>Reiniciar</span>

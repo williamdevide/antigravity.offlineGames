@@ -206,9 +206,9 @@ export function GomokuGame({ difficulty, mode, onBack }: GomokuGameProps) {
 
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 overflow-x-hidden overflow-y-auto px-2 py-2.5 sm:px-4">
         {/* Indicador de turno */}
-        <div className="milkfed-card flex w-full max-w-[520px] items-center justify-between rounded-2xl border px-3 py-2">
+        <div className="milkfed-card flex w-full max-w-[520px] items-center justify-between gap-2 rounded-2xl border px-3 py-2">
           <div
-            className={`flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs font-black ${
+            className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-black ${
               isBlackTurn
                 ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950'
                 : 'milkfed-text-secondary opacity-65'
@@ -218,12 +218,12 @@ export function GomokuGame({ difficulty, mode, onBack }: GomokuGameProps) {
             <span>{mode === '1p' ? 'Você' : 'J1'}</span>
           </div>
 
-          <span className="milkfed-text-secondary text-xs font-extrabold">
+          <span className="milkfed-text-secondary font-mono text-[13px] font-extrabold tabular-nums">
             {aiThinking ? 'Bot pensando...' : `Jogada #${gameState.moveCount + 1}`}
           </span>
 
           <div
-            className={`flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs font-black ${
+            className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm font-black ${
               !isBlackTurn
                 ? 'bg-slate-200 text-slate-950 ring-2 ring-slate-400'
                 : 'milkfed-text-secondary opacity-65'

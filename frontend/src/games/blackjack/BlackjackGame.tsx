@@ -75,7 +75,7 @@ function BlackjackCard({ card }: { card: PlayingCardData }) {
           red ? 'text-rose-600' : 'text-slate-900'
         }`}
       >
-        <div className="flex items-center justify-between text-xs font-black">
+        <div className="flex items-center justify-between text-[13px] font-black">
           <span>{rank}</span>
           <span>{suit}</span>
         </div>
@@ -272,7 +272,7 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
           <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-white/15 bg-black/35 p-3 text-white">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-extrabold tracking-wider text-emerald-200 uppercase">
+                <div className="text-[13px] font-extrabold tracking-wide text-emerald-200 uppercase">
                   Pontos de Mesa
                 </div>
                 <div className="font-mono text-2xl leading-tight font-black text-amber-300">
@@ -280,7 +280,7 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-extrabold tracking-wider text-emerald-200 uppercase">
+                <div className="text-[13px] font-extrabold tracking-wide text-emerald-200 uppercase">
                   Meta de Pontos
                 </div>
                 <div className="font-mono text-xl leading-tight font-black text-white">
@@ -300,7 +300,7 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-emerald-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-bold text-emerald-100">
               <span>
                 Vitórias: {state.wins} • Empates: {state.pushes} • Derrotas: {state.losses}
               </span>
@@ -313,11 +313,11 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
           {/* Mesa do Dealer */}
           <div className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-white/15 bg-black/20 px-3 py-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-black tracking-wider text-emerald-100 uppercase">
+              <span className="text-[13px] font-black tracking-wider text-emerald-100 uppercase">
                 Dealer
               </span>
               {state.dealerCards.length > 0 && (
-                <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-xs font-black text-amber-300">
+                <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-[13px] font-black text-amber-300">
                   {state.dealerRevealed
                     ? `${dealerEval.value}${dealerEval.isSoft ? ' (suave)' : ''}`
                     : `${dealerEval.value}+`}
@@ -326,7 +326,7 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
             </div>
             <div className="flex min-h-[96px] flex-wrap items-center justify-center gap-2 sm:min-h-[116px]">
               {state.dealerCards.length === 0 ? (
-                <span className="text-xs font-semibold text-emerald-100/75">
+                <span className="text-[13px] font-semibold text-emerald-100/85">
                   Aguardando início da rodada
                 </span>
               ) : (
@@ -338,14 +338,14 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
           </div>
 
           {/* Banner de status */}
-          <div className="rounded-xl border border-amber-300/30 bg-black/40 px-3 py-2 text-center text-xs font-black text-amber-100 sm:text-sm">
+          <div className="rounded-xl border border-amber-300/30 bg-black/40 px-3 py-2 text-center text-sm font-extrabold text-amber-100 sm:text-[15px]">
             {state.statusMessage}
           </div>
 
           {/* Mãos do Jogador */}
           <div className="flex min-w-0 flex-col items-center gap-2">
             {state.playerHands.length === 0 ? (
-              <div className="flex min-h-[96px] w-full items-center justify-center rounded-2xl border border-dashed border-white/25 bg-black/15 px-3 text-center text-xs font-semibold text-emerald-100/80">
+              <div className="flex min-h-[96px] w-full items-center justify-center rounded-2xl border border-dashed border-white/25 bg-black/15 px-3 text-center text-[13px] font-semibold text-emerald-100/85">
                 Selecione o risco da rodada abaixo para receber suas cartas.
               </div>
             ) : (
@@ -370,19 +370,19 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-center gap-1.5">
-                        <span className="text-[11px] font-black text-white uppercase">
+                        <span className="text-[13px] font-black text-white uppercase">
                           {state.playerHands.length > 1 ? `Mão ${idx + 1}` : 'Sua Mão'}
                         </span>
-                        <span className="rounded-full bg-black/50 px-2 py-0.5 font-mono text-xs font-black text-amber-300">
+                        <span className="rounded-full bg-black/50 px-2 py-0.5 font-mono text-[13px] font-black text-amber-300">
                           {ev.value}
                           {ev.isSoft ? ' (suave)' : ''}
                         </span>
-                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-black text-emerald-100">
+                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[13px] font-black text-emerald-100">
                           Risco: {hand.risk} pts
                         </span>
                         {badge && (
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-black ${badge.className}`}
+                            className={`rounded-full px-2 py-0.5 text-[13px] font-black ${badge.className}`}
                           >
                             {badge.text}
                           </span>
@@ -405,7 +405,7 @@ export function BlackjackGame({ difficulty, onBack }: BlackjackGameProps) {
           <div className="flex min-w-0 flex-col gap-2">
             {state.phase === 'choose_risk' && (
               <>
-                <div className="text-center text-[11px] font-black tracking-wider text-emerald-100 uppercase">
+                <div className="text-center text-[13px] font-black tracking-wider text-emerald-100 uppercase">
                   Risco da Rodada
                 </div>
                 <div className="grid grid-cols-3 gap-2">

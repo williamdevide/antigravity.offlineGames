@@ -377,7 +377,7 @@ export function PetCompanion({
           initial={{ opacity: 0, scale: 0.4, y: 8 }}
           animate={{ opacity: 1, scale: [1.14, 1], y: -6 }}
           transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-          className="pointer-events-none absolute -top-7 left-1/2 z-40 flex h-7 min-w-7 -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-sky-300 bg-white px-1.5 text-xs shadow-lg"
+          className="pointer-events-none absolute -top-7 left-1/2 z-40 flex h-8 min-w-8 -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-sky-300 bg-white px-2 text-sm shadow-lg"
         >
           <span>{reactionEmoji}</span>
           <span className="absolute -bottom-1.5 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-sky-300 bg-white" />

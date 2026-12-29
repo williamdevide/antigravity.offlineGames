@@ -711,7 +711,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
         {isSelected && offCompoundMove && (
           <span
             data-backgammon-direct-off-hint="true"
-            className={`relative z-30 rounded-full bg-emerald-400 px-1.5 py-0.5 text-[9px] font-black text-slate-950 uppercase shadow-md ${
+            className={`relative z-30 rounded-full bg-emerald-400 px-1.5 py-0.5 text-xs font-black text-slate-950 uppercase shadow-md ${
               isTop ? 'mt-1' : 'mb-1'
             }`}
           >
@@ -729,7 +729,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
               scale: { duration: 1.05, repeat: Infinity, ease: 'easeInOut' },
               opacity: { duration: 0.14 },
             }}
-            className={`relative z-20 flex min-w-[20px] items-center justify-center rounded-full border border-white bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black leading-none text-slate-950 shadow-[0_2px_8px_rgba(16,185,129,0.75)] ${
+            className={`relative z-20 flex min-w-[22px] items-center justify-center rounded-full border border-white bg-emerald-400 px-1.5 py-0.5 font-mono text-xs font-black leading-none text-slate-950 tabular-nums shadow-[0_2px_8px_rgba(16,185,129,0.75)] ${
               isTop ? 'mt-1' : 'mb-1'
             }`}
           >
@@ -771,11 +771,11 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
       />
 
       {/* Placar Pip-count e Bandejas de Saída clicáveis para Bear-Off direto */}
-      <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-1">
+      <div className="mx-auto flex w-full max-w-md min-w-0 shrink-0 items-center justify-between gap-2 overflow-x-hidden px-3 pt-1">
         <div
           ref={whiteOffRef}
           onClick={gameState.turn === 'w' ? handleBearOffTrayTap : undefined}
-          className={`flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-black transition-all ${
+          className={`flex min-w-0 items-center gap-1.5 rounded-2xl border px-2.5 py-1.5 text-[13px] font-black transition-all sm:text-sm ${
             gameState.turn === 'w' && offCompoundMove
               ? 'cursor-pointer border-emerald-400 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-400 shadow-md'
               : gameState.turn === 'w'
@@ -784,14 +784,14 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
           }`}
         >
           <BackgammonChecker owner="w" size="sm" />
-          <span>Claras: {gameState.off.w}/15</span>
-          <span className="opacity-70">({wPips}p)</span>
+          <span className="truncate">Claras: <span className="font-mono tabular-nums">{gameState.off.w}/15</span></span>
+          <span className="shrink-0 font-mono text-[13px] tabular-nums opacity-75">({wPips}p)</span>
         </div>
 
         <div
           ref={blackOffRef}
           onClick={gameState.turn === 'b' && mode === '2p' ? handleBearOffTrayTap : undefined}
-          className={`flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs font-black transition-all ${
+          className={`flex min-w-0 items-center gap-1.5 rounded-2xl border px-2.5 py-1.5 text-[13px] font-black transition-all sm:text-sm ${
             gameState.turn === 'b' && offCompoundMove && mode === '2p'
               ? 'cursor-pointer border-emerald-400 bg-emerald-950 text-emerald-100 ring-2 ring-emerald-400 shadow-md'
               : gameState.turn === 'b'
@@ -800,8 +800,8 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
           }`}
         >
           <BackgammonChecker owner="b" size="sm" />
-          <span>Escuras: {gameState.off.b}/15</span>
-          <span className="opacity-70">({bPips}p)</span>
+          <span className="truncate">Escuras: <span className="font-mono tabular-nums">{gameState.off.b}/15</span></span>
+          <span className="shrink-0 font-mono text-[13px] tabular-nums opacity-75">({bPips}p)</span>
         </div>
       </div>
 
@@ -825,7 +825,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
               type="button"
               onClick={handleBarTap}
               aria-label="Barra central"
-              className={`relative flex w-8 shrink-0 flex-col items-center justify-center gap-1 border-x-2 border-[#3E1604] bg-gradient-to-b from-[#6C2E0B] via-[#532106] to-[#6C2E0B] text-[10px] font-black shadow-inner ${
+              className={`relative flex w-8 shrink-0 flex-col items-center justify-center gap-1 border-x-2 border-[#3E1604] bg-gradient-to-b from-[#6C2E0B] via-[#532106] to-[#6C2E0B] text-xs font-black shadow-inner ${
                 selectedSource === 'bar' ? 'ring-2 ring-inset ring-sky-400' : ''
               }`}
             >
@@ -852,7 +852,7 @@ export function BackgammonGame({ difficulty, mode, onBack }: BackgammonGameProps
           </div>
 
           {/* Faixa central com dados 3D */}
-          <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-y border-[#3E1604] bg-gradient-to-r from-[#3B1504] via-[#4E1D07] to-[#3B1504] px-3 text-xs font-black text-amber-100">
+          <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-y border-[#3E1604] bg-gradient-to-r from-[#3B1504] via-[#4E1D07] to-[#3B1504] px-3 text-[13px] font-black text-amber-100">
             <span className="truncate">{gameState.statusText}</span>
             <div className="flex shrink-0 items-center gap-1.5" data-backgammon-active-dice="true">
               {centerStripDice.map((d) => (

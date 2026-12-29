@@ -974,16 +974,16 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
 
         // Nome da Lenda abaixo do botão
         const label = btn.playerName ?? (btn.role === 'gk' ? 'GOL' : team.code);
-        ctx.font = '700 8px system-ui, sans-serif';
+        ctx.font = '900 13px system-ui, sans-serif';
         const tw = ctx.measureText(label).width;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
         ctx.beginPath();
-        ctx.roundRect(btn.x - tw / 2 - 4, btn.y + r + 2, tw + 8, 11, 4);
+        ctx.roundRect(btn.x - tw / 2 - 5, btn.y + r + 1.5, tw + 10, 17, 5);
         ctx.fill();
         ctx.fillStyle = isTired ? '#FCA5A5' : '#FFFFFF';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(label, btn.x, btn.y + r + 7.5);
+        ctx.fillText(label, btn.x, btn.y + r + 10.5);
       }
 
       // Bola realista redonda
@@ -1238,11 +1238,11 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
         >
           {/* Grade das 10 Seleções */}
           <section className="rounded-3xl border border-slate-200/80 bg-white/95 p-3 shadow-sm backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-black tracking-wide text-slate-800 uppercase dark:text-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-black tracking-wide text-slate-800 uppercase dark:text-slate-100">
                 Escolha sua Seleção ({playersPerTeam}×{playersPerTeam})
               </h2>
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[13px] font-extrabold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
                 10 Seleções
               </span>
             </div>
@@ -1263,14 +1263,14 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                         setSelectedOppChoice(team.id === 'bra' ? 'arg' : 'bra');
                       }
                     }}
-                    className={`flex flex-col items-center gap-1 rounded-2xl border p-1.5 transition-all active:scale-95 ${
+                    className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl border p-1.5 transition-all active:scale-95 ${
                       selected
                         ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/50 dark:bg-emerald-950/80'
                         : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/50'
                     }`}
                   >
                     <FlagBadge teamId={team.id} size={22} />
-                    <span className="text-[10px] font-extrabold text-slate-800 dark:text-slate-100">
+                    <span className="text-[13px] font-black leading-none text-slate-800 dark:text-slate-100">
                       {team.code}
                     </span>
                   </button>
@@ -1282,54 +1282,54 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
             <div className="mt-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-2.5 dark:border-slate-800 dark:bg-slate-950/70">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FlagBadge teamId={playerTeam.id} size={24} />
+                  <FlagBadge teamId={playerTeam.id} size={26} />
                   <div>
-                    <p className="text-xs font-black text-slate-900 dark:text-white">
+                    <p className="text-sm font-black text-slate-900 dark:text-white">
                       {playerTeam.name}
                     </p>
-                    <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <p className="text-[13px] font-semibold text-slate-500 dark:text-slate-400">
                       {playerTeam.identitySummary}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-2 grid grid-cols-4 gap-1.5 text-[10px] font-bold">
-                <div className="rounded-xl bg-white px-2 py-1 text-center shadow-2xs dark:bg-slate-900">
-                  <Zap className="mx-auto h-3 w-3 text-sky-500" />
+              <div className="mt-2 grid grid-cols-4 gap-1.5 text-[13px] font-bold">
+                <div className="rounded-xl bg-white px-1.5 py-1.5 text-center shadow-2xs dark:bg-slate-900">
+                  <Zap className="mx-auto h-3.5 w-3.5 text-sky-500" />
                   <span className="block text-slate-500">Vel.</span>
-                  <span className="font-black text-slate-900 dark:text-white">
+                  <span className="font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
                     {playerTeam.baseStats.speed}
                   </span>
                 </div>
-                <div className="rounded-xl bg-white px-2 py-1 text-center shadow-2xs dark:bg-slate-900">
-                  <Shield className="mx-auto h-3 w-3 text-rose-500" />
+                <div className="rounded-xl bg-white px-1.5 py-1.5 text-center shadow-2xs dark:bg-slate-900">
+                  <Shield className="mx-auto h-3.5 w-3.5 text-rose-500" />
                   <span className="block text-slate-500">Força</span>
-                  <span className="font-black text-slate-900 dark:text-white">
+                  <span className="font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
                     {playerTeam.baseStats.power}
                   </span>
                 </div>
-                <div className="rounded-xl bg-white px-2 py-1 text-center shadow-2xs dark:bg-slate-900">
-                  <Sparkles className="mx-auto h-3 w-3 text-amber-500" />
+                <div className="rounded-xl bg-white px-1.5 py-1.5 text-center shadow-2xs dark:bg-slate-900">
+                  <Sparkles className="mx-auto h-3.5 w-3.5 text-amber-500" />
                   <span className="block text-slate-500">Destr.</span>
-                  <span className="font-black text-slate-900 dark:text-white">
+                  <span className="font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
                     {playerTeam.baseStats.dexterity}
                   </span>
                 </div>
-                <div className="rounded-xl bg-white px-2 py-1 text-center shadow-2xs dark:bg-slate-900">
-                  <Flame className="mx-auto h-3 w-3 text-emerald-500" />
+                <div className="rounded-xl bg-white px-1.5 py-1.5 text-center shadow-2xs dark:bg-slate-900">
+                  <Flame className="mx-auto h-3.5 w-3.5 text-emerald-500" />
                   <span className="block text-slate-500">Energ.</span>
-                  <span className="font-black text-slate-900 dark:text-white">
+                  <span className="font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
                     {playerTeam.baseStats.stamina}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-1">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {selectedRoster.map((p) => (
                   <span
                     key={p.id}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[13px] font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                   >
                     #{p.number} {p.name}
                   </span>
@@ -1344,14 +1344,14 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
               data-soccer-championship-card="true"
               className="rounded-3xl border border-amber-300/80 bg-amber-50/95 p-3 shadow-sm dark:border-amber-700/60 dark:bg-amber-950/35"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
-                  <span className="text-xs font-black uppercase text-amber-950 dark:text-amber-100">
+                  <Trophy className="h-4.5 w-4.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span className="text-sm font-black uppercase text-amber-950 dark:text-amber-100">
                     Campeonato • Temporada #{championshipEntry.season}
                   </span>
                 </div>
-                <span className="rounded-full bg-amber-200/80 px-2.5 py-0.5 text-xs font-black text-amber-900 dark:bg-amber-900/70 dark:text-amber-200">
+                <span className="rounded-full bg-amber-200/80 px-2.5 py-0.5 font-mono text-[13px] font-black tabular-nums text-amber-900 dark:bg-amber-900/70 dark:text-amber-200">
                   {championshipEntry.defeatedTeamIds.length}/9 • +{SOCCER_CHAMPIONSHIP_BONUS[difficulty]} ⭐
                 </span>
               </div>
@@ -1381,7 +1381,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                 })}
               </div>
 
-              <p className="mt-1.5 text-xs font-bold text-amber-900/90 dark:text-amber-200/90">
+              <p className="mt-1.5 text-[13px] font-bold text-amber-900/90 dark:text-amber-200/90">
                 Vença todas as 9 seleções para ganhar +{SOCCER_CHAMPIONSHIP_BONUS[difficulty]} ⭐ e iniciar nova sequência.
                 {championshipEntry.titlesWon > 0 ? ` (${championshipEntry.titlesWon} título${championshipEntry.titlesWon > 1 ? 's' : ''})` : ''}
               </p>
@@ -1390,16 +1390,16 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
 
           {/* Formação Tática por Quantidade de Jogadores */}
           <section className="rounded-3xl border border-slate-200/80 bg-white/95 p-2.5 shadow-sm backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-black tracking-wide text-slate-800 uppercase dark:text-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-black tracking-wide text-slate-800 uppercase dark:text-slate-100">
                 Formação Tática ({playersPerTeam} jogadores)
               </p>
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              <span className="text-[13px] font-bold text-slate-500 dark:text-slate-400">
                 {formationOptions.find((f) => f.id === selectedFormationId)?.name ??
                   formationOptions[0]?.name}
               </span>
             </div>
-            <div data-soccer-formation-picker="true" className="mt-1.5 grid grid-cols-4 gap-1.5">
+            <div data-soccer-formation-picker="true" className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
               {formationOptions.map((form) => {
                 const active = form.id === selectedFormationId;
                 return (
@@ -1411,7 +1411,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                       audioEngine.playTap();
                       setSelectedFormationId(form.id);
                     }}
-                    className={`flex flex-col items-center gap-0.5 rounded-2xl border p-1.5 transition-all active:scale-95 ${
+                    className={`flex min-h-[76px] flex-col items-center justify-center gap-0.5 rounded-2xl border p-2 transition-all active:scale-95 ${
                       active
                         ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/50 dark:bg-emerald-950/80'
                         : 'border-slate-200 bg-slate-50/75 dark:border-slate-800 dark:bg-slate-950/50'
@@ -1419,7 +1419,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   >
                     <svg
                       viewBox="0 0 60 44"
-                      className="h-8 w-full rounded-lg bg-emerald-700"
+                      className="h-8 w-full max-w-[76px] rounded-lg bg-emerald-700"
                       aria-hidden="true"
                     >
                       <rect
@@ -1456,10 +1456,10 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                         );
                       })}
                     </svg>
-                    <span className="truncate text-xs font-black text-slate-800 dark:text-slate-100">
+                    <span className="max-w-full truncate text-[13px] font-black text-slate-800 dark:text-slate-100">
                       {form.name}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    <span className="font-mono text-[13px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
                       {form.code}
                     </span>
                   </button>
@@ -1470,15 +1470,15 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
 
           {/* Formato & Opções da Partida */}
           <section className="rounded-3xl border border-slate-200/80 bg-white/95 p-2.5 shadow-sm backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95">
-            <p className="text-[11px] font-black tracking-wide text-slate-800 uppercase dark:text-slate-100">
+            <p className="text-sm font-black tracking-wide text-slate-800 uppercase dark:text-slate-100">
               Duração / Condição de Vitória
             </p>
             <div className="mt-1.5 grid grid-cols-3 gap-1.5">
               {(
                 [
-                  { id: '3goals', label: '3 Gols', icon: <Trophy className="h-3.5 w-3.5" /> },
-                  { id: '5goals', label: '5 Gols', icon: <Trophy className="h-3.5 w-3.5" /> },
-                  { id: '3min', label: '3 Minutos', icon: <Clock className="h-3.5 w-3.5" /> },
+                  { id: '3goals', label: '3 Gols', icon: <Trophy className="h-3.5 w-3.5 shrink-0" /> },
+                  { id: '5goals', label: '5 Gols', icon: <Trophy className="h-3.5 w-3.5 shrink-0" /> },
+                  { id: '3min', label: '3 Min', icon: <Clock className="h-3.5 w-3.5 shrink-0" /> },
                 ] as const
               ).map((opt) => (
                 <button
@@ -1490,7 +1490,7 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                     setMatchFormat(opt.id);
                     setSoccerMatchFormat(opt.id);
                   }}
-                  className={`flex items-center justify-center gap-1 rounded-xl border py-2 text-xs font-extrabold transition-all active:scale-95 ${
+                  className={`flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-2 text-[13px] font-black transition-all active:scale-95 ${
                     matchFormat === opt.id
                       ? 'border-emerald-500 bg-emerald-600 text-white shadow-xs'
                       : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -1503,14 +1503,14 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
             </div>
 
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                Adversário ({mode === '2p' ? 'Jogador 2' : 'IA'}):
+              <span className="shrink-0 text-[13px] font-bold text-slate-600 dark:text-slate-300">
+                Adversário ({mode === '2p' ? 'J2' : 'IA'}):
               </span>
               <select
                 aria-label="Selecionar adversário"
                 value={selectedOppChoice}
                 onChange={(e) => setSelectedOppChoice(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[13px] font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
                 {mode === '1p' && (
                   <option value="campaign">
@@ -1534,14 +1534,14 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   setSoccerCurveEnabled(!soccerCurveEnabled);
                 }}
-                className={`flex items-center justify-between rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition-all active:scale-95 ${
+                className={`flex min-h-[44px] items-center justify-between rounded-xl border px-2.5 py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
                   soccerCurveEnabled
                     ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-500/60 dark:bg-amber-950/60 dark:text-amber-200'
                     : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 <span>Bola Curva</span>
-                <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-black dark:bg-slate-900">
+                <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[13px] font-black dark:bg-slate-900">
                   {soccerCurveEnabled ? 'Sim' : 'Não'}
                 </span>
               </button>
@@ -1553,14 +1553,14 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   setSoccerAssistantMode(!soccerAssistantMode);
                 }}
-                className={`flex items-center justify-between rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition-all active:scale-95 ${
+                className={`flex min-h-[44px] items-center justify-between rounded-xl border px-2.5 py-1.5 text-[13px] font-extrabold transition-all active:scale-95 ${
                   soccerAssistantMode
                     ? 'border-sky-400 bg-sky-50 text-sky-800 dark:border-sky-500/60 dark:bg-sky-950/60 dark:text-sky-200'
                     : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 <span>Setas</span>
-                <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-black dark:bg-slate-900">
+                <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[13px] font-black dark:bg-slate-900">
                   {soccerAssistantMode ? 'Sim' : 'Não'}
                 </span>
               </button>
@@ -1575,43 +1575,45 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
               triggerHaptic(18);
               startFreshMatch(activeLevel);
             }}
-            className="flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3.5 text-sm font-extrabold text-white shadow-lg active:scale-[0.98]"
+            className="flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3.5 text-base font-black text-white shadow-lg active:scale-[0.98]"
           >
-            <Play className="h-4 w-4 fill-white" />
+            <Play className="h-4.5 w-4.5 fill-white" />
             <span>Entrar em Campo ({playerTeam.code} vs {topTeam.code})</span>
           </button>
         </main>
       ) : (
         <>
           {/* Placar, Relógio & Toggles */}
-          <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-1.5 px-2 pt-1.5 sm:px-3">
-            <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-slate-200 bg-white/95 px-2 py-1 shadow-xs dark:border-slate-800 dark:bg-slate-900/95">
-              <FlagBadge teamId={playerTeam.id} size={18} />
-              <span className="text-xs font-black text-slate-800 dark:text-slate-100">
-                {playerTeam.code}
-              </span>
-              <span className="whitespace-nowrap text-sm font-black text-slate-900 dark:text-white">
-                {scores.bottom}×{scores.top}
-              </span>
-              <span className="text-xs font-black text-slate-800 dark:text-slate-100">
-                {topTeam.code}
-              </span>
-              <FlagBadge teamId={topTeam.id} size={18} />
+          <div className="mx-auto flex w-full max-w-md shrink-0 flex-col gap-1.5 px-2 pt-1.5 sm:px-3">
+            <div className="flex w-full items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 px-3 py-1.5 shadow-xs dark:border-slate-800 dark:bg-slate-900/95">
+                <FlagBadge teamId={playerTeam.id} size={22} />
+                <span className="text-sm font-black text-slate-800 dark:text-slate-100">
+                  {playerTeam.code}
+                </span>
+                <span className="whitespace-nowrap font-mono text-base font-black tabular-nums text-slate-900 dark:text-white">
+                  {scores.bottom}×{scores.top}
+                </span>
+                <span className="text-sm font-black text-slate-800 dark:text-slate-100">
+                  {topTeam.code}
+                </span>
+                <FlagBadge teamId={topTeam.id} size={22} />
+              </div>
+
+              {matchFormat === '3min' && (
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded-2xl px-3 py-1.5 font-mono text-sm font-black tabular-nums shadow-xs ${
+                    goldenGoal
+                      ? 'animate-pulse bg-amber-400 text-slate-950'
+                      : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                  }`}
+                >
+                  {goldenGoal ? 'GOL DE OURO' : formatClock(timeLeftSec)}
+                </span>
+              )}
             </div>
 
-            {matchFormat === '3min' && (
-              <span
-                className={`rounded-xl px-2.5 py-1 text-xs font-black shadow-xs ${
-                  goldenGoal
-                    ? 'animate-pulse bg-amber-400 text-slate-950'
-                    : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                }`}
-              >
-                {goldenGoal ? 'GOL DE OURO' : formatClock(timeLeftSec)}
-              </span>
-            )}
-
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 data-soccer-match-curve-btn="true"
@@ -1620,10 +1622,10 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   setSoccerCurveEnabled(!soccerCurveEnabled);
                 }}
-                className={`flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border px-2 py-1 text-xs font-extrabold transition-colors ${
+                className={`flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-1 text-[13px] font-black transition-colors active:scale-95 ${
                   soccerCurveEnabled
                     ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/70 dark:text-amber-200'
-                    : 'border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
+                    : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -1638,14 +1640,14 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   setSoccerAssistantMode(!soccerAssistantMode);
                 }}
-                className={`flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border px-2 py-1 text-xs font-extrabold transition-colors ${
+                className={`flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2 py-1 text-[13px] font-black transition-colors active:scale-95 ${
                   soccerAssistantMode
                     ? 'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-950/70 dark:text-sky-300'
-                    : 'border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
+                    : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
                 <Compass className="h-3.5 w-3.5 shrink-0" />
-                <span>{soccerAssistantMode ? 'ON' : 'OFF'}</span>
+                <span>Mira {soccerAssistantMode ? 'ON' : 'OFF'}</span>
               </button>
 
               <button
@@ -1655,19 +1657,19 @@ export function SoccerGame({ difficulty, mode, onBack }: SoccerGameProps) {
                   audioEngine.playTap();
                   toggleSoccerExtraTurn();
                 }}
-                className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-xl border px-2 py-1 text-xs font-extrabold transition-colors ${
+                className={`flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl border px-2 py-1 text-[13px] font-black transition-colors active:scale-95 ${
                   soccerExtraTurnOnHit
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400'
+                    : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                 }`}
               >
-                +{soccerExtraTurnOnHit ? 'ON' : 'OFF'}
+                Extra {soccerExtraTurnOnHit ? 'ON' : 'OFF'}
               </button>
             </div>
           </div>
 
-          <div className="mx-auto flex h-6 w-full max-w-md shrink-0 items-center justify-center px-2 sm:px-3">
-            <span className="truncate rounded-full bg-white/95 px-3 py-0.5 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-xs dark:bg-slate-900/95 dark:text-slate-100">
+          <div className="mx-auto flex min-h-[30px] w-full max-w-md shrink-0 items-center justify-center px-2 py-0.5 sm:px-3">
+            <span className="max-w-full truncate rounded-full bg-white/95 px-3 py-0.5 text-[13px] font-black text-slate-800 shadow-xs backdrop-blur-xs dark:bg-slate-900/95 dark:text-slate-100">
               {bannerText}
             </span>
           </div>

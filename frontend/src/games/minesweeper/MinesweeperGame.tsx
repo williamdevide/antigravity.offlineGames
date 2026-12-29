@@ -234,10 +234,10 @@ export function MinesweeperGame({ difficulty, onBack }: MinesweeperGameProps) {
           </div>
 
           <div className="milkfed-card flex flex-col items-center justify-center rounded-2xl border px-2 py-1.5 shadow-xs">
-            <span className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+            <span className="milkfed-text-secondary text-[13px] leading-none font-extrabold uppercase">
               Abertas
             </span>
-            <span className="milkfed-text-primary font-mono text-xs font-black">
+            <span className="milkfed-text-primary mt-0.5 font-mono text-sm font-black">
               {boardState.revealedSafeCount}/{totalSafe}
             </span>
           </div>
@@ -324,7 +324,7 @@ export function MinesweeperGame({ difficulty, onBack }: MinesweeperGameProps) {
               }`}
             >
               <Pickaxe className="h-5 w-5" />
-              <span>Cavar ⛏️</span>
+              <span>Cavar</span>
             </button>
 
             <button
@@ -340,10 +340,10 @@ export function MinesweeperGame({ difficulty, onBack }: MinesweeperGameProps) {
               }`}
             >
               <Flag className="h-5 w-5" />
-              <span>Bandeira 🚩</span>
+              <span>Bandeira</span>
             </button>
           </div>
-          <p className="milkfed-text-secondary text-center text-[11px] font-semibold">
+          <p className="milkfed-text-secondary text-center text-[13px] leading-snug font-semibold">
             1º toque é 100% seguro • Toque num número completo para abrir vizinhos (chording)
           </p>
         </section>

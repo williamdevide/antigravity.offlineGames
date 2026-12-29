@@ -1,5 +1,5 @@
 ---
-version: "2.0"
+version: "2.1"
 name: Pocket Arcade Tátil (Milkfed Devs)
 description: Linguagem visual mobile-first, 100% offline e tátil da suíte Offline Arcade.
 colors:
@@ -48,32 +48,35 @@ colors:
   graphite-accent-strong: "#F59E0B"
   graphite-accent-violet: "#A78BFA"
 typography:
-  headline-lg:
+  hero-title:
     fontFamily: Plus Jakarta Sans
-    fontSize: 22px
-    fontWeight: 800
+    fontSize: 16px–24px
+    fontWeight: 900
     lineHeight: 1.2
     letterSpacing: -0.02em
-  headline-md:
+  active-reading:
     fontFamily: Plus Jakarta Sans
-    fontSize: 17px
+    fontSize: 15px–16px
+    fontWeight: 700
+    lineHeight: 1.4
+  ui-floor:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 13px–14px
     fontWeight: 700
     lineHeight: 1.25
-  body-md:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1.45
-  label-md:
+  compact-exception:
     fontFamily: Plus Jakarta Sans
     fontSize: 12px
-    fontWeight: 700
+    fontWeight: 800
     lineHeight: 1.2
+    usage: Somente micro-labels da BottomNavBar (5 abas em 390px) e badge de dificuldade no GameHud.
   mono-metric:
     fontFamily: JetBrains Mono
-    fontSize: 13px
-    fontWeight: 700
+    fontSize: 13px–14px
+    fontWeight: 800
     lineHeight: 1.2
+  banned:
+    fontSize: "<=11px (100% banido em toda a UI)"
 rounded:
   sm: 12px
   md: 16px
@@ -143,9 +146,16 @@ Sincronização no `<html>`:
 
 ## Typography
 
-Fontes **100% empacotadas offline** via Fontsource (zero requisições externas):
+Régua **Pocket Arcade Legível (`v2.1`)** — legibilidade imediata em `390×844` com fontes **100% empacotadas offline** via Fontsource (zero requisições externas):
 - **UI & Títulos — `Plus Jakarta Sans`** (`@fontsource/plus-jakarta-sans`, pesos `500`, `600`, `700`, `800`): geométrica, amigável e altamente legível em telas compactas.
 - **Métricas & Placar — `JetBrains Mono`** (`@fontsource/jetbrains-mono`, pesos `600`, `700`): aplicada via `.font-mono` para placares, temporizadores, níveis, saldos de estrelas e versão (`vX.Y.Z`), garantindo alinhamento tabular sem tremor visual.
+
+### Escala Mobile-First (`390×844`)
+- **Banido:** `text-[6px]` até `text-[11px]` (`<=11px`) em qualquer elemento de UI.
+- **Piso UI (`13px–14px` — `text-[13px]` / `text-sm`):** rótulos, badges, placares, status, preços, missões, avisos curtos e botões.
+- **Exceção compacta única (`12px` — `text-xs`):** permitida exclusivamente nos micro-labels dos 5 botões da `BottomNavBar` (para caber em 1 linha em `390px`) e no badge de dificuldade do `GameHud`.
+- **Leitura ativa (`15px–16px` — `text-[15px]` / `text-base`):** descrições, regras, avisos, pistas e títulos de card, sempre em `font-bold` / `font-extrabold` com alto contraste nos 4 temas Milkfed.
+- **Hero (`16px–24px` — `text-base` a `text-2xl`):** títulos de jogo no `GameHud`, cabeçalhos de tela e títulos de destaque em modais.
 
 ## Layout
 

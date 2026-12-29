@@ -300,7 +300,7 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
         } shadow-[inset_0_4px_10px_rgba(0,0,0,0.55)]`}
       >
         <span
-          className={`rounded-md px-1.5 py-0.5 font-mono text-xs font-black leading-none ${
+          className={`rounded-md px-1.5 py-0.5 font-mono text-[13px] font-black leading-none tabular-nums ${
             isP1 ? 'bg-sky-500/90 text-white' : 'bg-orange-500/90 text-white'
           }`}
         >
@@ -354,10 +354,10 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
               !gameState.finished && gameState.turn === 0 ? 'ring-2 ring-sky-500' : 'opacity-85'
             }`}
           >
-            <span className="text-xs font-extrabold text-sky-600 dark:text-sky-400">
+            <span className="text-sm font-black text-sky-600 dark:text-sky-400">
               {mode === '1p' ? 'Você' : 'J1'}
             </span>
-            <span className="milkfed-text-primary font-mono text-xl font-black">
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">
               {displayPits[P1_STORE]}
             </span>
           </div>
@@ -367,19 +367,35 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
               !gameState.finished && gameState.turn === 1 ? 'ring-2 ring-orange-500' : 'opacity-85'
             }`}
           >
-            <span className="text-xs font-extrabold text-orange-600 dark:text-orange-400">
+            <span className="text-sm font-black text-orange-600 dark:text-orange-400">
               {mode === '1p' ? 'IA' : 'J2'}
             </span>
-            <span className="milkfed-text-primary font-mono text-xl font-black">
+            <span className="milkfed-text-primary font-mono text-xl font-black tabular-nums">
               {displayPits[P2_STORE]}
             </span>
           </div>
         </div>
 
         {/* Faixa de aviso (Turno extra / Captura / Vez) */}
-        <div className="milkfed-elevated flex min-h-[38px] w-full max-w-xl items-center justify-center gap-2 rounded-2xl border px-3 py-1.5 text-center shadow-xs">
+        <div
+          className={`milkfed-elevated flex min-h-[42px] w-full max-w-xl items-center justify-center gap-2 rounded-2xl border px-3.5 py-2 text-center shadow-xs ${
+            !gameState.finished && !banner && !animating
+              ? gameState.turn === 0
+                ? 'border-sky-400/70'
+                : 'border-orange-400/70'
+              : ''
+          }`}
+        >
           <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
-          <span className="milkfed-text-primary text-xs font-extrabold sm:text-sm">
+          <span
+            className={`text-sm font-black sm:text-[15px] ${
+              !gameState.finished && !banner && !animating
+                ? gameState.turn === 0
+                  ? 'text-sky-700 dark:text-sky-300'
+                  : 'text-orange-700 dark:text-orange-300'
+                : 'milkfed-text-primary'
+            }`}
+          >
             {banner
               ? banner
               : animating
@@ -402,11 +418,11 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
                 : 'border-orange-400/70 bg-amber-950/70'
             } shadow-[inset_0_4px_12px_rgba(0,0,0,0.6)]`}
           >
-            <span className="text-xs font-black text-orange-300">
+            <span className="text-[13px] font-black text-orange-200">
               {mode === '1p' ? 'Kalah IA' : 'Kalah J2'}
             </span>
             <SeedCluster count={displayPits[P2_STORE]} pitIndex={P2_STORE} maxVisible={12} />
-            <span className="rounded-lg bg-orange-500 px-2 py-0.5 font-mono text-base font-black text-white">
+            <span className="rounded-lg bg-orange-500 px-2 py-0.5 font-mono text-base font-black text-white tabular-nums">
               {displayPits[P2_STORE]}
             </span>
           </div>
@@ -438,11 +454,11 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
                 : 'border-sky-400/70 bg-amber-950/70'
             } shadow-[inset_0_4px_12px_rgba(0,0,0,0.6)]`}
           >
-            <span className="text-xs font-black text-sky-300">
+            <span className="text-[13px] font-black text-sky-200">
               {mode === '1p' ? 'Seu Kalah' : 'Kalah J1'}
             </span>
             <SeedCluster count={displayPits[P1_STORE]} pitIndex={P1_STORE} maxVisible={12} />
-            <span className="rounded-lg bg-sky-500 px-2 py-0.5 font-mono text-base font-black text-white">
+            <span className="rounded-lg bg-sky-500 px-2 py-0.5 font-mono text-base font-black text-white tabular-nums">
               {displayPits[P1_STORE]}
             </span>
           </div>
@@ -454,7 +470,7 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
           animate={{ opacity: 1, y: 0 }}
           className="hidden w-full max-w-3xl rounded-3xl border-4 border-amber-900 bg-gradient-to-br from-amber-700 via-amber-800 to-amber-950 p-4 shadow-2xl sm:block"
         >
-          <div className="mb-1.5 flex items-center justify-center gap-2 text-xs font-bold text-orange-200/90">
+          <div className="mb-1.5 flex items-center justify-center gap-2 text-[13px] font-bold text-orange-200/95">
             <ArrowLeft className="h-4 w-4" />
             <span>{mode === '1p' ? 'Lado da IA (sentido anti-horário)' : 'Lado do Jogador 2'}</span>
           </div>
@@ -468,11 +484,11 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
                   : 'border-orange-400/75 bg-amber-950/75'
               } shadow-[inset_0_5px_14px_rgba(0,0,0,0.6)]`}
             >
-              <span className="text-[11px] font-black text-orange-300">
+              <span className="text-[13px] font-black text-orange-200">
                 {mode === '1p' ? 'IA' : 'J2'}
               </span>
               <SeedCluster count={displayPits[P2_STORE]} pitIndex={P2_STORE} maxVisible={20} />
-              <span className="rounded-xl bg-orange-500 px-2.5 py-1 font-mono text-xl font-black text-white">
+              <span className="rounded-xl bg-orange-500 px-2.5 py-1 font-mono text-xl font-black text-white tabular-nums">
                 {displayPits[P2_STORE]}
               </span>
             </div>
@@ -495,17 +511,17 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
                   : 'border-sky-400/75 bg-amber-950/75'
               } shadow-[inset_0_5px_14px_rgba(0,0,0,0.6)]`}
             >
-              <span className="text-[11px] font-black text-sky-300">
+              <span className="text-[13px] font-black text-sky-200">
                 {mode === '1p' ? 'Você' : 'J1'}
               </span>
               <SeedCluster count={displayPits[P1_STORE]} pitIndex={P1_STORE} maxVisible={20} />
-              <span className="rounded-xl bg-sky-500 px-2.5 py-1 font-mono text-xl font-black text-white">
+              <span className="rounded-xl bg-sky-500 px-2.5 py-1 font-mono text-xl font-black text-white tabular-nums">
                 {displayPits[P1_STORE]}
               </span>
             </div>
           </div>
 
-          <div className="mt-1.5 flex items-center justify-center gap-2 text-xs font-bold text-sky-200/90">
+          <div className="mt-1.5 flex items-center justify-center gap-2 text-[13px] font-bold text-sky-200/95">
             <span>{mode === '1p' ? 'Seu lado' : 'Lado do Jogador 1'}</span>
             <ArrowRight className="h-4 w-4" />
           </div>
@@ -513,13 +529,13 @@ export function MancalaGame({ difficulty, mode, onBack }: MancalaGameProps) {
 
         {/* Dica curta e botão de reinício */}
         <div className="flex w-full max-w-xl items-center justify-between gap-2 px-1">
-          <p className="milkfed-text-secondary text-xs font-semibold">
+          <p className="milkfed-text-secondary text-[13px] font-semibold">
             Última semente no seu depósito = turno extra. Cova própria vazia captura o lado oposto.
           </p>
           <button
             type="button"
             onClick={handleRestart}
-            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-xs font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
+            className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-b-2 px-3.5 text-sm font-black shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Nova</span>

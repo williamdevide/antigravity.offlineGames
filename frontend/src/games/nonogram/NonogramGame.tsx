@@ -78,6 +78,7 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
   const [lives, setLives] = useState(boot.lives);
   const [hintsLeft, setHintsLeft] = useState(boot.hintsLeft);
   const [tool, setTool] = useState<ToolMode>('fill');
+  const [focusedCell, setFocusedCell] = useState<{ row: number; col: number } | null>(null);
   const [errorCell, setErrorCell] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(boot.elapsedSec);
   const [pauseOverlay, setPauseOverlay] = useState<PauseOverlayMode>('none');
@@ -140,6 +141,7 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
       setBoard(createEmptyNonogramBoard(gen.size));
       setLives(config.maxLives);
       setHintsLeft(config.hints);
+      setFocusedCell(null);
       setErrorCell(null);
       setElapsedSec(0);
       setPauseOverlay('none');
@@ -266,9 +268,9 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
 
   const clueTextSize =
     puzzle.size >= 10
-      ? 'text-[9px] sm:text-[10px]'
+      ? 'text-[10px] sm:text-[11px]'
       : puzzle.size >= 8
-        ? 'text-[10px] sm:text-xs'
+        ? 'text-[11px] sm:text-xs'
         : 'text-xs sm:text-sm';
 
   return (
@@ -299,7 +301,7 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
         />
 
         {/* Barra de Vidas, Progresso e Dica */}
-        <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-2">
+        <div className="mx-auto flex w-full max-w-md shrink-0 items-center justify-between gap-2 px-3 pt-1.5">
           <div className="flex items-center gap-1" aria-label={`Vidas: ${lives} de ${config.maxLives}`}>
             {Array.from({ length: config.maxLives }).map((_, i) => (
               <Heart
@@ -311,7 +313,7 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
                 }`}
               />
             ))}
-            <span className="milkfed-text-secondary ml-1 text-xs font-extrabold">
+            <span className="milkfed-text-secondary ml-1 text-[13px] font-extrabold">
               {filledCount}/{puzzle.totalFilled}
             </span>
           </div>
@@ -321,11 +323,37 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
             data-nonogram-hint-btn="true"
             onClick={handleHint}
             disabled={hintsLeft <= 0 || Boolean(result)}
-            className="flex min-h-[36px] items-center gap-1 rounded-2xl bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 shadow-xs active:scale-95 disabled:opacity-40"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-amber-400 px-3.5 py-1.5 text-[13px] font-black text-slate-950 shadow-xs active:scale-95 disabled:opacity-40"
           >
-            <Lightbulb className="h-3.5 w-3.5" />
+            <Lightbulb className="h-4 w-4" />
             <span>Dica ({hintsLeft})</span>
           </button>
+        </div>
+
+        {/* Faixa de leitura ampliada da linha/coluna focada */}
+        <div
+          data-nonogram-active-clue="true"
+          className="milkfed-card mx-auto mt-1.5 w-[calc(100%-1.5rem)] max-w-md shrink-0 rounded-xl border border-l-4 border-l-[#FF6B00] px-3 py-2 shadow-xs"
+        >
+          <p className="milkfed-text-primary text-[15px] leading-snug font-extrabold">
+            {focusedCell ? (
+              <>
+                <span>
+                  Linha {focusedCell.row + 1}:{' '}
+                  {puzzle.rowHints[focusedCell.row]?.join(' · ') ?? '0'}
+                </span>
+                <span className="milkfed-text-secondary mx-2">|</span>
+                <span>
+                  Coluna {focusedCell.col + 1}:{' '}
+                  {puzzle.colHints[focusedCell.col]?.join(' · ') ?? '0'}
+                </span>
+              </>
+            ) : (
+              <span className="milkfed-text-secondary">
+                Toque na grade para ampliar as pistas da linha e coluna.
+              </span>
+            )}
+          </p>
         </div>
 
         {/* Grade Nonogram com pistas fixas no topo e à esquerda */}
@@ -337,13 +365,13 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
             <div
               className="grid items-stretch"
               style={{
-                gridTemplateColumns: `${Math.max(40, maxRowHintLen * 16 + 10)}px 1fr`,
-                gridTemplateRows: `${Math.max(42, maxColHintLen * 15 + 10)}px 1fr`,
+                gridTemplateColumns: `${Math.max(42, maxRowHintLen * 17 + 10)}px 1fr`,
+                gridTemplateRows: `${Math.max(44, maxColHintLen * 16 + 10)}px 1fr`,
                 gap: '4px',
               }}
             >
               {/* Canto superior esquerdo */}
-              <div className="milkfed-muted flex items-center justify-center rounded-xl border text-[11px] font-black">
+              <div className="milkfed-muted flex items-center justify-center rounded-xl border text-xs font-black">
                 {puzzle.size}×{puzzle.size}
               </div>
 
@@ -359,7 +387,9 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
                     className={`flex flex-col items-center justify-end rounded-lg border px-0.5 py-1 font-mono leading-tight font-black transition-colors ${clueTextSize} ${
                       colDone[c]
                         ? 'border-emerald-300 bg-emerald-100/80 text-emerald-700 opacity-65 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'milkfed-muted milkfed-text-primary'
+                        : focusedCell?.col === c
+                          ? 'border-[#FF6B00] bg-orange-500/15 milkfed-text-primary'
+                          : 'milkfed-muted milkfed-text-primary'
                     }`}
                   >
                     {hints.map((n, idx) => (
@@ -381,7 +411,9 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
                     className={`flex items-center justify-end gap-1 rounded-lg border px-1.5 font-mono font-black transition-colors ${clueTextSize} ${
                       rowDone[r]
                         ? 'border-emerald-300 bg-emerald-100/80 text-emerald-700 opacity-65 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'milkfed-muted milkfed-text-primary'
+                        : focusedCell?.row === r
+                          ? 'border-[#FF6B00] bg-orange-500/15 milkfed-text-primary'
+                          : 'milkfed-muted milkfed-text-primary'
                     }`}
                   >
                     {hints.map((n, idx) => (
@@ -421,16 +453,19 @@ export function NonogramGame({ difficulty, onBack }: NonogramGameProps) {
                         data-nonogram-mark={mark}
                         onContextMenu={(e) => {
                           e.preventDefault();
+                          setFocusedCell({ row: r, col: c });
                           applyCellAction(r, c, 'cross', false);
                         }}
                         onPointerDown={(e) => {
                           if (e.button === 2) return;
+                          setFocusedCell({ row: r, col: c });
                           isPaintingRef.current = true;
                           paintCrossTargetRef.current = mark === 'cross' ? 'empty' : 'cross';
                           applyCellAction(r, c, tool, false);
                         }}
                         onPointerEnter={() => {
                           if (isPaintingRef.current) {
+                            setFocusedCell({ row: r, col: c });
                             applyCellAction(r, c, tool, true);
                           }
                         }}

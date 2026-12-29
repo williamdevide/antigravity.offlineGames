@@ -333,8 +333,8 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
       <main className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col items-center justify-between gap-2 overflow-x-hidden px-3 py-2.5 pb-safe">
         <section className="grid w-full grid-cols-3 gap-2">
           <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-            <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[10px] font-extrabold uppercase">
-              <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+            <div className="milkfed-text-secondary flex items-center justify-center gap-1 text-[13px] font-extrabold uppercase">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
               <span>Encaixes</span>
             </div>
             <div className="milkfed-text-primary font-mono text-base font-black">
@@ -343,7 +343,7 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
           </div>
 
           <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">
               Figura
             </div>
             <div className="milkfed-text-primary truncate text-sm font-black">
@@ -352,7 +352,7 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
           </div>
 
           <div className="milkfed-card rounded-2xl border px-2 py-1.5 text-center shadow-xs">
-            <div className="milkfed-text-secondary text-[10px] font-extrabold uppercase">
+            <div className="milkfed-text-secondary text-[13px] font-extrabold uppercase">
               Ações
             </div>
             <div className="milkfed-text-primary font-mono text-base font-black">{moves}</div>
@@ -428,7 +428,7 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
               disabled={!selectedPiece}
               aria-label="Girar 45 graus para esquerda"
               onClick={() => applyTransformToSelected((p) => rotateTangramPiece(p, -1))}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 py-1.5 text-[10px] font-black shadow-xs disabled:opacity-40"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 py-1.5 text-[13px] font-black shadow-xs disabled:opacity-40"
             >
               <RotateCcw className="h-4.5 w-4.5" />
               <span>-45°</span>
@@ -439,7 +439,7 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
               disabled={!selectedPiece}
               aria-label="Girar 45 graus para direita"
               onClick={() => applyTransformToSelected((p) => rotateTangramPiece(p, 1))}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 py-1.5 text-[10px] font-black shadow-xs disabled:opacity-40"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 py-1.5 text-[13px] font-black shadow-xs disabled:opacity-40"
             >
               <RotateCw className="h-4.5 w-4.5" />
               <span>+45°</span>
@@ -450,7 +450,7 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
               disabled={!selectedPiece}
               aria-label="Espelhar peça selecionada"
               onClick={() => applyTransformToSelected(flipTangramPiece)}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 py-1.5 text-[10px] font-black shadow-xs disabled:opacity-40"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-b-2 px-1 py-1.5 text-[13px] font-black shadow-xs disabled:opacity-40"
             >
               <FlipHorizontal2 className="h-4.5 w-4.5" />
               <span>Espelhar</span>
@@ -461,14 +461,14 @@ export function TangramGame({ difficulty, onBack }: TangramGameProps) {
               disabled={hintsLeft <= 0}
               aria-label="Usar dica"
               onClick={handleHint}
-              className="arcade-btn-3d flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border-b-amber-700 bg-amber-500 px-1 py-1.5 text-[10px] font-black text-slate-950 shadow-sm disabled:opacity-40"
+              className="arcade-btn-3d flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl border-b-amber-700 bg-amber-500 px-1 py-1.5 text-[13px] font-black text-slate-950 shadow-sm disabled:opacity-40"
             >
               <Lightbulb className="h-4.5 w-4.5" />
               <span>Dica ({hintsLeft})</span>
             </button>
           </div>
 
-          <p className="milkfed-text-secondary text-center text-[11px] font-semibold">
+          <p className="milkfed-text-secondary text-center text-[13px] leading-snug font-semibold">
             Arraste as peças sobre a sombra • use ±45° e Espelhar para encaixar
           </p>
         </section>

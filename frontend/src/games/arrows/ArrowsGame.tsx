@@ -950,9 +950,9 @@ export function ArrowsGame({ difficulty, onBack }: ArrowsGameProps) {
             <button
               type="button"
               onClick={resetCamera}
-              className="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur-xs active:scale-95"
+              className="absolute right-2.5 bottom-2.5 flex min-h-[44px] items-center gap-1.5 rounded-full bg-slate-900/85 px-3.5 py-2 text-[13px] font-black text-white shadow-sm backdrop-blur-xs active:scale-95"
             >
-              <Maximize2 className="h-3 w-3" />
+              <Maximize2 className="h-4 w-4" />
               <span>Ajustar</span>
             </button>
           )}

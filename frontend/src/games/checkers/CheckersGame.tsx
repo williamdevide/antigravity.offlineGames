@@ -298,7 +298,7 @@ export function CheckersGame({ difficulty, mode, onBack }: CheckersGameProps) {
             type="button"
             data-checkers-ingame-variant="br"
             onClick={() => handleToggleVariant('br')}
-            className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-black transition-all ${
+            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-[13px] font-black transition-all ${
               gameState.variant === 'br'
                 ? 'bg-emerald-600 text-white'
                 : 'text-[#5F524C] dark:text-slate-300'
@@ -311,7 +311,7 @@ export function CheckersGame({ difficulty, mode, onBack }: CheckersGameProps) {
             type="button"
             data-checkers-ingame-variant="us"
             onClick={() => handleToggleVariant('us')}
-            className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-black transition-all ${
+            className={`flex min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-[13px] font-black transition-all ${
               gameState.variant === 'us'
                 ? 'bg-sky-600 text-white'
                 : 'text-[#5F524C] dark:text-slate-300'
@@ -322,12 +322,12 @@ export function CheckersGame({ difficulty, mode, onBack }: CheckersGameProps) {
           </button>
         </div>
 
-        <div className="milkfed-card flex items-center gap-3 rounded-2xl border px-3 py-1.5 text-sm font-black shadow-xs">
-          <span className={gameState.turn === 'r' ? 'text-rose-600' : 'opacity-60'}>
+        <div className="milkfed-card flex items-center gap-2.5 rounded-2xl border px-3 py-1.5 font-mono text-base font-black tabular-nums shadow-xs">
+          <span className={gameState.turn === 'r' ? 'text-rose-600 dark:text-rose-400' : 'opacity-65'}>
             ● {counts.r}
           </span>
-          <span className="text-xs text-[#5F524C] dark:text-slate-400">×</span>
-          <span className={gameState.turn === 'b' ? 'text-slate-900 dark:text-white' : 'opacity-60'}>
+          <span className="font-sans text-sm text-[#5F524C] dark:text-slate-400">×</span>
+          <span className={gameState.turn === 'b' ? 'text-slate-900 dark:text-white' : 'opacity-65'}>
             ● {counts.b}
           </span>
         </div>
@@ -335,7 +335,7 @@ export function CheckersGame({ difficulty, mode, onBack }: CheckersGameProps) {
 
       {captureMandatory && (
         <div className="mx-auto mt-1 shrink-0 px-3">
-          <span className="rounded-full bg-amber-500 px-3 py-0.5 text-xs font-black text-slate-950 shadow-xs">
+          <span className="rounded-full bg-amber-500 px-3 py-1 text-[13px] font-black text-slate-950 shadow-xs">
             Captura obrigatória disponível!
           </span>
         </div>
@@ -398,7 +398,13 @@ export function CheckersGame({ difficulty, mode, onBack }: CheckersGameProps) {
           <span>Desfazer</span>
         </button>
 
-        <div className="milkfed-card flex min-h-[46px] flex-1 items-center justify-center rounded-2xl border px-3 text-sm font-black">
+        <div
+          className={`milkfed-card flex min-h-[46px] flex-1 items-center justify-center rounded-2xl border px-3 text-sm font-black sm:text-[15px] ${
+            !aiThinking && gameState.turn === 'r'
+              ? 'border-rose-400/70 text-rose-700 dark:text-rose-300'
+              : 'milkfed-text-primary'
+          }`}
+        >
           {aiThinking
             ? 'IA pensando…'
             : gameState.turn === 'r'

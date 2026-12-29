@@ -241,7 +241,7 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
     gameState.phase === 'idle'
       ? 'Toque em Iniciar'
       : gameState.phase === 'showing'
-        ? 'Ouça...'
+        ? 'Ouça a sequência...'
         : gameState.phase === 'input'
           ? 'Sua vez!'
           : gameState.phase === 'round_clear'
@@ -286,21 +286,22 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
       {/* Indicadores de rodada, meta e status */}
       <section className="mx-auto w-full max-w-md shrink-0 overflow-x-hidden px-3 pt-3">
         <div className="milkfed-card rounded-2xl border p-3 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3 text-xs font-extrabold sm:text-sm">
-              <span className="milkfed-text-primary">
-                Rodada <strong className="font-mono">{gameState.round}/{gameState.targetRounds}</strong>
-              </span>
-              <span className="milkfed-text-secondary">
-                Pts: <strong className="milkfed-text-primary font-mono">{gameState.score}</strong>
-              </span>
-            </div>
-            <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black ${statusBadgeClass}`}>
-              {gameState.phase === 'showing' && <Ear className="h-3.5 w-3.5" />}
-              {gameState.phase === 'input' && <Hand className="h-3.5 w-3.5" />}
-              {gameState.phase === 'round_clear' && <Sparkles className="h-3.5 w-3.5" />}
-              <span>{statusText}</span>
+          <div className="flex items-center justify-between gap-2 text-sm font-extrabold">
+            <span className="milkfed-text-primary">
+              Rodada <strong className="font-mono font-black tabular-nums">{gameState.round}/{gameState.targetRounds}</strong>
             </span>
+            <span className="milkfed-text-secondary">
+              Pts: <strong className="milkfed-text-primary font-mono font-black tabular-nums">{gameState.score}</strong>
+            </span>
+          </div>
+
+          <div
+            className={`mt-2 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl px-3 py-1.5 text-center text-base font-black shadow-xs transition-colors sm:text-lg ${statusBadgeClass}`}
+          >
+            {gameState.phase === 'showing' && <Ear className="h-4.5 w-4.5 shrink-0" />}
+            {gameState.phase === 'input' && <Hand className="h-4.5 w-4.5 shrink-0" />}
+            {gameState.phase === 'round_clear' && <Sparkles className="h-4.5 w-4.5 shrink-0" />}
+            <span>{statusText}</span>
           </div>
 
           <div className="milkfed-muted mt-2.5 h-2.5 w-full overflow-hidden rounded-full border">
@@ -347,10 +348,10 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
                 >
                   <span className="sr-only">{pad.label}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-black transition-opacity ${
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[13px] font-black transition-opacity ${
                       isLit
                         ? 'bg-slate-950/75 text-white opacity-100'
-                        : 'bg-black/30 text-white/85 opacity-80'
+                        : 'bg-black/35 text-white/90 opacity-90'
                     }`}
                   >
                     {pad.note}
@@ -370,16 +371,16 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
                   className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-inner transition-transform active:scale-95"
                 >
                   <Play className="h-6 w-6 fill-slate-950" />
-                  <span className="text-[11px] font-black tracking-wide uppercase">Iniciar</span>
+                  <span className="text-[13px] font-black tracking-wide uppercase">Iniciar</span>
                 </button>
               ) : (
                 <>
-                  <span className="font-mono text-2xl font-black text-white sm:text-3xl">
+                  <span className="font-mono text-2xl font-black tabular-nums text-white sm:text-3xl">
                     {gameState.phase === 'input'
                       ? `${gameState.inputIndex}/${gameState.sequence.length}`
                       : gameState.round}
                   </span>
-                  <span className="text-[10px] font-bold tracking-wider text-slate-300 uppercase">
+                  <span className="text-[13px] font-extrabold leading-none text-slate-300">
                     {gameState.phase === 'input' ? 'passos' : 'rodada'}
                   </span>
                 </>
@@ -395,13 +396,13 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
           <button
             type="button"
             onClick={handleStart}
-            className="arcade-btn-3d flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-4 text-sm font-black text-white shadow-md"
+            className="arcade-btn-3d flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border-b-[#C2410C] bg-[#FF6B00] px-4 text-base font-black text-white shadow-md"
           >
-            <Play className="h-4 w-4 fill-white" />
+            <Play className="h-4.5 w-4.5 fill-white" />
             <span>Começar Sequência</span>
           </button>
         ) : (
-          <div className="milkfed-card milkfed-text-secondary flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-2xl border px-3 text-xs font-extrabold">
+          <div className="milkfed-card milkfed-text-secondary flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-2xl border px-3 text-[13px] font-extrabold sm:text-sm">
             <span className="truncate">
               {gameState.phase === 'showing'
                 ? 'Memorize a ordem das cores e notas'
@@ -413,7 +414,7 @@ export function SimonGame({ difficulty, onBack }: SimonGameProps) {
         <button
           type="button"
           onClick={() => resetGame(gameState.level)}
-          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 text-xs font-black shadow-xs active:scale-95"
+          className="milkfed-elevated milkfed-text-primary flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-b-2 px-4 text-sm font-black shadow-xs active:scale-95"
         >
           <RotateCcw className="h-4 w-4" />
           <span>Reiniciar</span>
