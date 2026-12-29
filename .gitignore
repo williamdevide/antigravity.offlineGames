@@ -8,6 +8,7 @@ backend/dist/
 # Variáveis de ambiente e segredos
 .env
 .env.*
+!.env.example
 
 # Logs e sistema
 *.log
@@ -16,3 +17,10 @@ Thumbs.db
 
 # Screenshots temporárias de QA visual
 documentation/qa-screenshots/
+
+# Android / Capacitor / Keystores
+frontend/android/.gradle/
+frontend/android/**/build/
+frontend/android/local.properties
+*.jks
+*.keystore

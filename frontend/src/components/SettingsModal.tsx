@@ -1,17 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
   ChevronLeft,
   Code2,
+  ExternalLink,
   FileText,
   Music,
   Palette,
+  RotateCcw,
   ShieldCheck,
+  SlidersHorizontal,
   Vibrate,
   Volume2,
   X,
 } from 'lucide-react';
+import { rewardProvider } from '../services/rewardProvider';
 import { useGameStore } from '../store/useGameStore';
 import { THEME_OPTIONS } from '../types/game';
 import { audioEngine } from '../utils/audio';
@@ -23,6 +27,7 @@ interface SettingsModalProps {
   onClose: () => void;
   onOpenDeveloper: () => void;
   onOpenTerms: () => void;
+  onOpenConsent?: () => void;
 }
 
 interface PillToggleProps {
@@ -72,6 +77,7 @@ export function SettingsModal({
   onClose,
   onOpenDeveloper,
   onOpenTerms,
+  onOpenConsent,
 }: SettingsModalProps) {
   const {
     theme,
@@ -82,10 +88,20 @@ export function SettingsModal({
     setMusicVolume,
     hapticsEnabled,
     setHapticsEnabledPref,
+    privacyConsent,
+    ownedProductIds,
+    applyRestoredPurchases,
   } = useGameStore();
 
+  const [restoring, setRestoring] = useState(false);
+  const [restoreFeedback, setRestoreFeedback] = useState<string | null>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setRestoreFeedback(null);
+      setRestoring(false);
+      return;
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -99,6 +115,36 @@ export function SettingsModal({
 
   const sfxPercent = Math.round(sfxVolume * 100);
   const musicPercent = Math.round(musicVolume * 100);
+  const consentLabel =
+    privacyConsent.choice === 'non_personalized'
+      ? 'Não personalizados'
+      : privacyConsent.choice === 'personalized'
+        ? 'Personalizados'
+        : 'Pendente';
+
+  const handleRestorePurchases = async () => {
+    if (restoring) return;
+    audioEngine.playTap();
+    triggerHaptic(10);
+    setRestoring(true);
+    setRestoreFeedback(null);
+    try {
+      const res = await rewardProvider.restorePurchases(ownedProductIds);
+      if (res.ok) {
+        const restored = applyRestoredPurchases(res.restoredProductIds);
+        if (restored.length > 0) {
+          audioEngine.playPurchase();
+          setRestoreFeedback(`${restored.length} compra(s) restaurada(s).`);
+        } else {
+          setRestoreFeedback(res.message ?? 'Nenhuma compra anterior encontrada.');
+        }
+      } else {
+        setRestoreFeedback(res.message ?? 'Restauração indisponível agora.');
+      }
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -354,6 +400,76 @@ export function SettingsModal({
                 </div>
               </div>
             </div>
+
+            {/* Privacidade e LGPD */}
+            <section className="milkfed-card flex min-w-0 flex-col gap-3 rounded-3xl border p-4 shadow-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <div className="min-w-0">
+                    <h3 className="milkfed-text-primary text-base font-extrabold leading-tight">
+                      Privacidade e LGPD
+                    </h3>
+                    <p className="milkfed-text-secondary text-[13px] font-semibold">
+                      Anúncios opcionais: <strong className="milkfed-text-primary">{consentLabel}</strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  data-settings-privacy-btn="true"
+                  onClick={() => {
+                    audioEngine.playTap();
+                    onOpenConsent?.();
+                  }}
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95"
+                >
+                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>Gerenciar consentimento</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-settings-restore-btn="true"
+                  disabled={restoring}
+                  onClick={() => void handleRestorePurchases()}
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95 disabled:opacity-60"
+                >
+                  <RotateCcw className={`h-4 w-4 shrink-0 ${restoring ? 'animate-spin' : ''}`} />
+                  <span>{restoring ? 'Restaurando...' : 'Restaurar compras'}</span>
+                </button>
+              </div>
+
+              {restoreFeedback && (
+                <p className="milkfed-muted milkfed-text-primary rounded-xl border px-3 py-2 text-[13px] font-bold">
+                  {restoreFeedback}
+                </p>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="/privacy.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="milkfed-muted milkfed-text-primary flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-extrabold transition-opacity hover:opacity-90"
+                >
+                  <span>Privacidade</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                </a>
+                <a
+                  href="/terms.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="milkfed-muted milkfed-text-primary flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-extrabold transition-opacity hover:opacity-90"
+                >
+                  <span>Termos</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                </a>
+              </div>
+            </section>
 
             {/* Atalhos institucionais grandes */}
             <div className="mt-auto flex flex-col gap-2.5 pt-2">

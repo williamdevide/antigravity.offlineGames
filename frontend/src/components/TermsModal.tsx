@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, FileText, X } from 'lucide-react';
+import { Check, ExternalLink, FileText, X } from 'lucide-react';
 import { audioEngine } from '../utils/audio';
 import { APP_VERSION } from '../version';
 
@@ -43,7 +43,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
             exit={{ y: 36, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="milkfed-card arcade-card-shadow pb-safe flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[2rem] border-x border-t px-5 pt-3 sm:rounded-3xl sm:border"
+            className="milkfed-card arcade-card-shadow pb-safe flex max-h-[88dvh] w-full max-w-md flex-col overflow-x-hidden overflow-y-hidden rounded-t-[2rem] border-x border-t px-5 pt-3 sm:rounded-3xl sm:border"
           >
             {/* Alça superior do Bottom Sheet */}
             <div
@@ -51,12 +51,12 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
               aria-hidden="true"
             />
 
-            <div className="flex shrink-0 items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 shrink-0 items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300">
                   <FileText className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h2 className="milkfed-text-primary text-base font-black">
                     Termos de Uso &amp; Privacidade
                   </h2>
@@ -73,7 +73,7 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
                   audioEngine.playTap();
                   onClose();
                 }}
-                className="milkfed-elevated milkfed-text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-b-2 shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
+                className="milkfed-elevated milkfed-text-primary flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-b-2 shadow-xs transition-transform active:translate-y-0.5 active:scale-95"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -122,6 +122,58 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
                   salvo.
                 </p>
               </section>
+
+              <section className="milkfed-muted rounded-2xl border p-3">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
+                  5. Anúncios Opcionais e Privacidade (LGPD/UMP)
+                </h3>
+                <p className="mt-1">
+                  Todos os 50 jogos funcionam offline sem anúncios obrigatórios. Quando online,
+                  anúncios premiados via <strong className="milkfed-text-primary">Google AdMob</strong>{' '}
+                  são 100% opcionais e seguem sua escolha de consentimento (anúncios não
+                  personalizados ou personalizados), alterável a qualquer momento em{' '}
+                  <strong className="milkfed-text-primary">Perfil &rarr; Configurações</strong>.
+                </p>
+              </section>
+
+              <section className="milkfed-muted rounded-2xl border p-3">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
+                  6. Passe VIP, Compras na Play Store e Restauração
+                </h3>
+                <p className="mt-1">
+                  Não há apostas, dinheiro real ou caixas aleatórias pagas. O Passe VIP (
+                  <code className="font-mono">vip_monthly</code>,{' '}
+                  <code className="font-mono">vip_annual</code>,{' '}
+                  <code className="font-mono">vip_lifetime</code>) e pacotes opcionais (
+                  <code className="font-mono">pack_founder_kit</code>,{' '}
+                  <code className="font-mono">pack_stars_100</code>,{' '}
+                  <code className="font-mono">pack_stars_300</code>) são processados pela Google
+                  Play Store, sem dados de cartão no app. Cancelamentos e reembolsos seguem a
+                  política da Google Play, e você pode recuperar itens elegíveis pelo botão{' '}
+                  <strong className="milkfed-text-primary">Restaurar Compras</strong>.
+                </p>
+              </section>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <a
+                  href="/privacy.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-extrabold shadow-xs transition-opacity hover:opacity-90"
+                >
+                  <span className="truncate">Política de Privacidade</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="/terms.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-extrabold shadow-xs transition-opacity hover:opacity-90"
+                >
+                  <span className="truncate">Termos completos</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <button

@@ -12,6 +12,8 @@ import {
   useGameStore,
 } from './store/useGameStore';
 import { ENERGY_COST_NEW_MATCH } from './data/retention';
+import { initNativeShell, syncNativeStatusBar } from './services/nativeBridge';
+import { rewardProvider } from './services/rewardProvider';
 import { audioEngine } from './utils/audio';
 import { setHapticsEnabled } from './utils/haptics';
 import {
@@ -31,6 +33,7 @@ import { EnergyModal } from './components/EnergyModal';
 import { SettingsModal } from './components/SettingsModal';
 import { DeveloperModal } from './components/DeveloperModal';
 import { TermsModal } from './components/TermsModal';
+import { ConsentModal } from './components/ConsentModal';
 import { HouseShopModal } from './components/HouseShopModal';
 
 type ActiveRoute =
@@ -79,12 +82,16 @@ export function App() {
     syncEnergy,
     consumeEnergyForNewMatch,
     ensureDailyProgressFresh,
+    privacyConsent,
+    setPrivacyConsent,
+    claimVipDailyHints,
   } = storeState;
 
   const [route, setRoute] = useState<ActiveRoute>({ screen: 'hub' });
   const [activeTab, setActiveTab] = useState<AppTab>('games');
   const [modalGameId, setModalGameId] = useState<GameId | null>(null);
   const [showSplash, setShowSplash] = useState(true);
+  const [consentOpen, setConsentOpen] = useState(false);
   const [energyModalOpen, setEnergyModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [developerOpen, setDeveloperOpen] = useState(false);
@@ -92,6 +99,7 @@ export function App() {
 
   const isHandlingPopStateRef = useRef(false);
   const navStateRef = useRef({
+    consentOpen: false,
     energyModalOpen: false,
     termsOpen: false,
     developerOpen: false,
@@ -102,6 +110,7 @@ export function App() {
   });
 
   navStateRef.current = {
+    consentOpen,
     energyModalOpen,
     termsOpen,
     developerOpen,
@@ -120,27 +129,49 @@ export function App() {
     }
   }, []);
 
+  const handleBackNavigation = useCallback((): boolean => {
+    const current = navStateRef.current;
+    if (current.consentOpen) {
+      setConsentOpen(false);
+      return true;
+    }
+    if (current.energyModalOpen) {
+      setEnergyModalOpen(false);
+      return true;
+    }
+    if (current.termsOpen) {
+      setTermsOpen(false);
+      return true;
+    }
+    if (current.developerOpen) {
+      setDeveloperOpen(false);
+      return true;
+    }
+    if (current.settingsOpen) {
+      setSettingsOpen(false);
+      return true;
+    }
+    if (current.modalGameId !== null) {
+      setModalGameId(null);
+      return true;
+    }
+    if (current.routeScreen === 'game') {
+      setRoute({ screen: 'hub' });
+      return true;
+    }
+    if (current.activeTab !== 'games') {
+      setActiveTab('games');
+      return true;
+    }
+    return false;
+  }, []);
+
   // Botão Voltar do Android via History API (popstate) com ordem estrita de prioridade
   useEffect(() => {
     const handlePopState = () => {
-      const current = navStateRef.current;
       isHandlingPopStateRef.current = true;
       try {
-        if (current.energyModalOpen) {
-          setEnergyModalOpen(false);
-        } else if (current.termsOpen) {
-          setTermsOpen(false);
-        } else if (current.developerOpen) {
-          setDeveloperOpen(false);
-        } else if (current.settingsOpen) {
-          setSettingsOpen(false);
-        } else if (current.modalGameId !== null) {
-          setModalGameId(null);
-        } else if (current.routeScreen === 'game') {
-          setRoute({ screen: 'hub' });
-        } else if (current.activeTab !== 'games') {
-          setActiveTab('games');
-        }
+        handleBackNavigation();
       } finally {
         window.setTimeout(() => {
           isHandlingPopStateRef.current = false;
@@ -150,18 +181,47 @@ export function App() {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [handleBackNavigation]);
+
+  // Shell nativo Capacitor (StatusBar, SplashScreen e botão voltar de hardware no Android)
+  useEffect(() => {
+    let cleanup = () => {};
+    let cancelled = false;
+    void initNativeShell({
+      onBackButton: handleBackNavigation,
+      theme: useGameStore.getState().theme,
+    }).then((dispose) => {
+      if (cancelled) {
+        dispose();
+      } else {
+        cleanup = dispose;
+      }
+    });
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [handleBackNavigation]);
 
   // Hidrata sessões salvas do IndexedDB (com migração silenciosa do localStorage legado)
   useEffect(() => {
     void hydrateGameSessions();
   }, []);
 
-  // Sincroniza regeneração de energia e loop diário no boot, a cada 30s e ao voltar ao app
+  // Sincroniza regeneração de energia, dicas diárias VIP e loop diário no boot, a cada 30s e ao voltar ao app
   useEffect(() => {
     const refreshRetention = () => {
       syncEnergy();
       ensureDailyProgressFresh();
+      claimVipDailyHints();
+      const consentChoice = useGameStore.getState().privacyConsent.choice;
+      if (consentChoice !== 'unset') {
+        try {
+          void rewardProvider.initializeAds({ consent: consentChoice });
+        } catch {
+          // Offline-safe: ignore AdMob init errors
+        }
+      }
     };
     refreshRetention();
     const intervalId = window.setInterval(refreshRetention, 30_000);
@@ -175,7 +235,17 @@ export function App() {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [syncEnergy, ensureDailyProgressFresh]);
+  }, [syncEnergy, ensureDailyProgressFresh, claimVipDailyHints]);
+
+  // Inicializa anúncios assim que houver consentimento salvo
+  useEffect(() => {
+    if (privacyConsent.choice === 'unset') return;
+    try {
+      void rewardProvider.initializeAds({ consent: privacyConsent.choice });
+    } catch {
+      // Offline-safe
+    }
+  }, [privacyConsent.choice]);
 
   // Sincroniza configurações persistidas de áudio, música e vibração
   useEffect(() => {
@@ -216,6 +286,7 @@ export function App() {
     if (metaTheme) {
       metaTheme.setAttribute('content', getThemeColor(theme));
     }
+    void syncNativeStatusBar(theme);
   }, [theme]);
 
   const handleSelectTab = useCallback(
@@ -256,6 +327,20 @@ export function App() {
   const handleOpenTerms = useCallback(() => {
     pushAppHistory('overlay:terms');
     setTermsOpen(true);
+  }, [pushAppHistory]);
+
+  const handleOpenConsent = useCallback(() => {
+    setSettingsOpen(false);
+    pushAppHistory('overlay:consent');
+    setConsentOpen(true);
+  }, [pushAppHistory]);
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+    if (useGameStore.getState().privacyConsent.choice === 'unset') {
+      pushAppHistory('overlay:consent');
+      setConsentOpen(true);
+    }
   }, [pushAppHistory]);
 
   const handleStartGame = (
@@ -403,7 +488,7 @@ export function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
+        {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
       </AnimatePresence>
 
       <DifficultyModal
@@ -422,6 +507,7 @@ export function App() {
         onClose={() => setSettingsOpen(false)}
         onOpenDeveloper={handleOpenDeveloper}
         onOpenTerms={handleOpenTerms}
+        onOpenConsent={handleOpenConsent}
       />
 
       <DeveloperModal
@@ -431,6 +517,16 @@ export function App() {
       />
 
       <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} />
+
+      <ConsentModal
+        open={consentOpen}
+        currentChoice={privacyConsent.choice}
+        onSelect={(choice) => {
+          setPrivacyConsent(choice);
+          setConsentOpen(false);
+        }}
+        onClose={() => setConsentOpen(false)}
+      />
     </div>
   );
 }

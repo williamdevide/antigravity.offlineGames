@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Política de Privacidade — Offline Arcade Games</title>
+    <style>
+      :root {
+        --bg: #f5efeb;
+        --card: #faf6f1;
+        --muted: #ede4dc;
+        --border: #d4c5b6;
+        --text: #2c2420;
+        --text-secondary: #5f524c;
+        --accent: #c2410c;
+        --accent-bg: rgba(255, 107, 0, 0.12);
+        --ok: #047857;
+        --ok-bg: rgba(16, 185, 129, 0.14);
+        --shadow: 0 12px 28px -12px rgba(44, 36, 32, 0.18);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1412;
+          --card: #241c19;
+          --muted: #2f2521;
+          --border: #453731;
+          --text: #f7f1ec;
+          --text-secondary: #c9bab0;
+          --accent: #ff9c52;
+          --accent-bg: rgba(255, 107, 0, 0.18);
+          --ok: #6ee7b7;
+          --ok-bg: rgba(16, 185, 129, 0.18);
+          --shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.55);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+      }
+
+      .container {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        transition: transform 120ms ease, border-color 120ms ease;
+      }
+
+      .nav-link:hover,
+      .nav-link:focus-visible {
+        border-color: var(--accent);
+        outline: none;
+      }
+
+      .nav-link:active {
+        transform: translateY(1px);
+      }
+
+      .hero {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1.25rem;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        background: var(--accent-bg);
+        color: var(--accent);
+        font-size: 0.8125rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0.75rem 0 0.5rem;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        line-height: 1.2;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+
+      .summary-box {
+        margin-top: 1rem;
+        padding: 0.875rem 1rem;
+        border-radius: 16px;
+        background: var(--ok-bg);
+        border: 1px solid var(--ok);
+        color: var(--text);
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+
+      .section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 1.25rem 1.375rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+      }
+
+      h2 {
+        margin: 0 0 0.625rem;
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0 0 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+
+      ul {
+        margin: 0.25rem 0 0.5rem;
+        padding-left: 1.25rem;
+        color: var(--text-secondary);
+      }
+
+      li {
+        margin-bottom: 0.45rem;
+      }
+
+      strong {
+        color: var(--text);
+      }
+
+      code {
+        padding: 0.1rem 0.4rem;
+        border-radius: 6px;
+        background: var(--muted);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.875em;
+      }
+
+      a.inline-link {
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      footer {
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--muted);
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        text-align: center;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <nav class="topbar" aria-label="Navegação principal">
+        <a class="nav-link" href="/">&larr; Voltar para o Offline Arcade</a>
+        <a class="nav-link" href="/terms.html">Termos de Uso</a>
+      </nav>
+
+      <header class="hero">
+        <span class="badge">Milkfed Devs &bull; LGPD</span>
+        <h1>Política de Privacidade</h1>
+        <p class="subtitle">
+          Offline Arcade Games (<code>com.milkfeddevs.offlinearcade</code>) &bull; Última
+          atualização: 29 de dezembro de 2026
+        </p>
+        <div class="summary-box">
+          Resumo direto: todos os 50 jogos funcionam 100% offline, sem conta obrigatória e sem
+          envio do seu progresso para servidores próprios. Anúncios premiados são sempre opcionais
+          e respeitam sua escolha de consentimento.
+        </div>
+      </header>
+
+      <section class="section">
+        <h2>1. Quem somos e escopo</h2>
+        <p>
+          Esta Política de Privacidade explica como o aplicativo
+          <strong>Offline Arcade Games</strong>, desenvolvido e mantido pela
+          <strong>Milkfed Devs</strong>, trata informações quando você joga na versão Web/PWA ou
+          no aplicativo Android distribuído pela Google Play Store.
+        </p>
+        <p>
+          Canal oficial de privacidade e suporte:
+          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>2. Armazenamento 100% local e offline</h2>
+        <p>
+          O Offline Arcade não exige cadastro, login, e-mail, número de telefone ou criação de
+          conta. Todo o progresso das partidas é armazenado exclusivamente no dispositivo do
+          usuário (por meio de <code>localStorage</code> e cache offline do Service Worker/PWA):
+        </p>
+        <ul>
+          <li>Recordes, pontuações, conquistas, missões diárias e estrelas virtuais;</li>
+          <li>Preferências de tema visual, idioma, áudio, vibração e controles;</li>
+          <li>Cosméticos desbloqueados e decoração da Minha Casa;</li>
+          <li>Sua escolha de consentimento de privacidade para anúncios opcionais.</li>
+        </ul>
+        <p>
+          Não coletamos localização GPS, câmera, microfone, contatos, fotos ou arquivos pessoais do
+          seu aparelho.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>3. Anúncios premiados opcionais (Google AdMob e LGPD/UMP)</h2>
+        <p>
+          O aplicativo não exibe anúncios obrigatórios entre fases nem interrompe suas partidas.
+          Anúncios premiados (<em>Rewarded Ads</em>) via <strong>Google AdMob</strong> existem
+          apenas quando você escolhe voluntariamente assistir a um vídeo para receber um bônus
+          opcional (como energia extra ou dicas).
+        </p>
+        <p>
+          Em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018) e a
+          plataforma de consentimento do Google (UMP), você pode escolher livremente entre:
+        </p>
+        <ul>
+          <li>
+            <strong>Anúncios não personalizados:</strong> não utilizam seu histórico de navegação
+            nem perfil comportamental para segmentação. Podem usar apenas informações técnicas
+            básicas e contextuais necessárias para exibição, prevenção a fraude e limitação de
+            frequência pelo SDK do Google AdMob.
+          </li>
+          <li>
+            <strong>Anúncios personalizados:</strong> permitem ao Google AdMob utilizar
+            identificadores de publicidade do dispositivo (como o Advertising ID do Android) e
+            diagnósticos técnicos para exibir anúncios mais relevantes, conforme as políticas de
+            privacidade do Google.
+          </li>
+        </ul>
+        <p>
+          Quando o dispositivo está offline, nenhum anúncio é carregado ou exibido, e os 50 jogos
+          continuam funcionando normalmente.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>4. Compras na Google Play Store</h2>
+        <p>
+          Assinaturas opcionais (Passe VIP) e pacotes digitais cosméticos ou de estrelas são
+          processados exclusivamente pela <strong>Google Play Billing</strong>. A Milkfed Devs
+          <strong>não recebe, não processa e não armazena</strong> dados de cartão de crédito,
+          débito, Pix ou senhas bancárias.
+        </p>
+        <p>
+          Apenas a confirmação técnica do direito digital (ex.: identificador do produto adquirido
+          e status da assinatura) é verificada para liberar ou restaurar os benefícios no seu
+          dispositivo.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>5. Classificação Livre e proteção de crianças e adolescentes</h2>
+        <p>
+          O Offline Arcade Games possui conteúdo casual de classificação <strong>Livre</strong>,
+          sem violência gráfica, sem chat entre jogadores, sem apostas e sem dinheiro real. Não
+          coletamos intencionalmente dados pessoais de crianças ou adolescentes.
+        </p>
+        <p>
+          Responsáveis podem manter a opção de <strong>anúncios não personalizados</strong> ativa
+          ou utilizar o app completamente sem internet (modo offline).
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>6. Direitos do titular (Art. 18 da LGPD)</h2>
+        <p>Nos termos do Art. 18 da LGPD, você tem direito a:</p>
+        <ul>
+          <li>Confirmação da existência de tratamento e acesso aos seus dados;</li>
+          <li>Correção de informações incompletas, inexatas ou desatualizadas;</li>
+          <li>Anonimização, bloqueio ou eliminação de dados desnecessários;</li>
+          <li>Revogação do consentimento para anúncios personalizados a qualquer momento;</li>
+          <li>
+            Eliminação total dos dados locais do aplicativo (apagando os dados do app nas
+            configurações do Android ou limpando o armazenamento do navegador).
+          </li>
+        </ul>
+        <p>
+          Como a Milkfed Devs não mantém banco de dados com cadastros pessoais em servidor próprio,
+          a maioria desses direitos é exercida diretamente no seu dispositivo. Para solicitações
+          adicionais ou dúvidas sobre dados tratados por parceiros (Google AdMob / Google Play),
+          escreva para
+          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>7. Como alterar ou revogar seu consentimento</h2>
+        <p>Você pode alterar sua preferência de privacidade a qualquer momento:</p>
+        <ul>
+          <li>
+            Dentro do app: abra a aba <strong>Perfil &rarr; Configurações</strong> e acesse a
+            opção de <strong>Privacidade e Anúncios</strong> para alternar entre anúncios não
+            personalizados e personalizados;
+          </li>
+          <li>
+            No Android: em <em>Configurações &rarr; Google &rarr; Anúncios</em>, é possível
+            redefinir ou excluir o ID de publicidade do dispositivo;
+          </li>
+          <li>
+            No dispositivo: desinstalar o app ou limpar os dados locais remove imediatamente todo o
+            progresso e preferências salvos.
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2>8. Segurança e alterações nesta Política</h2>
+        <p>
+          Adotamos boas práticas de minimização de dados: o aplicativo solicita apenas as
+          permissões técnicas estritamente necessárias (<code>INTERNET</code>,
+          <code>ACCESS_NETWORK_STATE</code> e <code>VIBRATE</code>). Caso esta Política seja
+          atualizada no futuro, a nova versão será publicada nesta página com a data de revisão
+          atualizada.
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          <strong>Milkfed Devs</strong> &bull; Offline Arcade Games<br />
+          Contato:
+          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>
+        </p>
+        <div class="footer-links">
+          <a class="nav-link" href="/">Ir para o App</a>
+          <a class="nav-link" href="/terms.html">Ler Termos de Uso</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

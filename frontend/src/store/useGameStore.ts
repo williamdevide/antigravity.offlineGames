@@ -45,8 +45,18 @@ import {
 } from '../data/retention';
 import {
   DEFAULT_ENTITLEMENTS,
+  DEFAULT_REWARDED_AD_LOG,
+  REWARDED_ENERGY_BONUS,
+  REWARDED_HINTS_BONUS,
+  VIP_DAILY_HINTS_BONUS,
+  getProductById,
   rewardProvider,
   type Entitlements,
+  type PrivacyConsentChoice,
+  type ProductId,
+  type RewardedAdLog,
+  type RewardedAdPlacement,
+  type VipPlanId,
 } from '../services/rewardProvider';
 import { NATIONAL_TEAMS } from '../games/soccer/teams';
 
@@ -163,6 +173,16 @@ export interface GameStoreState {
   unlockedFurniture: string[];
   equippedFurniture: Record<FurnitureSlot, string | null>;
 
+  // Fase 8: Monetização Ética, Privacidade LGPD e Anúncios Premiados
+  privacyConsent: {
+    choice: PrivacyConsentChoice;
+    updatedAt: string | null;
+  };
+  vipPlanId: VipPlanId | null;
+  ownedProductIds: ProductId[];
+  rewardedAdsLog: RewardedAdLog;
+  lastVipDailyHintsDate: string | null;
+
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   toggleSound: () => void;
@@ -215,6 +235,16 @@ export interface GameStoreState {
   claimAchievement: (achievementId: string) => { ok: boolean; stars: number; energy: number };
   buyFurniture: (itemId: string) => BuyCosmeticResult;
   equipFurniture: (slot: FurnitureSlot, itemId: string | null) => void;
+
+  // Actions da Fase 8
+  setPrivacyConsent: (choice: Exclude<PrivacyConsentChoice, 'unset'>) => void;
+  applyPurchasedProduct: (productId: ProductId) => { ok: boolean; alreadyOwned?: boolean };
+  applyRestoredPurchases: (productIds: ProductId[]) => ProductId[];
+  claimRewardedAdBonus: (
+    placement: RewardedAdPlacement,
+    amount?: number,
+  ) => { added: number; updatedLog: RewardedAdLog };
+  claimVipDailyHints: () => number;
 
   resetProgress: () => void;
 }
@@ -406,14 +436,91 @@ function sanitizeDailyProgress(saved: unknown, today: string): DailyProgressStat
   };
 }
 
+const VIP_PLAN_RANK: Record<VipPlanId, number> = {
+  vip_monthly: 1,
+  vip_annual: 2,
+  vip_lifetime: 3,
+};
+
+function isVipPlanId(value: unknown): value is VipPlanId {
+  return value === 'vip_monthly' || value === 'vip_annual' || value === 'vip_lifetime';
+}
+
+function pickHigherVipPlan(a: VipPlanId | null, b: VipPlanId | null): VipPlanId | null {
+  if (!a) return b;
+  if (!b) return a;
+  return VIP_PLAN_RANK[b] > VIP_PLAN_RANK[a] ? b : a;
+}
+
 function sanitizeEntitlements(saved: unknown): Entitlements {
   if (!saved || typeof saved !== 'object') return { ...DEFAULT_ENTITLEMENTS };
   const raw = saved as Partial<Entitlements>;
   const tier = raw.tier === 'vip' ? 'vip' : 'free';
-  return {
+  const result: Entitlements = {
     tier,
     unlimitedEnergy: Boolean(raw.unlimitedEnergy),
     adFree: Boolean(raw.adFree),
+  };
+  if (isVipPlanId(raw.activePlanId)) {
+    result.activePlanId = raw.activePlanId;
+  }
+  if (raw.founderKitOwned === true) {
+    result.founderKitOwned = true;
+  }
+  return result;
+}
+
+function sanitizePrivacyConsent(saved: unknown): {
+  choice: PrivacyConsentChoice;
+  updatedAt: string | null;
+} {
+  if (!saved || typeof saved !== 'object') {
+    return { choice: 'unset', updatedAt: null };
+  }
+  const raw = saved as { choice?: unknown; updatedAt?: unknown };
+  const choice: PrivacyConsentChoice =
+    raw.choice === 'non_personalized' || raw.choice === 'personalized'
+      ? raw.choice
+      : 'unset';
+  const updatedAt =
+    typeof raw.updatedAt === 'string' && raw.updatedAt.trim().length > 0
+      ? raw.updatedAt
+      : null;
+  return { choice, updatedAt };
+}
+
+function sanitizeOwnedProductIds(saved: unknown): ProductId[] {
+  if (!Array.isArray(saved)) return [];
+  const unique = new Set<ProductId>();
+  for (const item of saved) {
+    if (typeof item !== 'string') continue;
+    const def = getProductById(item);
+    if (def && !def.consumable) {
+      unique.add(def.id);
+    }
+  }
+  return Array.from(unique);
+}
+
+function sanitizeRewardedAdLog(saved: unknown): RewardedAdLog {
+  if (!saved || typeof saved !== 'object') {
+    return { ...DEFAULT_REWARDED_AD_LOG };
+  }
+  const raw = saved as Partial<RewardedAdLog>;
+  return {
+    date: typeof raw.date === 'string' && DATE_KEY_PATTERN.test(raw.date) ? raw.date : '',
+    energyCount:
+      typeof raw.energyCount === 'number' && Number.isFinite(raw.energyCount)
+        ? Math.max(0, Math.floor(raw.energyCount))
+        : 0,
+    hintsCount:
+      typeof raw.hintsCount === 'number' && Number.isFinite(raw.hintsCount)
+        ? Math.max(0, Math.floor(raw.hintsCount))
+        : 0,
+    lastAdAt:
+      typeof raw.lastAdAt === 'number' && Number.isFinite(raw.lastAdAt)
+        ? Math.max(0, raw.lastAdAt)
+        : 0,
   };
 }
 
@@ -599,6 +706,13 @@ export const useGameStore = create<GameStoreState>()(
       claimedAchievementIds: [],
       unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
       equippedFurniture: { ...DEFAULT_EQUIPPED_FURNITURE },
+
+      // Fase 8 defaults
+      privacyConsent: { choice: 'unset', updatedAt: null },
+      vipPlanId: null,
+      ownedProductIds: [],
+      rewardedAdsLog: { ...DEFAULT_REWARDED_AD_LOG },
+      lastVipDailyHintsDate: null,
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () =>
@@ -1268,6 +1382,210 @@ export const useGameStore = create<GameStoreState>()(
         }));
       },
 
+      // ── Actions da Fase 8 ─────────────────────────────────────────────────
+
+      setPrivacyConsent: (choice) => {
+        set({
+          privacyConsent: {
+            choice,
+            updatedAt: new Date().toISOString(),
+          },
+        });
+        try {
+          void rewardProvider.initializeAds({ consent: choice });
+        } catch {
+          // Ignore initialization errors when offline or in restricted WebViews
+        }
+      },
+
+      applyPurchasedProduct: (productId) => {
+        const product = getProductById(productId);
+        if (!product) return { ok: false };
+
+        const nowMs = Date.now();
+        const state = get();
+        const alreadyInOwned = state.ownedProductIds.includes(product.id);
+
+        if (product.grantsFounderKit) {
+          if (alreadyInOwned || state.entitlements.founderKitOwned) {
+            return { ok: true, alreadyOwned: true };
+          }
+          set((prev) => ({
+            ownedProductIds: prev.ownedProductIds.includes(product.id)
+              ? prev.ownedProductIds
+              : [...prev.ownedProductIds, product.id],
+            entitlements: {
+              ...prev.entitlements,
+              founderKitOwned: true,
+            },
+            bonusStars: prev.bonusStars + product.starsBonus,
+            hintTokens: prev.hintTokens + product.hintsBonus,
+          }));
+          return { ok: true };
+        }
+
+        if (product.grantsVip && isVipPlanId(product.id)) {
+          const currentPlan =
+            state.vipPlanId ??
+            (isVipPlanId(state.entitlements.activePlanId)
+              ? state.entitlements.activePlanId
+              : null);
+          if (alreadyInOwned && currentPlan === product.id) {
+            return { ok: true, alreadyOwned: true };
+          }
+          const nextPlanId = pickHigherVipPlan(currentPlan, product.id) ?? product.id;
+          set((prev) => ({
+            ownedProductIds: prev.ownedProductIds.includes(product.id)
+              ? prev.ownedProductIds
+              : [...prev.ownedProductIds, product.id],
+            vipPlanId: nextPlanId,
+            entitlements: {
+              ...prev.entitlements,
+              tier: 'vip',
+              adFree: true,
+              unlimitedEnergy: true,
+              activePlanId: nextPlanId,
+            },
+            energy: Math.max(prev.energy, MAX_ENERGY),
+            energyUpdatedAt: nowMs,
+          }));
+          get().claimVipDailyHints();
+          return { ok: true };
+        }
+
+        // Consumíveis (pacotes de estrelas)
+        set((prev) => ({
+          bonusStars: prev.bonusStars + product.starsBonus,
+          hintTokens: prev.hintTokens + product.hintsBonus,
+        }));
+        return { ok: true };
+      },
+
+      applyRestoredPurchases: (productIds) => {
+        const nowMs = Date.now();
+        const validRestorable: ProductId[] = [];
+        let highestVip: VipPlanId | null = null;
+        let hasFounderKit = false;
+
+        for (const id of productIds) {
+          const def = getProductById(id);
+          if (!def || def.consumable) continue;
+          if (!validRestorable.includes(def.id)) {
+            validRestorable.push(def.id);
+          }
+          if (def.grantsVip && isVipPlanId(def.id)) {
+            highestVip = pickHigherVipPlan(highestVip, def.id);
+          }
+          if (def.grantsFounderKit) {
+            hasFounderKit = true;
+          }
+        }
+
+        if (validRestorable.length === 0) return [];
+
+        set((prev) => {
+          const mergedOwned = Array.from(new Set([...prev.ownedProductIds, ...validRestorable]));
+          const existingVip =
+            prev.vipPlanId ??
+            (isVipPlanId(prev.entitlements.activePlanId)
+              ? prev.entitlements.activePlanId
+              : null);
+          const nextVip = pickHigherVipPlan(existingVip, highestVip);
+          const nextEntitlements: Entitlements = {
+            ...prev.entitlements,
+            founderKitOwned: prev.entitlements.founderKitOwned || hasFounderKit || undefined,
+          };
+          if (nextVip) {
+            nextEntitlements.tier = 'vip';
+            nextEntitlements.adFree = true;
+            nextEntitlements.unlimitedEnergy = true;
+            nextEntitlements.activePlanId = nextVip;
+          }
+
+          return {
+            ownedProductIds: mergedOwned,
+            vipPlanId: nextVip,
+            entitlements: nextEntitlements,
+            energy: nextVip ? Math.max(prev.energy, MAX_ENERGY) : prev.energy,
+            energyUpdatedAt: nextVip ? nowMs : prev.energyUpdatedAt,
+          };
+        });
+
+        if (highestVip) {
+          get().claimVipDailyHints();
+        }
+        return validRestorable;
+      },
+
+      claimRewardedAdBonus: (placement, amount) => {
+        const nowMs = Date.now();
+        const today = getLocalDateKey(new Date(nowMs));
+        const state = get();
+        const baseLog =
+          state.rewardedAdsLog.date === today
+            ? state.rewardedAdsLog
+            : { date: today, energyCount: 0, hintsCount: 0, lastAdAt: state.rewardedAdsLog.lastAdAt };
+
+        const updatedLog: RewardedAdLog = {
+          date: today,
+          energyCount: placement === 'energy' ? baseLog.energyCount + 1 : baseLog.energyCount,
+          hintsCount: placement === 'hints' ? baseLog.hintsCount + 1 : baseLog.hintsCount,
+          lastAdAt: nowMs,
+        };
+
+        if (placement === 'energy') {
+          const bonus =
+            typeof amount === 'number' && Number.isFinite(amount) && amount > 0
+              ? Math.round(amount)
+              : REWARDED_ENERGY_BONUS;
+          const synced = computeRegeneratedEnergy(state.energy, state.energyUpdatedAt, nowMs);
+          const cap = Math.max(synced.energy, MAX_ENERGY + REWARDED_ENERGY_BONUS);
+          const nextEnergy = Math.min(cap, synced.energy + bonus);
+          const added = Math.max(0, nextEnergy - synced.energy);
+          set({
+            energy: nextEnergy,
+            energyUpdatedAt: nextEnergy >= MAX_ENERGY ? nowMs : synced.updatedAt,
+            rewardedAdsLog: updatedLog,
+          });
+          return { added, updatedLog };
+        }
+
+        if (placement === 'hints') {
+          const bonus =
+            typeof amount === 'number' && Number.isFinite(amount) && amount > 0
+              ? Math.round(amount)
+              : REWARDED_HINTS_BONUS;
+          set((prev) => ({
+            hintTokens: prev.hintTokens + bonus,
+            rewardedAdsLog: updatedLog,
+          }));
+          return { added: bonus, updatedLog };
+        }
+
+        const starsBonus =
+          typeof amount === 'number' && Number.isFinite(amount) && amount > 0
+            ? Math.round(amount)
+            : 0;
+        set((prev) => ({
+          bonusStars: prev.bonusStars + starsBonus,
+          rewardedAdsLog: updatedLog,
+        }));
+        return { added: starsBonus, updatedLog };
+      },
+
+      claimVipDailyHints: () => {
+        const state = get();
+        if (state.entitlements.tier !== 'vip') return 0;
+        const today = getLocalDateKey();
+        if (state.lastVipDailyHintsDate === today) return 0;
+        set((prev) => ({
+          hintTokens: prev.hintTokens + VIP_DAILY_HINTS_BONUS,
+          lastVipDailyHintsDate: today,
+        }));
+        return VIP_DAILY_HINTS_BONUS;
+      },
+
+      // Compras, VIP e consentimento LGPD são preservados ao zerar o progresso
       resetProgress: () =>
         set({
           progress: createInitialProgressMap(),
@@ -1283,7 +1601,6 @@ export const useGameStore = create<GameStoreState>()(
           housePetPos: DEFAULT_PET_POS,
           energy: MAX_ENERGY,
           energyUpdatedAt: Date.now(),
-          entitlements: { ...DEFAULT_ENTITLEMENTS },
           hintTokens: 3,
           lastFreeRefillDate: null,
           currentWinStreak: 0,
@@ -1299,6 +1616,7 @@ export const useGameStore = create<GameStoreState>()(
           claimedAchievementIds: [],
           unlockedFurniture: [...DEFAULT_UNLOCKED_FURNITURE_IDS],
           equippedFurniture: { ...DEFAULT_EQUIPPED_FURNITURE },
+          rewardedAdsLog: { ...DEFAULT_REWARDED_AD_LOG },
         }),
     }),
     {
@@ -1436,6 +1754,16 @@ export const useGameStore = create<GameStoreState>()(
           typed?.equippedFurniture,
           unlockedFurniture,
         );
+        const validEntitlements = sanitizeEntitlements(typed?.entitlements);
+        const validVipPlanId = isVipPlanId(typed?.vipPlanId)
+          ? typed.vipPlanId
+          : (validEntitlements.activePlanId ?? null);
+        const validOwnedProducts = sanitizeOwnedProductIds(typed?.ownedProductIds);
+        const validLastVipDailyHintsDate =
+          typeof typed?.lastVipDailyHintsDate === 'string' &&
+          DATE_KEY_PATTERN.test(typed.lastVipDailyHintsDate)
+            ? typed.lastVipDailyHintsDate
+            : null;
 
         return {
           ...currentState,
@@ -1486,7 +1814,7 @@ export const useGameStore = create<GameStoreState>()(
             : 'day',
           energy: syncedEnergy.energy,
           energyUpdatedAt: syncedEnergy.updatedAt,
-          entitlements: sanitizeEntitlements(typed?.entitlements),
+          entitlements: validEntitlements,
           hintTokens: validHintTokens,
           lastFreeRefillDate: validLastFreeRefillDate,
           currentWinStreak: validCurrentWinStreak,
@@ -1502,6 +1830,11 @@ export const useGameStore = create<GameStoreState>()(
           claimedAchievementIds: sanitizeClaimedAchievements(typed?.claimedAchievementIds),
           unlockedFurniture,
           equippedFurniture,
+          privacyConsent: sanitizePrivacyConsent(typed?.privacyConsent),
+          vipPlanId: validVipPlanId,
+          ownedProductIds: validOwnedProducts,
+          rewardedAdsLog: sanitizeRewardedAdLog(typed?.rewardedAdsLog),
+          lastVipDailyHintsDate: validLastVipDailyHintsDate,
         };
       },
       onRehydrateStorage: () => (state) => {

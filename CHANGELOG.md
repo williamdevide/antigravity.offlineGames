@@ -1,5 +1,28 @@
 # Changelog — Offline Arcade Games
 
+## [5.0.0] - 2026-12-29
+
+### Added
+- **Fase 8 — Prontidão Google Play Store & Monetização Ética (8/8 fases concluídas):**
+  - **Empacotamento Capacitor 7 Android (`frontend/android/`):** `appId: com.milkfeddevs.offlinearcade`, `appName: Offline Arcade`, `@capacitor/core@7.6.11`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/status-bar`, `@capacitor/splash-screen` e `@capacitor-community/admob@7.2.0`. Permissões mínimas (`INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE`), `signingConfigs.release` condicional via variáveis de ambiente, `admobAppId` via placeholder com fallback oficial Google Test ID, ícones adaptativos (`mipmap-*`) e 11 splash screens gerados via FFmpeg.
+  - **CI Android (`.github/workflows/android-build.yml`):** build automatizado em nuvem (`workflow_dispatch` e tags `v*.*.*`) com Node 22, Java 21 Temurin, typecheck, testes, build, `cap sync`, assinatura opcional via Secrets (`bundleRelease` `.aab` ou `assembleDebug` `.apk`), `permissions: contents: read`, fallbacks alinhados (`sandbox`, `suporte@milkfeddevs.com`) e limpeza `if: always()` do keystore temporário.
+  - **Monetização Ética em 3 Pilares (`frontend/src/services/rewardProvider.ts`):**
+    1. Anúncios premiados 100% opt-in quando online (`+15` energia, `+2` dicas, `Dobrar estrelas 2×` em vitória; zero banners/intersticiais forçados; cooldown `120s`, limites diários `6`/`5`).
+    2. Passe Energia Ilimitada / VIP (`vip_monthly` R$ 9,90/mês, `vip_annual` R$ 59,90/ano, `vip_lifetime` R$ 39,90 — energia ilimitada, zero anúncios, `+3` dicas diárias, selo `VIP Apoiador`).
+    3. Kits não-P2W (`pack_founder_kit` R$ 14,90, `pack_stars_100` R$ 4,90, `pack_stars_300` R$ 11,90).
+    - `WebSandboxRewardProvider` funcional para testes web/debug sem cobrança real + `NativeRewardProvider` pronto para plugar AdMob/Play Billing via `.env`.
+  - **Native Bridge (`frontend/src/services/nativeBridge.ts`):** seguro para Web/Node/Vitest (imports dinâmicos protegidos), integração de botão Voltar Android com pilha de modais, sincronização de StatusBar nos 4 temas Milkfed, SplashScreen e Haptics nativo.
+  - **Compliance LGPD / UMP & Play Store:**
+    - `frontend/public/privacy.html` e `frontend/public/terms.html` (HTML5 estático responsivo, zero CDNs externos, `prefers-color-scheme: light/dark`, Art. 18 LGPD) excluídos do SPA fallback via `navigateFallbackDenylist` no Workbox.
+    - `ConsentModal.tsx` anti-dark-patterns (botões de mesmo peso visual, Pocket Arcade Legível v2.1), `TermsModal.tsx` atualizado (Seções 5 e 6), `.env.example`, `frontend/.env.example` e `documentation/PLAY_STORE_CHECKLIST.md` (ASO PT-BR/EN, 6 SKUs, Data Safety, IARC Livre, Keystore, GitHub Secrets, Closed Testing 12 testadores / 14 dias).
+  - **Integração UI & Store (`useGameStore.ts`):** `privacyConsent`, `vipPlanId`, `ownedProductIds`, `rewardedAdsLog`, `lastVipDailyHintsDate`, preservação de compras/consentimento em `resetProgress()`, `EnergyModal`, `HouseShopModal` (`Apoio & Kits`), `GameResultModal` (`Dobrar estrelas`), `SettingsModal` (`Privacidade e LGPD` + `Restaurar compras`) e `ProfileScreen` (`VIP Apoiador`).
+  - **Versionamento Android:** `execution/bump_version.mjs` atualizado para sincronizar `versionName` e `versionCode` (`major*10000 + minor*100 + patch`) em `frontend/android/app/build.gradle`.
+  - **Testes:** novo `monetization.test.ts` (9 testes) + asserts de retenção (`30/30` arquivos, `231/231` testes Vitest passando).
+
+### Security & Notes
+- Auditoria `wdk-auditor-seguranca`: zero segredos/keystores reais, permissões Android mínimas, zero dark patterns, zero `text-[6..11px]` nos novos/alterados `.tsx`, links `target="_blank"` com `rel="noopener noreferrer"`.
+- `NativeRewardProvider` mantém billing nativo em retorno seguro `unavailable` até a ativação final do plugin Google Play Billing na Play Console.
+
 ## [4.3.2] - 2026-12-29
 
 ### Fixed

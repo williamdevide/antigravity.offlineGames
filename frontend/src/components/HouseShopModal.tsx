@@ -6,8 +6,11 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Crown,
   Home,
+  Lightbulb,
   Palette,
+  PlayCircle,
   RotateCcw,
   Shirt,
   ShoppingBag,
@@ -16,6 +19,7 @@ import {
   Trash2,
   Trophy,
   User,
+  WifiOff,
   X,
   Zap,
 } from 'lucide-react';
@@ -40,7 +44,17 @@ import {
   ENERGY_STAR_EXCHANGE_AMOUNT,
   ENERGY_STAR_EXCHANGE_COST,
   MAX_ENERGY,
+  getLocalDateKey,
 } from '../data/retention';
+import {
+  REWARDED_AD_MAX_HINTS_PER_DAY,
+  REWARDED_HINTS_BONUS,
+  canWatchRewardedAd,
+  getShopProducts,
+  rewardProvider,
+  type ProductDefinition,
+  type ProductId,
+} from '../services/rewardProvider';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
@@ -79,7 +93,7 @@ interface HouseShopModalProps {
   onTabChange?: (tab: 'house' | 'shop') => void;
 }
 
-type ShopCategory = CosmeticCategory | 'furniture';
+type ShopCategory = CosmeticCategory | 'furniture' | 'support';
 
 const COSMETIC_TABS: readonly {
   id: CosmeticCategory;
@@ -99,6 +113,7 @@ const SHOP_CATEGORY_TABS: readonly {
   { id: 'outfit', label: 'Equipar' },
   { id: 'pet', label: 'Pets' },
   { id: 'furniture', label: 'Móveis' },
+  { id: 'support', label: 'Apoio' },
 ];
 
 const SLOT_LABELS: Record<FurnitureSlot, string> = {
@@ -155,6 +170,10 @@ export function HouseShopModal({
     spentStars,
     lostStars,
     energy,
+    hintTokens,
+    entitlements,
+    ownedProductIds,
+    rewardedAdsLog,
     unlockedItems,
     unlockedFurniture,
     equippedAvatarId,
@@ -169,11 +188,22 @@ export function HouseShopModal({
     buyFurniture,
     equipFurniture,
     exchangeStarsForEnergy,
+    claimRewardedAdBonus,
+    applyPurchasedProduct,
+    applyRestoredPurchases,
     setHouseAvatarPos,
     setHousePetPos,
     setHouseRoomTheme,
     resetHousePositions,
   } = useGameStore();
+
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
+  const [hintAdLoading, setHintAdLoading] = useState(false);
+  const [buyingProductId, setBuyingProductId] = useState<ProductId | null>(null);
+  const [restoringPurchases, setRestoringPurchases] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'house' | 'shop'>(initialTab);
   const [shopCategory, setShopCategory] = useState<ShopCategory>('avatar');
@@ -294,6 +324,18 @@ export function HouseShopModal({
   };
 
   useEffect(() => () => clearMotionTimers(), []);
+
+  useEffect(() => {
+    const syncOnline = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    const tick = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+      window.clearInterval(tick);
+    };
+  }, []);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -774,6 +816,251 @@ export function HouseShopModal({
     }
   };
 
+  const todayKey = getLocalDateKey();
+  const isSandbox = rewardProvider.isSandboxMode();
+  const hintAdCheck = canWatchRewardedAd('hints', {
+    log: rewardedAdsLog,
+    now: nowMs,
+    today: todayKey,
+    isOnline,
+  });
+  const hintCooldownSec = Math.ceil(hintAdCheck.cooldownRemainingMs / 1000);
+  const supportProducts: ProductDefinition[] = [
+    ...getShopProducts('bundle'),
+    ...getShopProducts('stars'),
+  ];
+
+  const handleWatchHintAd = async () => {
+    if (hintAdLoading) return;
+    audioEngine.playTap();
+    triggerHaptic(10);
+    setHintAdLoading(true);
+    try {
+      const res = await rewardProvider.watchRewardedAd('hints', {
+        log: rewardedAdsLog,
+        now: Date.now(),
+        today: getLocalDateKey(),
+        isOnline,
+        isVip: entitlements.tier === 'vip',
+      });
+      if (res.ok) {
+        const claimed = claimRewardedAdBonus('hints', res.rewardAmount || REWARDED_HINTS_BONUS);
+        audioEngine.playPurchase();
+        triggerHaptic([14, 28]);
+        setFeedback(
+          `+${claimed.added} dicas adicionadas${res.simulated ? ' (Modo teste).' : '!'}`,
+        );
+      } else {
+        setFeedback(res.message ?? 'Anúncio premiado indisponível agora.');
+      }
+    } finally {
+      setHintAdLoading(false);
+    }
+  };
+
+  const handleBuySupportProduct = async (product: ProductDefinition) => {
+    if (buyingProductId) return;
+    audioEngine.playTap();
+    triggerHaptic(12);
+    setBuyingProductId(product.id);
+    try {
+      const res = await rewardProvider.purchaseProduct(product.id);
+      if (res.ok) {
+        const applied = applyPurchasedProduct(product.id);
+        audioEngine.playPurchase();
+        triggerHaptic([16, 32]);
+        setFeedback(
+          applied.alreadyOwned
+            ? `${product.name} já está na sua conta!`
+            : `${product.name} aplicado com sucesso${res.simulated ? ' (Modo teste).' : '!'}`,
+        );
+      } else {
+        setFeedback(res.message ?? 'Não foi possível concluir a compra agora.');
+      }
+    } finally {
+      setBuyingProductId(null);
+    }
+  };
+
+  const handleRestoreShopPurchases = async () => {
+    if (restoringPurchases) return;
+    audioEngine.playTap();
+    triggerHaptic(10);
+    setRestoringPurchases(true);
+    try {
+      const res = await rewardProvider.restorePurchases(ownedProductIds);
+      if (res.ok) {
+        const restored = applyRestoredPurchases(res.restoredProductIds);
+        if (restored.length > 0) {
+          audioEngine.playPurchase();
+          setFeedback(`${restored.length} compra(s) restaurada(s).`);
+        } else {
+          setFeedback(res.message ?? 'Nenhuma compra anterior encontrada.');
+        }
+      } else {
+        setFeedback(res.message ?? 'Restauração indisponível agora.');
+      }
+    } finally {
+      setRestoringPurchases(false);
+    }
+  };
+
+  const supportSection = (
+    <section
+      data-shop-support-section="true"
+      className="milkfed-muted flex min-w-0 flex-col gap-2.5 rounded-2xl border p-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300">
+            <Crown className="h-4.5 w-4.5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="milkfed-text-primary text-[15px] leading-tight font-black">
+              Apoio &amp; Kits
+            </h3>
+            <p className="milkfed-text-secondary text-[13px] font-semibold">
+              100% opcionais e não-P2W
+            </p>
+          </div>
+        </div>
+        {isSandbox && (
+          <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[13px] font-black text-amber-800 dark:text-amber-300">
+            Modo teste
+          </span>
+        )}
+      </div>
+
+      {/* Card de anúncio premiado opcional (+2 dicas) */}
+      <div className="milkfed-elevated flex min-w-0 flex-col gap-2 rounded-2xl border p-3">
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400">
+              <Lightbulb className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="milkfed-text-primary text-[14px] leading-tight font-black">
+                +{REWARDED_HINTS_BONUS} dicas grátis (opcional)
+              </p>
+              <p className="milkfed-text-secondary text-[13px] font-semibold">
+                Saldo: {hintTokens} dicas • {hintAdCheck.remainingToday}/{REWARDED_AD_MAX_HINTS_PER_DAY} hoje
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {!isOnline && (
+          <p className="flex items-center gap-1.5 rounded-xl bg-amber-500/10 px-2.5 py-1.5 text-[13px] font-bold text-amber-800 dark:text-amber-300">
+            <WifiOff className="h-4 w-4 shrink-0" />
+            <span>Disponível quando você estiver online.</span>
+          </p>
+        )}
+
+        <button
+          type="button"
+          data-shop-rewarded-hint-btn="true"
+          disabled={!hintAdCheck.allowed || hintAdLoading}
+          onClick={() => void handleWatchHintAd()}
+          className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-black transition-transform active:scale-95 ${
+            hintAdCheck.allowed && !hintAdLoading
+              ? 'arcade-btn-3d border-b-sky-800 bg-sky-600 text-white shadow-xs'
+              : 'milkfed-muted milkfed-text-secondary cursor-not-allowed border opacity-80'
+          }`}
+        >
+          <PlayCircle className="h-4.5 w-4.5 shrink-0" />
+          <span>
+            {hintAdLoading
+              ? 'Carregando anúncio...'
+              : !isOnline
+                ? 'Disponível online'
+                : hintAdCheck.reason === 'daily_limit'
+                  ? 'Limite diário atingido'
+                  : hintAdCheck.reason === 'cooldown'
+                    ? `Aguarde ${hintCooldownSec}s`
+                    : `Assistir anúncio (+${REWARDED_HINTS_BONUS} dicas)`}
+          </span>
+        </button>
+      </div>
+
+      {/* 3 Kits não-P2W */}
+      <div className="flex flex-col gap-2">
+        {supportProducts.map((product) => {
+          const isOwned =
+            !product.consumable &&
+            (ownedProductIds.includes(product.id) ||
+              (product.grantsFounderKit && entitlements.founderKitOwned));
+          const isBuying = buyingProductId === product.id;
+
+          return (
+            <div
+              key={product.id}
+              data-shop-product={product.id}
+              className="milkfed-elevated flex min-w-0 flex-col gap-2 rounded-2xl border p-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h4 className="milkfed-text-primary text-[15px] leading-tight font-black">
+                      {product.name}
+                    </h4>
+                    {product.badge && (
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[13px] font-black text-emerald-700 dark:text-emerald-300">
+                        {product.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="milkfed-text-secondary mt-0.5 text-[13px] leading-snug font-medium">
+                    {product.tagline}
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-sm font-black text-[var(--accent-strong)]">
+                  {product.priceLabel}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                data-shop-buy-product-btn={product.id}
+                disabled={Boolean(isOwned) || isBuying}
+                onClick={() => void handleBuySupportProduct(product)}
+                className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-black transition-transform active:scale-95 ${
+                  isOwned
+                    ? 'milkfed-muted cursor-default border text-emerald-700 dark:text-emerald-300'
+                    : 'arcade-btn-3d border-b-amber-700 bg-amber-400 text-slate-950 shadow-xs'
+                }`}
+              >
+                {isOwned ? (
+                  <>
+                    <Check className="h-4 w-4 stroke-[3]" />
+                    <span>Adquirido</span>
+                  </>
+                ) : (
+                  <>
+                    <Star className="h-4 w-4 shrink-0 fill-current" />
+                    <span>
+                      {isBuying ? 'Processando...' : `Apoiar (${product.priceLabel})`}
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        data-shop-restore-purchases-btn="true"
+        disabled={restoringPurchases}
+        onClick={() => void handleRestoreShopPurchases()}
+        className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-b-2 px-3.5 py-2 text-sm font-black shadow-2xs transition-transform active:scale-95 disabled:opacity-60"
+      >
+        <RotateCcw className={`h-4 w-4 shrink-0 ${restoringPurchases ? 'animate-spin' : ''}`} />
+        <span>{restoringPurchases ? 'Restaurando...' : 'Restaurar compras'}</span>
+      </button>
+    </section>
+  );
+
   const innerContent = (
     <>
       {/* Cabeçalho */}
@@ -883,7 +1170,7 @@ export function HouseShopModal({
       )}
 
       {/* Conteúdo rolável */}
-      <div className={`min-h-0 flex-1 overflow-y-auto p-3.5 ${embedded ? 'pb-8' : ''}`}>
+      <div className={`min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 ${embedded ? 'pb-8' : ''}`}>
         <div className={embedded ? 'mx-auto w-full max-w-md' : ''}>
           {activeTab === 'house' ? (
             <div className="flex flex-col gap-3">
@@ -1608,8 +1895,8 @@ export function HouseShopModal({
                 </button>
               </div>
 
-              {/* Filtros da Loja (4 categorias) */}
-              <div className="grid grid-cols-4 gap-1.5">
+              {/* Filtros da Loja (5 categorias sem overflow) */}
+              <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
                 {SHOP_CATEGORY_TABS.map((cat) => (
                   <button
                     key={cat.id}
@@ -1620,19 +1907,22 @@ export function HouseShopModal({
                       audioEngine.playTap();
                       setShopCategory(cat.id);
                     }}
-                    className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-[13px] font-black transition-all ${
+                    className={`flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-black whitespace-nowrap transition-all ${
                       shopCategory === cat.id
                         ? 'border-transparent bg-[var(--text-primary)] text-[var(--surface-bg)] shadow-xs'
                         : 'milkfed-elevated milkfed-text-secondary'
                     }`}
                   >
                     {cat.id === 'furniture' && <Armchair className="h-3.5 w-3.5 shrink-0" />}
-                    <span className="truncate">{cat.label}</span>
+                    {cat.id === 'support' && <Crown className="h-3.5 w-3.5 shrink-0" />}
+                    <span>{cat.label}</span>
                   </button>
                 ))}
               </div>
 
-              {shopCategory === 'furniture' ? (
+              {shopCategory === 'support' ? (
+                supportSection
+              ) : shopCategory === 'furniture' ? (
                 <>
                   {/* Filtro por slot de móvel */}
                   <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -1853,6 +2143,8 @@ export function HouseShopModal({
                   })}
                 </div>
               )}
+
+              {shopCategory !== 'support' && supportSection}
             </div>
           )}
         </div>

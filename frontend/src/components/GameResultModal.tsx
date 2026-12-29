@@ -1,5 +1,19 @@
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Home, RotateCcw, ShieldCheck, Sparkles, Star, Trophy, XCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Home,
+  PlayCircle,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Trophy,
+  XCircle,
+} from 'lucide-react';
+import { getLocalDateKey } from '../data/retention';
+import { canWatchRewardedAd, rewardProvider } from '../services/rewardProvider';
 import { useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { AvatarCharacter, PetCompanion } from './AvatarCanvas';
@@ -49,7 +63,74 @@ export function GameResultModal({
   onRetry,
   onBackToMenu,
 }: GameResultModalProps) {
-  const { equippedAvatarId, equippedOutfitId, equippedPetId } = useGameStore();
+  const {
+    equippedAvatarId,
+    equippedOutfitId,
+    equippedPetId,
+    entitlements,
+    rewardedAdsLog,
+    claimRewardedAdBonus,
+  } = useGameStore();
+
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
+  const [starsDoubled, setStarsDoubled] = useState(false);
+  const [adLoading, setAdLoading] = useState(false);
+  const [adFeedback, setAdFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncOnline = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
+
+  useEffect(() => {
+    setStarsDoubled(false);
+    setAdLoading(false);
+    setAdFeedback(null);
+  }, [open, won, title, stars]);
+
+  const isVip = entitlements.tier === 'vip';
+  const showDoubleStarsButton = won && stars > 0 && isOnline && !isVip;
+  const doubleStarsCheck = canWatchRewardedAd('double_stars', {
+    log: rewardedAdsLog,
+    today: getLocalDateKey(),
+    isOnline,
+  });
+
+  const handleDoubleStars = async () => {
+    if (starsDoubled || adLoading) return;
+    audioEngine.playTap();
+    setAdLoading(true);
+    setAdFeedback(null);
+    try {
+      const res = await rewardProvider.watchRewardedAd('double_stars', {
+        log: rewardedAdsLog,
+        today: getLocalDateKey(),
+        isOnline,
+        isVip,
+      });
+      if (res.ok) {
+        claimRewardedAdBonus('double_stars', stars);
+        setStarsDoubled(true);
+        audioEngine.playPurchase();
+        setAdFeedback(
+          res.simulated
+            ? `+${stars} estrelas bônus adicionadas (Modo teste).`
+            : `+${stars} estrelas bônus adicionadas!`,
+        );
+      } else {
+        setAdFeedback(res.message ?? 'Não foi possível carregar o anúncio agora.');
+      }
+    } finally {
+      setAdLoading(false);
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -240,6 +321,46 @@ export function GameResultModal({
             )}
 
             <div className="mt-4 flex flex-col gap-2.5">
+              {showDoubleStarsButton && (
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    data-result-double-stars-btn="true"
+                    disabled={starsDoubled || adLoading || !doubleStarsCheck.allowed}
+                    onClick={() => void handleDoubleStars()}
+                    className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-black transition-transform active:scale-95 ${
+                      starsDoubled
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        : doubleStarsCheck.allowed && !adLoading
+                          ? 'arcade-btn-3d border-b-amber-700 bg-amber-400 text-slate-950 shadow-sm'
+                          : 'milkfed-muted milkfed-text-secondary cursor-not-allowed opacity-80'
+                    }`}
+                  >
+                    {starsDoubled ? (
+                      <>
+                        <Check className="h-4.5 w-4.5 stroke-[3]" />
+                        <span>Estrelas dobradas</span>
+                      </>
+                    ) : (
+                      <>
+                        <PlayCircle className="h-4.5 w-4.5 shrink-0" />
+                        <Star className="h-4 w-4 shrink-0 fill-current" />
+                        <span>
+                          {adLoading
+                            ? 'Carregando anúncio...'
+                            : doubleStarsCheck.reason === 'cooldown'
+                              ? `Aguarde ${Math.ceil(doubleStarsCheck.cooldownRemainingMs / 1000)}s`
+                              : `Dobrar estrelas (+${stars})`}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                  {adFeedback && (
+                    <p className="milkfed-text-secondary text-[13px] font-bold">{adFeedback}</p>
+                  )}
+                </div>
+              )}
+
               {won && onNextLevel && (
                 <button
                   type="button"

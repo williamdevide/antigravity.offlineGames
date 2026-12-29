@@ -6,11 +6,14 @@ import {
   Check,
   ChevronRight,
   Code2,
+  Crown,
   FileText,
   Flame,
   Gamepad2,
   Home,
+  Lightbulb,
   Palette,
+  RotateCcw,
   Settings,
   Star,
   Trophy,
@@ -18,7 +21,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { ALL_GAME_IDS, GAMES_CATALOG, THEME_OPTIONS } from '../types/game';
-import { ACHIEVEMENTS_CATALOG, MAX_ENERGY } from '../data/retention';
+import { ACHIEVEMENTS_CATALOG, MAX_ENERGY, getLocalDateKey } from '../data/retention';
+import { VIP_DAILY_HINTS_BONUS, rewardProvider } from '../services/rewardProvider';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { getCosmeticById } from '../data/cosmetics';
 import { audioEngine } from '../utils/audio';
@@ -55,15 +59,49 @@ export function ProfileScreen({
     lostStars,
     energy,
     entitlements,
+    ownedProductIds,
+    lastVipDailyHintsDate,
     dailyStreak,
     claimedAchievementIds,
     equippedAvatarId,
     equippedOutfitId,
     equippedPetId,
     houseRoomTheme,
+    applyRestoredPurchases,
+    claimVipDailyHints,
   } = useGameStore();
 
   const [, setSessionsVersion] = useState(0);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreFeedback, setRestoreFeedback] = useState<string | null>(null);
+
+  const isVip = entitlements.tier === 'vip';
+  const todayKey = getLocalDateKey();
+  const vipHintsClaimedToday = isVip && lastVipDailyHintsDate === todayKey;
+
+  const handleRestorePurchases = async () => {
+    if (restoring) return;
+    audioEngine.playTap();
+    triggerHaptic(8);
+    setRestoring(true);
+    setRestoreFeedback(null);
+    try {
+      const res = await rewardProvider.restorePurchases(ownedProductIds);
+      if (res.ok) {
+        const restored = applyRestoredPurchases(res.restoredProductIds);
+        if (restored.length > 0) {
+          audioEngine.playPurchase();
+          setRestoreFeedback(`${restored.length} compra(s) restaurada(s).`);
+        } else {
+          setRestoreFeedback(res.message ?? 'Nenhuma compra anterior encontrada.');
+        }
+      } else {
+        setRestoreFeedback(res.message ?? 'Restauração indisponível agora.');
+      }
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   useEffect(() => {
     return subscribeSessionsChange(() => {
@@ -180,9 +218,20 @@ export function ProfileScreen({
               </div>
 
               <div className="relative z-10 min-w-0 flex-1 text-white">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[13px] font-black tracking-wider text-amber-200 uppercase backdrop-blur-xs">
-                  Jogador Arcade
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[13px] font-black tracking-wider text-amber-200 uppercase backdrop-blur-xs">
+                    Jogador Arcade
+                  </span>
+                  {isVip && (
+                    <span
+                      data-profile-vip-badge="true"
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[13px] font-black text-slate-950 shadow-xs"
+                    >
+                      <Crown className="h-3.5 w-3.5 shrink-0" />
+                      <span>VIP Apoiador</span>
+                    </span>
+                  )}
+                </div>
                 <h2 className="mt-1 truncate text-lg leading-tight font-black drop-shadow-xs">
                   {avatarItem?.name ?? 'Haruto Shonen'}
                 </h2>
@@ -193,6 +242,28 @@ export function ProfileScreen({
                       ? `Equipado: ${outfitItem.name}`
                       : 'Sem pet equipado'}
                 </p>
+
+                {isVip && (
+                  <button
+                    type="button"
+                    disabled={vipHintsClaimedToday}
+                    onClick={() => {
+                      const added = claimVipDailyHints();
+                      if (added > 0) {
+                        audioEngine.playPurchase();
+                        triggerHaptic(12);
+                      }
+                    }}
+                    className="mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-emerald-500/25 px-2.5 py-1 text-[13px] font-extrabold text-emerald-100 backdrop-blur-xs"
+                  >
+                    <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                    <span>
+                      {vipHintsClaimedToday
+                        ? `+${VIP_DAILY_HINTS_BONUS} dicas VIP resgatadas hoje`
+                        : `Resgatar +${VIP_DAILY_HINTS_BONUS} dicas diárias VIP`}
+                    </span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -468,6 +539,57 @@ export function ProfileScreen({
                   </p>
                   <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
                     Créditos, arquitetura offline e versão
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              data-profile-energy-vip-btn="true"
+              onClick={() => {
+                audioEngine.playTap();
+                triggerHaptic(8);
+                onOpenEnergy();
+              }}
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 text-left transition-colors active:bg-[var(--surface-muted)]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="milkfed-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border text-amber-500">
+                  <Crown className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-black">
+                    {isVip ? 'Gerenciar VIP & Energia' : 'Energia & Planos VIP'}
+                  </p>
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
+                    {isVip
+                      ? `VIP Apoiador ativo • +${VIP_DAILY_HINTS_BONUS} dicas diárias`
+                      : 'Recarga grátis, anúncio opcional e planos VIP'}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              data-profile-restore-btn="true"
+              disabled={restoring}
+              onClick={() => void handleRestorePurchases()}
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 text-left transition-colors active:bg-[var(--surface-muted)] disabled:opacity-60"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="milkfed-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border text-emerald-600 dark:text-emerald-400">
+                  <RotateCcw className={`h-5 w-5 ${restoring ? 'animate-spin' : ''}`} />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-black">
+                    {restoring ? 'Restaurando compras...' : 'Restaurar compras'}
+                  </p>
+                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
+                    {restoreFeedback ?? 'Recupera VIP e Kit Fundador vinculados'}
                   </p>
                 </div>
               </div>

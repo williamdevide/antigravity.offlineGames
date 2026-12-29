@@ -7,8 +7,11 @@ import {
   Gift,
   Infinity as InfinityIcon,
   Info,
+  PlayCircle,
+  RotateCcw,
   Sparkles,
   Star,
+  WifiOff,
   X,
   Zap,
 } from 'lucide-react';
@@ -22,7 +25,14 @@ import {
   getLocalDateKey,
   getMsUntilNextEnergy,
 } from '../data/retention';
-import { rewardProvider } from '../services/rewardProvider';
+import {
+  REWARDED_AD_MAX_ENERGY_PER_DAY,
+  REWARDED_ENERGY_BONUS,
+  canWatchRewardedAd,
+  getVipPlans,
+  rewardProvider,
+  type ProductId,
+} from '../services/rewardProvider';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
@@ -42,6 +52,9 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
     energy,
     energyUpdatedAt,
     entitlements,
+    vipPlanId,
+    ownedProductIds,
+    rewardedAdsLog,
     lastFreeRefillDate,
     progress,
     bonusStars,
@@ -50,17 +63,39 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
     syncEnergy,
     claimDailyFreeRefill,
     exchangeStarsForEnergy,
+    claimRewardedAdBonus,
+    applyPurchasedProduct,
+    applyRestoredPurchases,
   } = useGameStore();
 
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  const [adLoading, setAdLoading] = useState(false);
+  const [buyingPlanId, setBuyingPlanId] = useState<ProductId | null>(null);
+  const [restoring, setRestoring] = useState(false);
   // Mantém referência estável de onClose para evitar re-disparo do useEffect quando o pai passa callback inline
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    const syncOnline = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!open) {
       setFeedback(null);
+      setAdLoading(false);
+      setBuyingPlanId(null);
+      setRestoring(false);
       return;
     }
 
@@ -101,7 +136,111 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
     lastFreeRefillDate,
     todayKey,
   );
-  const vipPlans = rewardProvider.getVipPlans();
+  const vipPlans = getVipPlans();
+  const isSandbox = rewardProvider.isSandboxMode();
+  const adCheck = canWatchRewardedAd('energy', {
+    log: rewardedAdsLog,
+    now: nowMs,
+    today: todayKey,
+    isOnline,
+  });
+  const activeVipPlanId = vipPlanId ?? entitlements.activePlanId ?? null;
+  const cooldownSeconds = Math.ceil(adCheck.cooldownRemainingMs / 1000);
+
+  const handleRewardedEnergyAd = async () => {
+    if (adLoading) return;
+    audioEngine.playTap();
+    triggerHaptic(12);
+    setAdLoading(true);
+    try {
+      const result = await rewardProvider.watchRewardedAd('energy', {
+        log: rewardedAdsLog,
+        now: Date.now(),
+        today: getLocalDateKey(),
+        isOnline,
+        isVip: isUnlimited,
+      });
+      if (result.ok) {
+        const claimed = claimRewardedAdBonus('energy', result.rewardAmount || REWARDED_ENERGY_BONUS);
+        audioEngine.playPurchase();
+        triggerHaptic([12, 35, 16]);
+        setFeedback({
+          tone: 'success',
+          message:
+            claimed.added > 0
+              ? `+${claimed.added} de energia adicionadas pelo anúncio opcional${result.simulated ? ' (Modo teste).' : '!'}`
+              : 'Anúncio concluído! Sua energia já está no limite máximo de bônus.',
+        });
+      } else {
+        setFeedback({
+          tone: 'warning',
+          message: result.message ?? 'Anúncio premiado indisponível no momento.',
+        });
+      }
+    } finally {
+      setAdLoading(false);
+    }
+  };
+
+  const handleBuyVipPlan = async (planId: ProductId, planName: string) => {
+    if (buyingPlanId) return;
+    audioEngine.playTap();
+    triggerHaptic(12);
+    setBuyingPlanId(planId);
+    try {
+      const res = await rewardProvider.purchaseProduct(planId);
+      if (res.ok) {
+        const applied = applyPurchasedProduct(planId);
+        audioEngine.playPurchase();
+        triggerHaptic([16, 35, 16]);
+        setFeedback({
+          tone: 'success',
+          message: applied.alreadyOwned
+            ? `${planName} já está ativo na sua conta!`
+            : `${planName} ativado com sucesso${res.simulated ? ' (Modo teste, sem cobrança real).' : '!'}`,
+        });
+      } else {
+        setFeedback({
+          tone: 'warning',
+          message: res.message ?? 'Não foi possível concluir a assinatura agora.',
+        });
+      }
+    } finally {
+      setBuyingPlanId(null);
+    }
+  };
+
+  const handleRestorePurchases = async () => {
+    if (restoring) return;
+    audioEngine.playTap();
+    triggerHaptic(10);
+    setRestoring(true);
+    try {
+      const res = await rewardProvider.restorePurchases(ownedProductIds);
+      if (res.ok) {
+        const restored = applyRestoredPurchases(res.restoredProductIds);
+        if (restored.length > 0) {
+          audioEngine.playPurchase();
+          setFeedback({
+            tone: 'success',
+            message: `${restored.length} compra(s) restaurada(s) com sucesso${res.simulated ? ' (Modo teste).' : '.'}`,
+          });
+        } else {
+          setFeedback({
+            tone: 'warning',
+            message: res.message ?? 'Nenhuma compra anterior encontrada para restaurar.',
+          });
+        }
+      } else {
+        setFeedback({
+          tone: 'warning',
+          message: res.message ?? 'Não foi possível restaurar compras agora.',
+        });
+      }
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   const handleFreeRefill = () => {
     audioEngine.playTap();
@@ -209,7 +348,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
             </div>
 
             {/* Corpo rolável */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-4">
+            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-2 pb-4">
               <div className="flex flex-col gap-3.5">
                 {/* Medidor Visual de Energia + Cronômetro ao vivo */}
                 <div className="milkfed-elevated rounded-3xl border p-4 shadow-2xs">
@@ -355,50 +494,178 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                   </button>
                 </div>
 
-                {/* Prévia Ética do Futuro Passe Energia Ilimitada */}
+                {/* Ação 3: Anúncio Premiado Opcional (+15 energia) */}
+                {!isUnlimited && (
+                  <div className="milkfed-elevated flex flex-col gap-2.5 rounded-3xl border p-3.5 shadow-2xs">
+                    <div className="flex min-w-0 items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                          <PlayCircle className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[15px] leading-tight font-black">
+                            Anúncio opcional (+{REWARDED_ENERGY_BONUS} energia)
+                          </p>
+                          <p className="milkfed-text-secondary text-[13px] font-semibold">
+                            {adCheck.remainingToday}/{REWARDED_AD_MAX_ENERGY_PER_DAY} restantes hoje
+                            {isSandbox ? ' • Modo teste' : ''}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {!isOnline && (
+                      <p className="flex items-center gap-1.5 rounded-xl bg-amber-500/10 px-2.5 py-1.5 text-[13px] font-bold text-amber-800 dark:text-amber-300">
+                        <WifiOff className="h-4 w-4 shrink-0" />
+                        <span>Conecte-se à internet para assistir a anúncios opcionais.</span>
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      data-energy-rewarded-ad-btn="true"
+                      disabled={!adCheck.allowed || adLoading}
+                      onClick={() => void handleRewardedEnergyAd()}
+                      className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-black transition-transform active:scale-95 ${
+                        adCheck.allowed && !adLoading
+                          ? 'arcade-btn-3d border-b-sky-800 bg-sky-600 text-white shadow-sm'
+                          : 'milkfed-muted milkfed-text-secondary cursor-not-allowed border opacity-80'
+                      }`}
+                    >
+                      <PlayCircle className="h-4.5 w-4.5 shrink-0" />
+                      <span>
+                        {adLoading
+                          ? 'Carregando anúncio...'
+                          : !isOnline
+                            ? 'Disponível online'
+                            : adCheck.reason === 'daily_limit'
+                              ? 'Limite diário atingido'
+                              : adCheck.reason === 'cooldown'
+                                ? `Aguarde ${cooldownSeconds}s`
+                                : `Assistir anúncio (+${REWARDED_ENERGY_BONUS} energia)`}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Planos VIP: 3 opções éticas */}
                 {vipPlans.length > 0 && (
                   <div
                     data-energy-vip-preview="true"
-                    className="milkfed-muted rounded-3xl border p-3.5"
+                    className="milkfed-muted flex min-w-0 flex-col gap-3 rounded-3xl border p-3.5"
                   >
-                    {vipPlans.map((plan) => (
-                      <div key={plan.id} className="flex flex-col gap-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-[var(--accent-violet)]">
-                              <Crown className="h-5 w-5" />
-                            </span>
-                            <div>
-                              <h3 className="text-[15px] leading-tight font-black">{plan.name}</h3>
-                              <p className="milkfed-text-secondary text-[13px] font-semibold">
-                                {plan.tagline}
-                              </p>
-                            </div>
-                          </div>
-
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-600/15 px-2.5 py-1 text-[13px] font-black text-[var(--accent-violet)]">
-                            <Sparkles className="h-3.5 w-3.5" />
-                            Em breve
-                          </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                          <Crown className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-[15px] leading-tight font-black">
+                            Planos VIP Apoio Ético
+                          </h3>
+                          <p className="milkfed-text-secondary text-[13px] font-semibold">
+                            Energia ilimitada, zero anúncios e +3 dicas/dia
+                          </p>
                         </div>
-
-                        <ul className="space-y-1.5 pl-1">
-                          {plan.perks.map((perk) => (
-                            <li
-                              key={perk}
-                              className="milkfed-text-secondary flex items-center gap-2 text-[13px] font-semibold"
-                            >
-                              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                              <span>{perk}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <p className="milkfed-text-secondary border-t border-[var(--border-subtle)] pt-2 text-[13px] font-bold">
-                          {plan.priceLabel} • Nenhuma cobrança ativa nesta versão offline.
-                        </p>
                       </div>
-                    ))}
+                      {isSandbox && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[13px] font-black text-amber-800 dark:text-amber-300">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Modo teste
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2.5">
+                      {vipPlans.map((plan) => {
+                        const planId = plan.id as ProductId;
+                        const isOwned =
+                          ownedProductIds.includes(planId) || activeVipPlanId === planId;
+                        const isActivePlan = activeVipPlanId === planId;
+                        const isBuying = buyingPlanId === planId;
+
+                        return (
+                          <div
+                            key={plan.id}
+                            className={`milkfed-elevated flex min-w-0 flex-col gap-2 rounded-2xl border p-3 ${
+                              isActivePlan
+                                ? 'border-emerald-500 ring-2 ring-emerald-500/25'
+                                : 'border-[var(--border-subtle)]'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <h4 className="text-[15px] leading-tight font-black">
+                                    {plan.name}
+                                  </h4>
+                                  {plan.badge && !isActivePlan && (
+                                    <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[13px] font-black text-sky-700 dark:text-sky-300">
+                                      {plan.badge}
+                                    </span>
+                                  )}
+                                  {isActivePlan && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[13px] font-black text-emerald-700 dark:text-emerald-300">
+                                      <Check className="h-3.5 w-3.5 stroke-[3]" />
+                                      Ativo
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="milkfed-text-secondary mt-0.5 text-[13px] font-semibold">
+                                  {plan.tagline}
+                                </p>
+                              </div>
+                              <span className="shrink-0 font-mono text-sm font-black text-[var(--accent-strong)]">
+                                {plan.priceLabel}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              data-vip-plan-btn={plan.id}
+                              disabled={isActivePlan || isBuying}
+                              onClick={() => void handleBuyVipPlan(planId, plan.name)}
+                              className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-black transition-transform active:scale-95 ${
+                                isActivePlan
+                                  ? 'milkfed-muted cursor-default border text-emerald-700 dark:text-emerald-300'
+                                  : isOwned
+                                    ? 'milkfed-elevated milkfed-text-primary border border-b-2'
+                                    : 'arcade-btn-3d border-b-[#C2410C] bg-[#FF6B00] text-white shadow-xs'
+                              }`}
+                            >
+                              {isActivePlan ? (
+                                <>
+                                  <Check className="h-4 w-4 stroke-[3]" />
+                                  <span>Ativo</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Crown className="h-4 w-4 shrink-0" />
+                                  <span>
+                                    {isBuying
+                                      ? 'Processando...'
+                                      : isOwned
+                                        ? 'Plano adquirido'
+                                        : `Assinar ${plan.name} (${plan.priceLabel})`}
+                                  </span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      data-restore-purchases-btn="true"
+                      disabled={restoring}
+                      onClick={() => void handleRestorePurchases()}
+                      className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-black shadow-2xs transition-transform active:scale-95 disabled:opacity-60"
+                    >
+                      <RotateCcw className={`h-4 w-4 shrink-0 ${restoring ? 'animate-spin' : ''}`} />
+                      <span>{restoring ? 'Restaurando...' : 'Restaurar compras'}</span>
+                    </button>
                   </div>
                 )}
               </div>

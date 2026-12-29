@@ -1,7 +1,7 @@
 # Roadmap — Offline Arcade Games (Meta: 50 Jogos + Play Store)
 
 > Documento vivo de planejamento salvo para continuidade entre máquinas.
-> **Estado atual:** `v4.3.2` (`main`) • **50/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
+> **Estado atual:** `v5.0.0` (`main`) • **8/8 fases concluídas** • **50/50 jogos jogáveis 100% offline** + Capacitor 7 Android • Produção: `https://arcade.147.15.2.73.sslip.io`
 
 ---
 
@@ -16,7 +16,7 @@
 | **5** | **Expansão Lote 1 (`10 → 22 jogos`)** — motores `cardEngine.ts` e `gridEngine.ts`, 12 novos jogos (`klondike`, `freecell`, `pyramid`, `truco`, `colorcards`, `game2048`, `minesweeper`, `blockblast`, `termo`, `wordsearch`, `nonogram`, `flow`), 12 capas 3D `.webp` (`512×640`), 4 trilhas chiptune, 8 filtros no Hub e contadores dinâmicos `/22` | `v4.1.0` | ✅ Concluída |
 | **6** | **Expansão Lote 2 (`22 → 36 jogos`)** — 7 Tabuleiros & Mesa Clássicos (1P/2P) + 7 Ação Arcade & Reflexo 60fps (`canvasLoop.ts`, `TicTacToeConfigPanel`, `SnakeConfigPanel`, 14 capas `.webp`, trilhas `tabletop`/`reflex`, fixes Fase 5 e rotação diária passo 7) | `v4.2.0` | ✅ Concluída |
 | **7** | **Expansão Lote 3 (`36 → 50 jogos`)** — +14 jogos finais (8 Puzzles avançados, 3 Cartas Play Store-safe, 3 Palavras PT-BR), 14 capas `.webp`, trilha `zen` e polimentos `/unslop` Fase 6 | `v4.3.0` | ✅ Concluída |
-| **8** | **Prontidão Google Play Store & Monetização Ética** — Capacitor Android (AAB), `IRewardProvider` real (anúncios premiados opt-in + Assinatura Energia Ilimitada + cosméticos via Play Billing), consentimento UMP/LGPD, analytics/crashlytics opcional e checklist Play Console | `v5.0.0` | ⏳ Próxima |
+| **8** | **Prontidão Google Play Store & Monetização Ética** — Capacitor 7 Android (`.aab`/`.apk` via GitHub Actions), monetização ética em 3 pilares (rewarded opt-in + Passe VIP + kits não-P2W), `WebSandboxRewardProvider`, `nativeBridge.ts`, consentimento LGPD/UMP anti-dark-patterns, `/privacy.html`, `/terms.html` e `PLAY_STORE_CHECKLIST.md` | `v5.0.0` | ✅ Concluída |
 
 ---
 
@@ -61,10 +61,10 @@
 - **3 Cartas (Play Store-safe):** `buraco`, `blackjack`, `hearts`.
 - **3 Palavras PT-BR:** `hangman`, `anagram`, `crossword`.
 
-### Fase 8 — Prontidão Google Play Store & Monetização Ética (`v5.0.0`)
-- Empacotamento **Capacitor Android (AAB)**, ícones adaptativos e splash nativa.
-- Implementação real de `IRewardProvider`: anúncios premiados opt-in (recarga de energia/dicas), **Assinatura/Passe Energia Ilimitada** e compras cosméticas éticas via Google Play Billing.
-- Consentimento **UMP/LGPD**, Firebase Analytics/Crashlytics opcional e checklist completo de publicação no Play Console.
+### Fase 8 — Prontidão Google Play Store & Monetização Ética (`v5.0.0`) — ✅ Concluída (`2026-12-29`)
+- Empacotamento **Capacitor 7 Android** (`com.milkfeddevs.offlinearcade`), ícones adaptativos, 11 splash screens e CI GitHub Actions (`.github/workflows/android-build.yml`).
+- Monetização ética em 3 pilares (`rewardProvider.ts` + `WebSandboxRewardProvider` + `NativeRewardProvider` pronto para AdMob/Play Billing via `.env`).
+- Consentimento **LGPD/UMP** anti-dark-patterns (`ConsentModal.tsx`), páginas estáticas `/privacy.html` e `/terms.html` (`navigateFallbackDenylist`) e `documentation/PLAY_STORE_CHECKLIST.md`.
 
 ---
 

@@ -21,6 +21,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const FRONTEND_PKG = path.join(ROOT_DIR, 'frontend', 'package.json');
 const BACKEND_PKG = path.join(ROOT_DIR, 'backend', 'package.json');
 const FRONTEND_VERSION_TS = path.join(ROOT_DIR, 'frontend', 'src', 'version.ts');
+const ANDROID_BUILD_GRADLE = path.join(ROOT_DIR, 'frontend', 'android', 'app', 'build.gradle');
 
 const VALID_KINDS = new Set(['major', 'minor', 'patch']);
 
@@ -48,6 +49,24 @@ function readJson(filePath) {
 
 function writeJson(filePath, data) {
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+}
+
+function computeVersionCode(versionStr) {
+  const { major, minor, patch } = parseVersion(versionStr);
+  return major * 10000 + minor * 100 + patch;
+}
+
+function updateAndroidGradleVersion(versionStr) {
+  if (!fs.existsSync(ANDROID_BUILD_GRADLE)) return false;
+  const content = fs.readFileSync(ANDROID_BUILD_GRADLE, 'utf8');
+  const versionCode = computeVersionCode(versionStr);
+  const updated = content
+    .replace(/versionCode\s+\d+/, `versionCode ${versionCode}`)
+    .replace(/versionName\s+"[^"]+"/, `versionName "${versionStr}"`);
+  if (updated !== content) {
+    fs.writeFileSync(ANDROID_BUILD_GRADLE, updated, 'utf8');
+  }
+  return true;
 }
 
 function main() {
@@ -84,8 +103,16 @@ function main() {
   ].join('\n');
   fs.writeFileSync(FRONTEND_VERSION_TS, versionTsContent, 'utf8');
 
+  const updatedGradle = updateAndroidGradleVersion(nextVersion);
+
   console.log(`Versão atualizada (${kind}): ${parsed.major}.${parsed.minor}.${parsed.patch} -> ${nextVersion}`);
-  console.log('Arquivos sincronizados: frontend/package.json, backend/package.json, frontend/src/version.ts');
+  const synced = [
+    'frontend/package.json',
+    'backend/package.json',
+    'frontend/src/version.ts',
+    ...(updatedGradle ? ['frontend/android/app/build.gradle'] : []),
+  ];
+  console.log(`Arquivos sincronizados: ${synced.join(', ')}`);
 }
 
 try {

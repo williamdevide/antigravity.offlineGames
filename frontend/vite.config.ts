@@ -64,6 +64,7 @@ export default defineConfig({
       },
       workbox: {
         sourcemap: false,
+        navigateFallbackDenylist: [/^\/privacy\.html$/i, /^\/terms\.html$/i],
         globPatterns: [
           '**/*.{js,css,html,ico,woff2}',
           'icons/*.{svg,png}',

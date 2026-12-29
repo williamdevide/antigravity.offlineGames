@@ -266,4 +266,73 @@ describe('Fase 3 — Energia, Retenção, Ofensiva, Conquistas e Minha Casa 2.0'
     useGameStore.getState().equipFurniture('sofa', puff.id);
     expect(useGameStore.getState().equippedFurniture.sofa).toBe(puff.id);
   });
+
+  it('Fase 8: compras sandbox, VIP rank/dicas diárias, anúncios premiados e preservação em resetProgress', () => {
+    // Limpa estado VIP/consentimento residual de testes anteriores
+    useGameStore.setState({
+      privacyConsent: { choice: 'unset', updatedAt: null },
+      entitlements: { tier: 'free', unlimitedEnergy: false, adFree: false },
+      vipPlanId: null,
+      ownedProductIds: [],
+      lastVipDailyHintsDate: null,
+    });
+
+    useGameStore.getState().setPrivacyConsent('non_personalized');
+    expect(useGameStore.getState().privacyConsent.choice).toBe('non_personalized');
+    expect(useGameStore.getState().privacyConsent.updatedAt).toBeTruthy();
+
+    // Anúncios premiados: energy, hints e double_stars
+    useGameStore.setState({ energy: 10, hintTokens: 2, bonusStars: 0 });
+    const eRes = useGameStore.getState().claimRewardedAdBonus('energy');
+    expect(eRes.added).toBe(15);
+    expect(useGameStore.getState().energy).toBe(25);
+    expect(useGameStore.getState().rewardedAdsLog.energyCount).toBe(1);
+
+    const hRes = useGameStore.getState().claimRewardedAdBonus('hints');
+    expect(hRes.added).toBe(2);
+    expect(useGameStore.getState().hintTokens).toBe(4);
+    expect(useGameStore.getState().rewardedAdsLog.hintsCount).toBe(1);
+
+    const sRes = useGameStore.getState().claimRewardedAdBonus('double_stars', 6);
+    expect(sRes.added).toBe(6);
+    expect(useGameStore.getState().bonusStars).toBe(6);
+
+    // Kit Fundador não duplica
+    const fk1 = useGameStore.getState().applyPurchasedProduct('pack_founder_kit');
+    expect(fk1).toEqual({ ok: true });
+    expect(useGameStore.getState().bonusStars).toBe(156);
+    expect(useGameStore.getState().hintTokens).toBe(9);
+    const fk2 = useGameStore.getState().applyPurchasedProduct('pack_founder_kit');
+    expect(fk2).toEqual({ ok: true, alreadyOwned: true });
+    expect(useGameStore.getState().bonusStars).toBe(156);
+
+    // Consumível pode comprar novamente
+    useGameStore.getState().applyPurchasedProduct('pack_stars_100');
+    expect(useGameStore.getState().bonusStars).toBe(256);
+
+    // VIP mensal -> vitalício mantém maior nível e concede +3 dicas diárias uma única vez/dia
+    const hintsBeforeVip = useGameStore.getState().hintTokens;
+    useGameStore.getState().applyPurchasedProduct('vip_monthly');
+    expect(useGameStore.getState().vipPlanId).toBe('vip_monthly');
+    expect(useGameStore.getState().entitlements.tier).toBe('vip');
+    expect(useGameStore.getState().entitlements.adFree).toBe(true);
+    expect(useGameStore.getState().entitlements.unlimitedEnergy).toBe(true);
+    expect(useGameStore.getState().hintTokens).toBe(hintsBeforeVip + 3);
+    expect(useGameStore.getState().claimVipDailyHints()).toBe(0);
+
+    // Restaurar mantendo maior nível (vip_lifetime > vip_monthly)
+    useGameStore.getState().applyRestoredPurchases(['vip_lifetime', 'vip_monthly']);
+    expect(useGameStore.getState().vipPlanId).toBe('vip_lifetime');
+    expect(useGameStore.getState().entitlements.activePlanId).toBe('vip_lifetime');
+
+    // resetProgress preserva compras, VIP e consentimento
+    useGameStore.getState().resetProgress();
+    const afterReset = useGameStore.getState();
+    expect(afterReset.privacyConsent.choice).toBe('non_personalized');
+    expect(afterReset.entitlements.tier).toBe('vip');
+    expect(afterReset.vipPlanId).toBe('vip_lifetime');
+    expect(afterReset.ownedProductIds).toContain('pack_founder_kit');
+    expect(afterReset.ownedProductIds).toContain('vip_lifetime');
+    expect(afterReset.bonusStars).toBe(0);
+  });
 });

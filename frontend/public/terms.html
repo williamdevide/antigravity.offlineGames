@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Termos de Uso — Offline Arcade Games</title>
+    <style>
+      :root {
+        --bg: #f5efeb;
+        --card: #faf6f1;
+        --muted: #ede4dc;
+        --border: #d4c5b6;
+        --text: #2c2420;
+        --text-secondary: #5f524c;
+        --accent: #c2410c;
+        --accent-bg: rgba(255, 107, 0, 0.12);
+        --shadow: 0 12px 28px -12px rgba(44, 36, 32, 0.18);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1412;
+          --card: #241c19;
+          --muted: #2f2521;
+          --border: #453731;
+          --text: #f7f1ec;
+          --text-secondary: #c9bab0;
+          --accent: #ff9c52;
+          --accent-bg: rgba(255, 107, 0, 0.18);
+          --shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.55);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+      }
+
+      .container {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        transition: transform 120ms ease, border-color 120ms ease;
+      }
+
+      .nav-link:hover,
+      .nav-link:focus-visible {
+        border-color: var(--accent);
+        outline: none;
+      }
+
+      .nav-link:active {
+        transform: translateY(1px);
+      }
+
+      .hero {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1.25rem;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        background: var(--accent-bg);
+        color: var(--accent);
+        font-size: 0.8125rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0.75rem 0 0.5rem;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        line-height: 1.2;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+
+      .section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 1.25rem 1.375rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+      }
+
+      h2 {
+        margin: 0 0 0.625rem;
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0 0 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+
+      ul {
+        margin: 0.25rem 0 0.5rem;
+        padding-left: 1.25rem;
+        color: var(--text-secondary);
+      }
+
+      li {
+        margin-bottom: 0.45rem;
+      }
+
+      strong {
+        color: var(--text);
+      }
+
+      code {
+        padding: 0.1rem 0.4rem;
+        border-radius: 6px;
+        background: var(--muted);
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.875em;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 0.75rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 480px;
+        font-size: 0.9375rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.65rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        color: var(--text);
+        font-weight: 800;
+        background: var(--muted);
+      }
+
+      td {
+        color: var(--text-secondary);
+      }
+
+      a.inline-link {
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      footer {
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--muted);
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        text-align: center;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <nav class="topbar" aria-label="Navegação principal">
+        <a class="nav-link" href="/">&larr; Voltar para o Offline Arcade</a>
+        <a class="nav-link" href="/privacy.html">Política de Privacidade</a>
+      </nav>
+
+      <header class="hero">
+        <span class="badge">Milkfed Devs &bull; Termos</span>
+        <h1>Termos de Uso</h1>
+        <p class="subtitle">
+          Offline Arcade Games (<code>com.milkfeddevs.offlinearcade</code>) &bull; Última
+          atualização: 29 de dezembro de 2026
+        </p>
+      </header>
+
+      <section class="section">
+        <h2>1. Aceitação e acesso aos 50 jogos offline</h2>
+        <p>
+          Ao acessar ou instalar o aplicativo <strong>Offline Arcade Games</strong>, desenvolvido
+          pela <strong>Milkfed Devs</strong>, você concorda com estes Termos de Uso e com a nossa
+          <a class="inline-link" href="/privacy.html">Política de Privacidade</a>.
+        </p>
+        <p>
+          A suíte oferece <strong>50 jogos casuais gratuitos</strong> que funcionam integralmente
+          offline (em Web/PWA ou aplicativo Android), sem exigência de cadastro, assinatura ou
+          compra obrigatória para jogar.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>2. Ausência de apostas e dinheiro real</h2>
+        <p>
+          O Offline Arcade destina-se exclusivamente ao entretenimento casual de classificação
+          <strong>Livre</strong>:
+        </p>
+        <ul>
+          <li>
+            Não há jogos de azar, apostas esportivas, cassino real, prêmios em dinheiro, saques ou
+            conversão de itens virtuais em moeda real;
+          </li>
+          <li>
+            Não há caixas de recompensa pagas aleatórias (<em>loot boxes</em>): todo pacote pago
+            informa claramente os itens exatos entregues;
+          </li>
+          <li>
+            Estrelas, energia e dicas são itens virtuais recreativos sem valor monetário fora do
+            aplicativo e não são transferíveis entre terceiros.
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2>3. Anúncios premiados opcionais</h2>
+        <p>
+          O aplicativo não força anúncios obrigatórios durante as partidas. Quando conectado à
+          internet, você pode optar voluntariamente por assistir a anúncios premiados via
+          <strong>Google AdMob</strong> para obter bônus opcionais (com limites diários e tempo de
+          espera). Sua preferência entre anúncios não personalizados e personalizados pode ser
+          alterada a qualquer momento em <strong>Perfil &rarr; Configurações</strong>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>4. Passe VIP e pacotes digitais opcionais (Google Play)</h2>
+        <p>
+          Todos os jogos permanecem gratuitos e jogáveis sem compras. Os produtos opcionais abaixo
+          oferecem conveniência e personalização cosmética (sem vantagem injusta de
+          <em>pay-to-win</em>):
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID do Produto (SKU)</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Preço de referência (BRL)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>vip_monthly</code></td>
+                <td>Assinatura mensal</td>
+                <td>Passe VIP Mensal (energia e dicas bônus diárias, sem anúncios opcionais)</td>
+                <td>R$ 9,90/mês</td>
+              </tr>
+              <tr>
+                <td><code>vip_annual</code></td>
+                <td>Assinatura anual</td>
+                <td>Passe VIP Anual (melhor valor com os benefícios do Passe VIP)</td>
+                <td>R$ 59,90/ano</td>
+              </tr>
+              <tr>
+                <td><code>vip_lifetime</code></td>
+                <td>Compra única</td>
+                <td>Passe VIP Vitalício (benefícios VIP permanentes nesta conta Google Play)</td>
+                <td>R$ 39,90</td>
+              </tr>
+              <tr>
+                <td><code>pack_founder_kit</code></td>
+                <td>Compra única</td>
+                <td>Kit Fundador (itens cosméticos + 150 estrelas + 5 dicas)</td>
+                <td>R$ 14,90</td>
+              </tr>
+              <tr>
+                <td><code>pack_stars_100</code></td>
+                <td>Consumível</td>
+                <td>Pacote de 100 estrelas virtuais</td>
+                <td>R$ 4,90</td>
+              </tr>
+              <tr>
+                <td><code>pack_stars_300</code></td>
+                <td>Consumível</td>
+                <td>Pacote de 300 estrelas virtuais</td>
+                <td>R$ 11,90</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Os valores exibidos podem variar conforme promoções, tributos locais e região na Google
+          Play Store. Em versões web de demonstração (modo <em>sandbox</em>), nenhuma cobrança real
+          é realizada.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>5. Renovação, cancelamento, reembolso e Restaurar Compras</h2>
+        <ul>
+          <li>
+            <strong>Renovação automática:</strong> assinaturas mensais e anuais renovam-se
+            automaticamente pela Google Play Store até serem canceladas pelo usuário;
+          </li>
+          <li>
+            <strong>Cancelamento:</strong> pode ser feito a qualquer momento em
+            <em>Google Play Store &rarr; Pagamentos e assinaturas &rarr; Assinaturas</em>, com
+            manutenção do acesso até o fim do ciclo já pago;
+          </li>
+          <li>
+            <strong>Reembolsos:</strong> solicitações de reembolso seguem integralmente as
+            políticas e prazos oficiais da Google Play Store;
+          </li>
+          <li>
+            <strong>Restaurar Compras:</strong> ao reinstalar o app ou trocar de aparelho Android
+            com a mesma conta Google, utilize o botão <strong>Restaurar Compras</strong> na Loja
+            ou em Configurações para recuperar assinaturas ativas e compras não consumíveis
+            (como <code>vip_lifetime</code> e <code>pack_founder_kit</code>).
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <h2>6. Propriedade intelectual e arte aberta</h2>
+        <p>
+          Os motores de jogo, interfaces, marcas, sons procedurais e composições originais
+          pertencem à <strong>Milkfed Devs</strong>. Todos os personagens, avatares, pets e times
+          são fictícios, sem vínculo com entidades, clubes, federações ou marcas esportivas reais.
+        </p>
+        <p>
+          Determinados recursos visuais e texturas utilizam licenças abertas (CC0 / CC-BY 3.0),
+          devidamente creditados na tela de informações do desenvolvedor dentro do aplicativo.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>7. Atualizações offline e disponibilidade</h2>
+        <p>
+          Ao reconectar-se à internet, o aplicativo ou Service Worker (PWA) pode baixar
+          atualizações com correções, novos recursos e melhorias de desempenho, buscando preservar
+          o progresso salvo localmente. Em caso de alteração relevante destes Termos, a data de
+          revisão no topo desta página será atualizada.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>8. Contato e suporte</h2>
+        <p>
+          Dúvidas sobre estes Termos, sobre os jogos ou sobre compras realizadas na Google Play
+          podem ser enviadas para
+          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>.
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          <strong>Milkfed Devs</strong> &bull; Offline Arcade Games<br />
+          Contato:
+          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>
+        </p>
+        <div class="footer-links">
+          <a class="nav-link" href="/">Ir para o App</a>
+          <a class="nav-link" href="/privacy.html">Ler Política de Privacidade</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
