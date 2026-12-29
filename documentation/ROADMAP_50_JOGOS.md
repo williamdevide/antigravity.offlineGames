@@ -1,7 +1,7 @@
 # Roadmap — Offline Arcade Games (Meta: 50 Jogos + Play Store)
 
 > Documento vivo de planejamento salvo para continuidade entre máquinas.
-> **Estado atual:** `v4.1.0` (`main`) • **22/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
+> **Estado atual:** `v4.2.0` (`main`) • **36/50 jogos jogáveis 100% offline** • Produção: `https://arcade.147.15.2.73.sslip.io`
 
 ---
 
@@ -14,15 +14,15 @@
 | **3** | **Retenção, Economia Ética & Minha Casa 2.0** — Energia `50/50 ⚡` (`-5 ⚡` só em nova partida; retomar é grátis; `+1 ⚡ / 3 min` offline), `EnergyModal`, zero punição `-1 ⭐` em derrota, 5ª aba `Diário` (Desafio do Dia, 3 missões, Baú, Ofensiva 7 dias + Escudo Semanal, 30 conquistas), `IRewardProvider` com prévia ética do futuro Passe Energia Ilimitada, 5 slots decorativos + 16 móveis SVG + Estante de Troféus | `v4.0.1`–`v4.0.2` | ✅ Concluída |
 | **4** | **Polimento AAA dos 10 Jogos + Casa 2.5D estilo Toca World** — `gameFeel.ts`, `CoachMarkOverlay.tsx` automático, card Histórico & Maestria no `DifficultyModal`, ajuste `GameHud` em `390px`, 50 jogadores fictícios (IP-safe) em `soccer/teams.ts` + `TermsModal.tsx`, e Casa 2.5D com física (`housePhysics.ts`, piso `y ∈ [71%, 95%]`, gravidade + *squash & stretch*, Y-sorting, perspectiva, sentar no sofá, luminária clicável, 3 props interativos) | `v4.0.3` | ✅ Concluída |
 | **5** | **Expansão Lote 1 (`10 → 22 jogos`)** — motores `cardEngine.ts` e `gridEngine.ts`, 12 novos jogos (`klondike`, `freecell`, `pyramid`, `truco`, `colorcards`, `game2048`, `minesweeper`, `blockblast`, `termo`, `wordsearch`, `nonogram`, `flow`), 12 capas 3D `.webp` (`512×640`), 4 trilhas chiptune, 8 filtros no Hub e contadores dinâmicos `/22` | `v4.1.0` | ✅ Concluída |
-| **6** | **Expansão Lote 2 (`22 → 36 jogos`)** — 7 Tabuleiros & Mesa Clássicos (1P/2P) + 7 Ação Arcade & Reflexo 60fps *(catálogo já aprovado pelo usuário)* | `v4.2.0` | ⏳ Próxima |
-| **7** | **Expansão Lote 3 (`36 → 50 jogos`)** — +14 jogos finais (Puzzles avançados, Cartas e Palavras) fechando a meta de 50 jogos | `v4.3.0` | 📋 Planejada |
+| **6** | **Expansão Lote 2 (`22 → 36 jogos`)** — 7 Tabuleiros & Mesa Clássicos (1P/2P) + 7 Ação Arcade & Reflexo 60fps (`canvasLoop.ts`, `TicTacToeConfigPanel`, `SnakeConfigPanel`, 14 capas `.webp`, trilhas `tabletop`/`reflex`, fixes Fase 5 e rotação diária passo 7) | `v4.2.0` | ✅ Concluída |
+| **7** | **Expansão Lote 3 (`36 → 50 jogos`)** — +14 jogos finais (Puzzles avançados, Cartas e Palavras) fechando a meta de 50 jogos | `v4.3.0` | ⏳ Próxima |
 | **8** | **Prontidão Google Play Store & Monetização Ética** — Capacitor Android (AAB), `IRewardProvider` real (anúncios premiados opt-in + Assinatura Energia Ilimitada + cosméticos via Play Billing), consentimento UMP/LGPD, analytics/crashlytics opcional e checklist Play Console | `v5.0.0` | 📋 Planejada |
 
 ---
 
-## 2. Especificação Aprovada — Fase 6 (`22 → 36 jogos`, `v4.2.0`)
+## 2. Especificação Concluída — Fase 6 (`22 → 36 jogos`, `v4.2.0`)
 
-> **Decisão confirmada pelo usuário:** todos os **14 jogos** em um único lote (`v4.2.0`), na branch dedicada `feat/phase6-batch2-14-games`.
+> **Status:** ✅ Concluída em `2026-12-29` (`v4.2.0` em `main`), todos os **14 jogos** implementados e integrados na branch `feat/phase6-batch2-14-games`.
 
 ### 7 Tabuleiros & Mesa Clássicos (1P vs Bot e 2P Local)
 1. `domino` — **Dominó Clássico** (peças 0–6, compra, trava e bater)
@@ -79,9 +79,9 @@
 2. Leia `documentation/HANDOFF.md` e este arquivo (`documentation/ROADMAP_50_JOGOS.md`).
 3. Inicie a próxima sessão com:
    ```text
-   /wdk-agente /wdk-total /swarm /goal vamos executar a fase 6 conforme documentation/ROADMAP_50_JOGOS.md
+   /wdk-agente /wdk-total /swarm /grill-me /goal vamos executar a fase 7 conforme documentation/ROADMAP_50_JOGOS.md
    ```
 4. **Regras permanentes (`publish-protocol.md`):**
-   - `major` = nova UI/arquitetura • `minor` = novos jogos (`v4.1.0 → v4.2.0`) • `patch` = correções/melhorias internas.
+   - `major` = nova UI/arquitetura • `minor` = novos jogos (`v4.2.0 → v4.3.0`) • `patch` = correções/melhorias internas.
    - Sempre usar `node execution/bump_version.mjs <major|minor|patch>`.
    - **Nunca** disparar deploy manual concorrente no A.C.O. enquanto o Auto-Deploy da `vmoracle` (1 OCPU / 951 MB RAM) estiver rodando.

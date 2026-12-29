@@ -1,5 +1,37 @@
 # Changelog — Offline Arcade Games
 
+## [4.2.0] - 2026-12-29
+
+### Added & Changed
+- **Expansão Lote 2 — 14 Novos Jogos 100% Offline (`22 → 36 jogos`):**
+  - **Tabuleiros & Mesa Clássicos 1P/2P (7):**
+    - **Dominó Clássico (`domino`):** 28 peças duplo-seis, compra do monte, trava por menor soma, escolha de ponta e handoff em 2P.
+    - **Ligue 4 (`connect4`):** grade 7×6 com queda animada, destaque das 4 peças vencedoras e IA Minimax Alpha-Beta.
+    - **Reversi / Othello (`reversi`):** tabuleiro 8×8, virada animada nas 8 direções, passe automático e IA posicional.
+    - **Gomoku (`gomoku`):** grade 15×15 responsiva com zoom (`1×/1.5×`), destaque da última jogada e IA heurística rápida.
+    - **Jogo da Velha Turbo (`tictactoe`):** 4 variantes via `TicTacToeConfigPanel` (`3×3 Clássico` invencível, `3×3 Infinito` FIFO, `4×4`, `5×5`).
+    - **Mancala / Kalah (`mancala`):** semeadura anti-horária animada, turno extra, captura oposta e IA Minimax.
+    - **Pontos e Caixas (`dotsandboxes`):** grades `3×3` a `6×6` em SVG responsivo, hitbox ampla, turno extra e IA tática de cadeias.
+  - **Ação Arcade & Reflexo 60fps (7):**
+    - **Cobrinha Neon (`snake`):** 3 arenas via `SnakeConfigPanel` (`Clássico`, `Sem Paredes`, `Turbo`), fila de 2 direções, swipe + D-pad + teclado.
+    - **Quebra-Blocos (`brickbreaker`):** fases determinísticas, raquete tátil, power-ups (`multiball`, `wide`, `laser`) e anti-loop horizontal.
+    - **Voo Arcade (`flappy`):** 1 toque/Espaço, física estável 60fps, rampa progressiva e medalhas Bronze/Prata/Ouro/Platina.
+    - **Air Hockey 2D (`airhockey`):** física de disco com sub-steps, Bot calibrado (`1p`) e **multi-touch real (`pointerId`) frente a frente** (`2p`).
+    - **Jogo da Memória (`memory`):** grades `4×3` a `6×6`, 18 ícones SVG `lucide-react`, flip 3D, combos (`1p`) e turno extra (`2p`).
+    - **Genius Musical (`simon`):** 4 tons Web Audio reais (`E4`, `C#4`, `A4`, `E5`), pausa automática da música de fundo e velocidade progressiva.
+    - **Acerte o Alvo (`whack`):** grade `3×3`/`3×4`, 60s, robôs normais/dourados/bombas em SVG e combos (`timersRef` com cleanup completo).
+- **Plataforma, Arte 3D & Áudio:**
+  - Novo motor reutilizável `games/shared/canvasLoop.ts` (`clampDt`, `syncCanvasDpr` `maxDpr=2`, `createCanvasLoop`).
+  - **14 novas capas `.webp`** (`512×640`, `< 55 KB` cada) em `frontend/public/covers/` — 12 geradas via Nano Banana 3D e 2 em fallback vetorial local (`brickbreaker.webp`, `memory.webp`).
+  - **2 novas trilhas chiptune** em `utils/audio.ts` (`tabletop` e `reflex`) + método público `playTone`.
+  - Selo `isNew: true` movido exclusivamente para os 14 lançamentos da Fase 6; `ConfigPanel` contextual para `tictactoe` e `snake` persistido em `gamePrefs`.
+
+### Fixed
+- **Rotação do Desafio Diário (`retention.ts`):** passo multiplicador alterado de `3` para `7` (coprimo de `36` e `50`), garantindo cobertura de 100% dos 36 jogos em dias consecutivos.
+- **Guarda de navegação (`App.tsx`):** bloqueada abertura acidental de modal durante o *fade-out* do Hub (`routeScreen !== 'hub'`).
+- **Responsividade em `390px` (`KlondikeGame.tsx`):** `overflow-x-hidden`, `min-w-0` nos grids de 7 colunas e recálculo de `colWidth`/`fanOffset` para eliminar overflow horizontal no mobile.
+- **Suíte de testes headless (`cardsSolitaire.test.ts`, `gamePrefs.test.ts`):** corrigidas 2 falhas pré-existentes no Vitest/Node 22, liberando `run_full_qa.mjs` com 25/25 arquivos e 171/171 testes aprovados.
+
 ## [4.1.0] - 2026-12-28
 
 ### Added & Changed
