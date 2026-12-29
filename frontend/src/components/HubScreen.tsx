@@ -164,7 +164,7 @@ export function HubScreen({
                 Offline Arcade
               </h1>
               <p className="milkfed-text-secondary truncate text-[13px] font-bold">
-                100% Offline • {GAMES_CATALOG.length} jogos
+                <span className="hidden sm:inline">100% </span>Offline • {GAMES_CATALOG.length} jogos
               </p>
             </div>
           </div>

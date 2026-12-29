@@ -460,21 +460,21 @@ export function MahjongGame({ difficulty, onBack }: MahjongGameProps) {
         />
 
         {/* Barra de ações */}
-        <div className="mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between gap-2 px-3 py-2">
-          <div className="milkfed-card flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-[13px] font-black">
-            <span className="milkfed-text-secondary">Tempo</span>
-            <span className="milkfed-text-primary font-mono text-sm">
+        <div className="mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between gap-1.5 px-2.5 py-2 sm:px-3 sm:gap-2">
+          <div className="milkfed-card flex shrink-0 items-center gap-1.5 rounded-2xl border px-2.5 py-1.5 text-[13px] font-black sm:px-3">
+            <span className="milkfed-text-secondary hidden sm:inline">Tempo</span>
+            <span className="milkfed-text-primary font-mono text-sm tabular-nums">
               {String(min).padStart(2, '0')}:{String(sec).padStart(2, '0')}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <button
               type="button"
               aria-label="Desfazer par"
               onClick={handleUndo}
               disabled={history.length === 0}
-              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-[13px] font-extrabold active:scale-95 disabled:opacity-40"
+              className="milkfed-elevated milkfed-text-primary flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border px-2 text-[13px] font-extrabold active:scale-95 disabled:opacity-40 sm:px-2.5"
             >
               <RotateCcw className="h-4 w-4" />
               <span className="hidden sm:inline">Desfazer</span>
@@ -485,7 +485,7 @@ export function MahjongGame({ difficulty, onBack }: MahjongGameProps) {
               aria-label="Mostrar dica"
               onClick={handleHint}
               disabled={availablePairs.length === 0}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl bg-amber-400 px-3 text-[13px] font-black text-slate-950 active:scale-95 disabled:opacity-40"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-xl bg-amber-400 px-2.5 text-[13px] font-black text-slate-950 active:scale-95 disabled:opacity-40 sm:px-3"
             >
               <Lightbulb className="h-4 w-4" />
               <span>Dica</span>
@@ -496,7 +496,7 @@ export function MahjongGame({ difficulty, onBack }: MahjongGameProps) {
               aria-label="Embaralhar peças restantes"
               onClick={handleShuffle}
               disabled={remaining < 2}
-              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border px-3 text-[13px] font-black active:scale-95 disabled:opacity-40 ${
+              className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 text-[13px] font-black active:scale-95 disabled:opacity-40 sm:px-3 ${
                 isDeadlocked
                   ? 'border-rose-500 bg-rose-600 text-white animate-pulse'
                   : 'milkfed-elevated milkfed-text-primary'

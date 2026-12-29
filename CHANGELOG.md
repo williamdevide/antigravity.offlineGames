@@ -1,5 +1,11 @@
 # Changelog — Offline Arcade Games
 
+## [4.3.2] - 2026-12-29
+
+### Fixed
+- **Mahjong (`390×844`):** barra de ações superior compactada no mobile (`Tempo` visível em `sm:+`, `px-2.5` nos botões `Dica` e `Embaralhar`) para eliminar o corte lateral de `14px` no botão `Embaralhar` (`404px → <= 390px`).
+- **HubScreen (`390×844`):** subtítulo do header compactado para `Offline • 50 jogos` no mobile (`100% Offline • 50 jogos` em `sm:+`), evitando truncamento com reticências.
+
 ## [4.3.1] - 2026-12-29
 
 ### Changed & Polished

@@ -1,7 +1,7 @@
 # HANDOFF.md — Offline Arcade Games
 
 ## Estado Atual e Versão
-- **Versão:** `v4.3.1` (Reavaliação Tipográfica & Visual Mobile aplicada nos 50 jogos + telas globais; pronta para a Fase 8).
+- **Versão:** `v4.3.2` (Reavaliação Tipográfica & Visual Mobile aplicada nos 50 jogos + telas globais + fixes pós-QA mobile; pronta para a Fase 8).
 - **Status:** **50/50 jogos jogáveis 100% offline** em PWA (Vite + React 19 + TS + Zustand + Tailwind v4), visual Pocket Arcade Legível (`DESIGN.md` v2.1), 5 abas, 4 temas Milkfed, fontes offline, retenção + energia, Casa 2.5D e blindagem IP/Play Store.
 
 ## Concluído na Última Sessão (`v4.3.1` — Polimento Tipográfico & Visual Mobile)
@@ -20,6 +20,6 @@
 - Capas geradas localmente (`brickbreaker`, `memory`, e as 14 da Fase 7) podem futuramente receber upgrade Nano Banana quando a cota resetar.
 
 ## Próximos Passos Imediatos (Fase 8 — `v5.0.0`)
-- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v4.3.1`).
+- Repositório: `https://github.com/williamdevide/antigravity.offlineGames` (`main`, tag `v4.3.2`).
 - Produção online: `https://arcade.147.15.2.73.sslip.io` (`vmoracle:/var/www/projects/arcade`).
 - **Fase 8 — Prontidão Google Play Store & Monetização Ética (`v5.0.0`):** Capacitor Android (AAB), `IRewardProvider` real (anúncios premiados opt-in + Assinatura Energia Ilimitada + cosméticos via Play Billing), consentimento UMP/LGPD e checklist Play Console.
