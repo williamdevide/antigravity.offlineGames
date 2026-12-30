@@ -11,7 +11,7 @@
 | Nome do app | `Offline Arcade` / `Offline Arcade Games` |
 | Desenvolvedor | `Milkfed Devs` |
 | Package ID (`applicationId`) | `com.milkfeddevs.offlinearcade` |
-| SDK Android | `minSdk 23` • `compileSdk 35` • `targetSdk 35` |
+| SDK Android | `minSdk 24` • `compileSdk 35` • `targetSdk 35` |
 | Símbolos nativos (`.aab`) | `ndk { debugSymbolLevel 'FULL' }` em `buildTypes.release` |
 | Esquema de `versionCode` | `major * 10000 + minor * 100 + patch` (ex.: `5.1.0` → `50100`, `5.1.1` → `50101`) |
 | Modo de monetização (1º lançamento) | `VITE_MONETIZATION_MODE=store_free` • `VITE_BILLING_PROVIDER=none` (100% gratuito) |

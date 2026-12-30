@@ -1,5 +1,11 @@
 # Changelog — Offline Arcade Games
 
+## [5.1.2] - 2026-12-30
+
+### Fixed
+- **Compatibilidade com Proteção Automática do Google Play (`frontend/android/variables.gradle`):**
+  - Atualizado `minSdkVersion` de `23` para `24` (`versionCode 50102`), atendendo ao requisito obrigatório da Proteção Automática da Google Play Console.
+
 ## [5.1.1] - 2026-12-30
 
 ### Added & Changed
