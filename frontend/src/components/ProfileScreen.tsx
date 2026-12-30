@@ -26,6 +26,7 @@ import { ACHIEVEMENTS_CATALOG, MAX_ENERGY, getLocalDateKey } from '../data/reten
 import {
   getVipDailyHintsBonus,
   getWeeklyShieldAllowance,
+  isStoreFreeMode,
   rewardProvider,
 } from '../services/rewardProvider';
 import { getAvailableStars, useGameStore } from '../store/useGameStore';
@@ -84,6 +85,7 @@ export function ProfileScreen({
   const [restoring, setRestoring] = useState(false);
   const [restoreFeedback, setRestoreFeedback] = useState<string | null>(null);
 
+  const storeFree = isStoreFreeMode();
   const isVip = entitlements.tier === 'vip';
   const todayKey = getLocalDateKey();
   const vipHintsClaimedToday = isVip && lastVipDailyHintsDate === todayKey;
@@ -606,12 +608,18 @@ export function ProfileScreen({
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-black">
-                    {isVip ? 'Gerenciar VIP & Energia' : 'Energia & Planos VIP'}
+                    {storeFree
+                      ? 'Energia Arcade'
+                      : isVip
+                        ? 'Gerenciar VIP & Energia'
+                        : 'Energia & Planos VIP'}
                   </p>
                   <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
-                    {isVip
-                      ? `${vipBadgeMeta.label} • ${vipBadgeMeta.detail}`
-                      : 'Recarga grátis, anúncio opcional e planos VIP'}
+                    {storeFree
+                      ? 'Recarga automática, bônus diário e troca por estrelas'
+                      : isVip
+                        ? `${vipBadgeMeta.label} • ${vipBadgeMeta.detail}`
+                        : 'Recarga grátis, anúncio opcional e planos VIP'}
                   </p>
                 </div>
               </div>
@@ -642,7 +650,7 @@ export function ProfileScreen({
                         {cloudVaultCode}
                       </span>
                     ) : (
-                      'Proteja compras e progresso'
+                      'Proteja seu progresso e conquistas'
                     )}
                   </p>
                 </div>
@@ -650,28 +658,30 @@ export function ProfileScreen({
               <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
             </button>
 
-            <button
-              type="button"
-              data-profile-restore-btn="true"
-              disabled={restoring}
-              onClick={() => void handleRestorePurchases()}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 text-left transition-colors active:bg-[var(--surface-muted)] disabled:opacity-60"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="milkfed-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border text-emerald-600 dark:text-emerald-400">
-                  <RotateCcw className={`h-5 w-5 ${restoring ? 'animate-spin' : ''}`} />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[15px] font-black">
-                    {restoring ? 'Restaurando compras...' : 'Restaurar compras'}
-                  </p>
-                  <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
-                    {restoreFeedback ?? 'Recupera VIP e Kit Fundador vinculados'}
-                  </p>
+            {!storeFree && (
+              <button
+                type="button"
+                data-profile-restore-btn="true"
+                disabled={restoring}
+                onClick={() => void handleRestorePurchases()}
+                className="flex min-h-[56px] w-full items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-3 text-left transition-colors active:bg-[var(--surface-muted)] disabled:opacity-60"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="milkfed-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border text-emerald-600 dark:text-emerald-400">
+                    <RotateCcw className={`h-5 w-5 ${restoring ? 'animate-spin' : ''}`} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[15px] font-black">
+                      {restoring ? 'Restaurando compras...' : 'Restaurar compras'}
+                    </p>
+                    <p className="milkfed-text-secondary truncate text-[13px] font-semibold">
+                      {restoreFeedback ?? 'Recupera VIP e Kit Fundador vinculados'}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
-            </button>
+                <ChevronRight className="milkfed-text-secondary h-5 w-5 shrink-0" />
+              </button>
+            )}
 
             <button
               type="button"

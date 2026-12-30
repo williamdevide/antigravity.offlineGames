@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Code2, Cpu, FileText, ShieldCheck, Smartphone, WifiOff, X } from 'lucide-react';
+import { Code2, Cpu, FileText, Mail, ShieldCheck, Smartphone, WifiOff, X } from 'lucide-react';
+import { getSupportEmail } from '../services/rewardProvider';
 import { audioEngine } from '../utils/audio';
 import { APP_VERSION } from '../version';
 
@@ -14,6 +15,8 @@ interface DeveloperModalProps {
  * Bottom Sheet institucional com dados do desenvolvedor — Milkfed Devs.
  */
 export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalProps) {
+  const supportEmail = getSupportEmail() || 'williamdevide@gmail.com';
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -149,14 +152,23 @@ export function DeveloperModal({ open, onClose, onOpenTerms }: DeveloperModalPro
                 </p>
               </div>
 
-              {/* Ficha Técnica */}
-              <div className="milkfed-elevated mt-3.5 flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-[13px]">
-                <span className="milkfed-text-secondary font-semibold">
-                  Offline Arcade Games
-                </span>
-                <span className="rounded-lg bg-indigo-100 px-2 py-0.5 font-mono font-black text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300">
-                  Versão {APP_VERSION}
-                </span>
+              {/* Ficha Técnica e Suporte */}
+              <div className="milkfed-elevated mt-3.5 flex flex-col gap-2 rounded-2xl border px-3.5 py-2.5 text-[13px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="milkfed-text-secondary font-semibold">
+                    Offline Arcade Games
+                  </span>
+                  <span className="rounded-lg bg-indigo-100 px-2 py-0.5 font-mono font-black text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300">
+                    Versão {APP_VERSION}
+                  </span>
+                </div>
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="milkfed-text-primary flex items-center gap-2 border-t border-[var(--border-subtle)] pt-2 font-bold underline-offset-2 hover:underline"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-[var(--accent-strong)]" />
+                  <span className="truncate">{supportEmail}</span>
+                </a>
               </div>
 
               <div className="mt-4 flex gap-2.5">

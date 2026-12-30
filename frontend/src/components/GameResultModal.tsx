@@ -13,7 +13,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getLocalDateKey } from '../data/retention';
-import { canWatchRewardedAd, rewardProvider } from '../services/rewardProvider';
+import {
+  canWatchRewardedAd,
+  isStoreFreeMode,
+  rewardProvider,
+} from '../services/rewardProvider';
 import { useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { AvatarCharacter, PetCompanion } from './AvatarCanvas';
@@ -96,7 +100,7 @@ export function GameResultModal({
   }, [open, won, title, stars]);
 
   const isVip = entitlements.tier === 'vip';
-  const showDoubleStarsButton = won && stars > 0 && isOnline && !isVip;
+  const showDoubleStarsButton = !isStoreFreeMode() && won && stars > 0 && isOnline && !isVip;
   const doubleStarsCheck = canWatchRewardedAd('double_stars', {
     log: rewardedAdsLog,
     today: getLocalDateKey(),

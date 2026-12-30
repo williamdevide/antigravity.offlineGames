@@ -16,7 +16,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { rewardProvider } from '../services/rewardProvider';
+import { isStoreFreeMode, rewardProvider } from '../services/rewardProvider';
 import { useGameStore } from '../store/useGameStore';
 import { THEME_OPTIONS } from '../types/game';
 import { audioEngine } from '../utils/audio';
@@ -116,6 +116,7 @@ export function SettingsModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
+  const storeFree = isStoreFreeMode();
   const sfxPercent = Math.round(sfxVolume * 100);
   const musicPercent = Math.round(musicVolume * 100);
   const consentLabel =
@@ -414,36 +415,47 @@ export function SettingsModal({
                       Privacidade e LGPD
                     </h3>
                     <p className="milkfed-text-secondary text-[13px] font-semibold">
-                      Anúncios opcionais: <strong className="milkfed-text-primary">{consentLabel}</strong>
+                      {storeFree ? (
+                        'Versão 100% gratuita • Sem anúncios e sem rastreamento'
+                      ) : (
+                        <>
+                          Anúncios opcionais:{' '}
+                          <strong className="milkfed-text-primary">{consentLabel}</strong>
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-2">
-                <button
-                  type="button"
-                  data-settings-privacy-btn="true"
-                  onClick={() => {
-                    audioEngine.playTap();
-                    onOpenConsent?.();
-                  }}
-                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95"
-                >
-                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span>Gerenciar consentimento</span>
-                </button>
+                {!storeFree && (
+                  <button
+                    type="button"
+                    data-settings-privacy-btn="true"
+                    onClick={() => {
+                      audioEngine.playTap();
+                      onOpenConsent?.();
+                    }}
+                    className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95"
+                  >
+                    <SlidersHorizontal className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span>Gerenciar consentimento</span>
+                  </button>
+                )}
 
-                <button
-                  type="button"
-                  data-settings-restore-btn="true"
-                  disabled={restoring}
-                  onClick={() => void handleRestorePurchases()}
-                  className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95 disabled:opacity-60"
-                >
-                  <RotateCcw className={`h-4 w-4 shrink-0 ${restoring ? 'animate-spin' : ''}`} />
-                  <span>{restoring ? 'Restaurando...' : 'Restaurar compras'}</span>
-                </button>
+                {!storeFree && (
+                  <button
+                    type="button"
+                    data-settings-restore-btn="true"
+                    disabled={restoring}
+                    onClick={() => void handleRestorePurchases()}
+                    className="milkfed-elevated milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2 text-sm font-extrabold shadow-xs transition-transform active:scale-95 disabled:opacity-60"
+                  >
+                    <RotateCcw className={`h-4 w-4 shrink-0 ${restoring ? 'animate-spin' : ''}`} />
+                    <span>{restoring ? 'Restaurando...' : 'Restaurar compras'}</span>
+                  </button>
+                )}
 
                 <button
                   type="button"

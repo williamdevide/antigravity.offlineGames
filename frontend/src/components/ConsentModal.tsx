@@ -9,6 +9,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { isStoreFreeMode } from '../services/rewardProvider';
 import { audioEngine } from '../utils/audio';
 
 export interface ConsentModalProps {
@@ -28,8 +29,10 @@ export function ConsentModal({
   onSelect,
   onClose,
 }: ConsentModalProps) {
+  const storeFree = isStoreFreeMode();
+
   useEffect(() => {
-    if (!open || !onClose) return;
+    if (storeFree || !open || !onClose) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -39,7 +42,11 @@ export function ConsentModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  }, [storeFree, open, onClose]);
+
+  if (storeFree) {
+    return null;
+  }
 
   const isNonPersonalized = currentChoice === 'non_personalized';
   const isPersonalized = currentChoice === 'personalized';

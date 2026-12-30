@@ -33,6 +33,7 @@ import {
   VIP_ANNUAL_STARS_BONUS,
   canWatchRewardedAd,
   getVipPlans,
+  isStoreFreeMode,
   rewardProvider,
   type ProductId,
 } from '../services/rewardProvider';
@@ -140,6 +141,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
     todayKey,
   );
   const vipPlans = getVipPlans();
+  const storeFree = isStoreFreeMode();
   const isSandbox = rewardProvider.isSandboxMode();
   const adCheck = canWatchRewardedAd('energy', {
     log: rewardedAdsLog,
@@ -513,7 +515,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                 </div>
 
                 {/* Ação 3: Anúncio Premiado Opcional (+15 energia) */}
-                {!isUnlimited && (
+                {!storeFree && !isUnlimited && (
                   <div className="milkfed-elevated flex flex-col gap-2.5 rounded-3xl border p-3.5 shadow-2xs">
                     <div className="flex min-w-0 items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-3">
@@ -567,7 +569,7 @@ export function EnergyModal({ open, onClose }: EnergyModalProps) {
                 )}
 
                 {/* Planos VIP: 3 opções éticas */}
-                {vipPlans.length > 0 && (
+                {!storeFree && vipPlans.length > 0 && (
                   <div
                     data-energy-vip-preview="true"
                     className="milkfed-muted flex min-w-0 flex-col gap-3 rounded-3xl border p-3.5"

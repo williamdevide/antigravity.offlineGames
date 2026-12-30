@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ExternalLink, FileText, X } from 'lucide-react';
+import { getSupportEmail, isStoreFreeMode } from '../services/rewardProvider';
 import { audioEngine } from '../utils/audio';
 import { APP_VERSION } from '../version';
 
@@ -13,6 +14,9 @@ interface TermsModalProps {
  * Bottom Sheet com Termos de Uso e Política de Privacidade Offline da Milkfed Devs.
  */
 export function TermsModal({ open, onClose }: TermsModalProps) {
+  const storeFree = isStoreFreeMode();
+  const supportEmail = getSupportEmail() || 'williamdevide@gmail.com';
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -125,32 +129,72 @@ export function TermsModal({ open, onClose }: TermsModalProps) {
 
               <section className="milkfed-muted rounded-2xl border p-3">
                 <h3 className="milkfed-text-primary text-[15px] font-extrabold">
-                  5. Anúncios Opcionais e Privacidade (LGPD/UMP)
+                  {storeFree
+                    ? '5. Experiência 100% Gratuita e Sem Anúncios'
+                    : '5. Anúncios Opcionais e Privacidade (LGPD/UMP)'}
                 </h3>
-                <p className="mt-1">
-                  Todos os 50 jogos funcionam offline sem anúncios obrigatórios. Quando online,
-                  anúncios premiados via <strong className="milkfed-text-primary">Google AdMob</strong>{' '}
-                  são 100% opcionais e seguem sua escolha de consentimento (anúncios não
-                  personalizados ou personalizados), alterável a qualquer momento em{' '}
-                  <strong className="milkfed-text-primary">Perfil &rarr; Configurações</strong>.
-                </p>
+                {storeFree ? (
+                  <p className="mt-1">
+                    Esta versão distribuída na Google Play é{' '}
+                    <strong className="milkfed-text-primary">100% gratuita</strong>: não exibe
+                    anúncios, não coleta Advertising ID (<code className="font-mono">AD_ID</code>)
+                    e permite jogar todos os 50 jogos sem conexão com a internet.
+                  </p>
+                ) : (
+                  <p className="mt-1">
+                    Todos os 50 jogos funcionam offline sem anúncios obrigatórios. Quando online,
+                    anúncios premiados via{' '}
+                    <strong className="milkfed-text-primary">Google AdMob</strong> são 100%
+                    opcionais e seguem sua escolha de consentimento (anúncios não personalizados ou
+                    personalizados), alterável a qualquer momento em{' '}
+                    <strong className="milkfed-text-primary">Perfil &rarr; Configurações</strong>.
+                  </p>
+                )}
               </section>
 
               <section className="milkfed-muted rounded-2xl border p-3">
                 <h3 className="milkfed-text-primary text-[15px] font-extrabold">
-                  6. Passe VIP, Compras na Play Store e Restauração
+                  {storeFree
+                    ? '6. Sem Compras em Dinheiro Real e Backup em 3 Camadas'
+                    : '6. Passe VIP, Compras na Play Store e Restauração'}
+                </h3>
+                {storeFree ? (
+                  <p className="mt-1">
+                    Não há apostas, caixas aleatórias nem compras em dinheiro real nesta versão.
+                    Todas as estrelas, energia e cosméticos são conquistados jogando. Seu progresso
+                    permanece local no aparelho, com backup opcional em 3 camadas (Android Auto
+                    Backup, Backup Portátil <code className="font-mono">SHA-256</code> e Cofre na
+                    Nuvem opcional desativado por padrão).
+                  </p>
+                ) : (
+                  <p className="mt-1">
+                    Não há apostas, dinheiro real ou caixas aleatórias pagas. O Passe VIP (
+                    <code className="font-mono">vip_monthly</code>,{' '}
+                    <code className="font-mono">vip_annual</code>,{' '}
+                    <code className="font-mono">vip_lifetime</code>) e pacotes opcionais (
+                    <code className="font-mono">pack_founder_kit</code>,{' '}
+                    <code className="font-mono">pack_stars_100</code>,{' '}
+                    <code className="font-mono">pack_stars_300</code>) são processados pela Google
+                    Play Store, sem dados de cartão no app. Cancelamentos e reembolsos seguem a
+                    política da Google Play, e você pode recuperar itens elegíveis pelo botão{' '}
+                    <strong className="milkfed-text-primary">Restaurar Compras</strong>.
+                  </p>
+                )}
+              </section>
+
+              <section className="milkfed-muted rounded-2xl border p-3">
+                <h3 className="milkfed-text-primary text-[15px] font-extrabold">
+                  7. Contato e Suporte do Desenvolvedor
                 </h3>
                 <p className="mt-1">
-                  Não há apostas, dinheiro real ou caixas aleatórias pagas. O Passe VIP (
-                  <code className="font-mono">vip_monthly</code>,{' '}
-                  <code className="font-mono">vip_annual</code>,{' '}
-                  <code className="font-mono">vip_lifetime</code>) e pacotes opcionais (
-                  <code className="font-mono">pack_founder_kit</code>,{' '}
-                  <code className="font-mono">pack_stars_100</code>,{' '}
-                  <code className="font-mono">pack_stars_300</code>) são processados pela Google
-                  Play Store, sem dados de cartão no app. Cancelamentos e reembolsos seguem a
-                  política da Google Play, e você pode recuperar itens elegíveis pelo botão{' '}
-                  <strong className="milkfed-text-primary">Restaurar Compras</strong>.
+                  Dúvidas ou solicitações de privacidade:{' '}
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="font-bold text-[var(--accent-strong)] underline underline-offset-2"
+                  >
+                    {supportEmail}
+                  </a>
+                  .
                 </p>
               </section>
 

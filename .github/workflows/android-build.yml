@@ -5,6 +5,25 @@ permissions:
 
 on:
   workflow_dispatch:
+    inputs:
+      play_track:
+        description: 'Optional Google Play track for signed AAB upload'
+        required: false
+        type: choice
+        default: 'none'
+        options:
+          - none
+          - internal
+          - alpha
+      monetization_mode:
+        description: 'Frontend monetization mode (store_free for 100% free Play launch)'
+        required: false
+        type: choice
+        default: 'store_free'
+        options:
+          - store_free
+          - sandbox
+          - native
   push:
     tags:
       - 'v*.*.*'
@@ -48,9 +67,9 @@ jobs:
       - name: Build web bundle
         env:
           VITE_ADMOB_REWARDED_ID_ANDROID: ${{ secrets.VITE_ADMOB_REWARDED_ID_ANDROID || vars.VITE_ADMOB_REWARDED_ID_ANDROID || 'ca-app-pub-3940256099942544/5224354917' }}
-          VITE_MONETIZATION_MODE: ${{ vars.VITE_MONETIZATION_MODE || 'sandbox' }}
-          VITE_BILLING_PROVIDER: ${{ vars.VITE_BILLING_PROVIDER || 'sandbox' }}
-          VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL || 'suporte@milkfeddevs.com' }}
+          VITE_MONETIZATION_MODE: ${{ inputs.monetization_mode || vars.VITE_MONETIZATION_MODE || 'store_free' }}
+          VITE_BILLING_PROVIDER: ${{ vars.VITE_BILLING_PROVIDER || 'none' }}
+          VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL || 'williamdevide@gmail.com' }}
         run: npm run build
 
       - name: Sync Capacitor Android project
@@ -66,6 +85,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && \
              [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && \
@@ -79,6 +99,12 @@ jobs:
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "Signing secrets not fully configured; building unsigned debug APK."
+          fi
+
+          if [ -n "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "has_play_service_account=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_play_service_account=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build signed release AAB
@@ -102,6 +128,20 @@ jobs:
           name: offline-arcade-release-aab
           path: frontend/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+
+      - name: Upload signed AAB to Google Play (optional)
+        if: >-
+          steps.keystore.outputs.signed == 'true' &&
+          steps.keystore.outputs.has_play_service_account == 'true' &&
+          inputs.play_track != '' &&
+          inputs.play_track != 'none'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.milkfeddevs.offlinearcade
+          releaseFiles: frontend/android/app/build/outputs/bundle/release/*.aab
+          track: ${{ inputs.play_track }}
+          status: draft
 
       - name: Upload debug APK artifact
         if: steps.keystore.outputs.signed != 'true'

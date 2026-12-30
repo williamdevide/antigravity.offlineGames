@@ -1,4 +1,4 @@
-import { importOptionalNativeModule, isNativePlatform } from './nativeBridge';
+import { importOptionalNativeModule, isNativePlatform } from './nativeBridge.ts';
 
 // ── Retrocompatible Entitlements & Plans ────────────────────────────────────
 
@@ -96,14 +96,53 @@ export function getWeeklyShieldAllowance(planId: VipPlanId | null | undefined): 
 export const GOOGLE_ADMOB_TEST_REWARDED_ID_ANDROID =
   'ca-app-pub-3940256099942544/5224354917';
 
+export const DEFAULT_SUPPORT_EMAIL = 'williamdevide@gmail.com';
+
 function readEnvVar(key: string): string | undefined {
   try {
     const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
-    const value = meta.env?.[key];
-    return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+    const metaValue = meta.env?.[key];
+    if (typeof metaValue === 'string' && metaValue.trim().length > 0) {
+      return metaValue.trim();
+    }
   } catch {
-    return undefined;
+    // Ignore import.meta access errors outside Vite/ESM
   }
+  try {
+    const nodeProcess = (
+      globalThis as { process?: { env?: Record<string, string | undefined> } }
+    ).process;
+    const procValue = nodeProcess?.env?.[key];
+    if (typeof procValue === 'string' && procValue.trim().length > 0) {
+      return procValue.trim();
+    }
+  } catch {
+    // Ignore process access errors in restricted runtimes
+  }
+  return undefined;
+}
+
+export function getSupportEmail(): string {
+  return readEnvVar('VITE_SUPPORT_EMAIL') ?? DEFAULT_SUPPORT_EMAIL;
+}
+
+export function getMonetizationMode(): RewardProviderMode {
+  const envMode = readEnvVar('VITE_MONETIZATION_MODE');
+  if (envMode === 'store_free') {
+    return 'store_free';
+  }
+  if (envMode === 'native' && isNativePlatform()) {
+    return 'native';
+  }
+  return 'sandbox';
+}
+
+export function isStoreFreeMode(): boolean {
+  return readEnvVar('VITE_MONETIZATION_MODE') === 'store_free';
+}
+
+export function isMonetizationUiEnabled(): boolean {
+  return !isStoreFreeMode();
 }
 
 export function getAdMobRewardedUnitId(): string {
@@ -492,7 +531,7 @@ function delay(ms: number): Promise<void> {
 
 // ── Provider Interface & Implementations ────────────────────────────────────
 
-export type RewardProviderMode = 'sandbox' | 'native';
+export type RewardProviderMode = 'sandbox' | 'native' | 'store_free';
 
 export interface InitializeAdsOptions {
   consent: PrivacyConsentChoice;
@@ -912,8 +951,75 @@ export class NativeRewardProvider implements IRewardProvider {
   }
 }
 
+export class StoreFreeRewardProvider implements IRewardProvider {
+  readonly mode: RewardProviderMode = 'store_free';
+
+  isSandboxMode(): boolean {
+    return false;
+  }
+
+  getVipPlans(): readonly VipPlanPreview[] {
+    return [];
+  }
+
+  getProducts(): readonly ProductDefinition[] {
+    return [];
+  }
+
+  getProductById(): ProductDefinition | undefined {
+    return undefined;
+  }
+
+  canOfferFreeDailyRefill(lastDate: string | null, today: string): boolean {
+    return canOfferFreeDailyRefill(lastDate, today);
+  }
+
+  async initializeAds(options?: InitializeAdsOptions): Promise<InitializeAdsResult> {
+    return {
+      ok: true,
+      consent: options?.consent ?? 'non_personalized',
+      adUnitId: '',
+      simulated: false,
+    };
+  }
+
+  async watchRewardedAd(placement: RewardedAdPlacement): Promise<RewardedAdResult> {
+    return {
+      ok: false,
+      placement,
+      simulated: false,
+      rewardAmount: 0,
+      reason: 'unavailable',
+      message: 'Anúncios premiados desativados nesta versão 100% gratuita.',
+    };
+  }
+
+  async purchaseProduct(productId: ProductId): Promise<PurchaseResult> {
+    return {
+      ok: false,
+      productId,
+      simulated: false,
+      reason: 'unavailable',
+      message: 'Compras no app desativadas nesta versão 100% gratuita.',
+    };
+  }
+
+  async restorePurchases(): Promise<RestorePurchasesResult> {
+    return {
+      ok: true,
+      restoredProductIds: [],
+      simulated: false,
+      message: 'Esta versão é 100% gratuita e não possui compras para restaurar.',
+    };
+  }
+}
+
 export function createRewardProvider(): IRewardProvider {
-  if (isNativePlatform() && readEnvVar('VITE_MONETIZATION_MODE') === 'native') {
+  const mode = getMonetizationMode();
+  if (mode === 'store_free') {
+    return new StoreFreeRewardProvider();
+  }
+  if (mode === 'native') {
     return new NativeRewardProvider();
   }
   return new WebSandboxRewardProvider();

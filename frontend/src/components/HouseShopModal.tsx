@@ -53,6 +53,7 @@ import {
   REWARDED_HINTS_BONUS,
   canWatchRewardedAd,
   getShopProducts,
+  isStoreFreeMode,
   rewardProvider,
   type ProductDefinition,
   type ProductId,
@@ -765,6 +766,13 @@ export function HouseShopModal({
   const unlockedOutfits = OUTFIT_ITEMS.filter((i) => unlockedItems.includes(i.id));
   const unlockedPets = PET_ITEMS.filter((i) => unlockedItems.includes(i.id));
 
+  const storeFree = isStoreFreeMode();
+  const visibleShopTabs = storeFree
+    ? SHOP_CATEGORY_TABS.filter((tab) => tab.id !== 'support')
+    : SHOP_CATEGORY_TABS;
+  const effectiveShopCategory: ShopCategory =
+    storeFree && shopCategory === 'support' ? 'avatar' : shopCategory;
+
   const trophySummary = getTrophySummary(progress);
   const equippedFurnitureCount = FURNITURE_SLOTS.filter(
     (s) => Boolean(equippedFurniture[s.id]),
@@ -772,13 +780,21 @@ export function HouseShopModal({
   const unlockedForActiveSlot = FURNITURE_ITEMS.filter(
     (item) => item.slot === activeDecorSlot && unlockedFurniture.includes(item.id),
   );
+  const visibleFurnitureCatalog = storeFree
+    ? FURNITURE_ITEMS.filter(
+        (item) => !item.exclusiveTo || unlockedFurniture.includes(item.id),
+      )
+    : FURNITURE_ITEMS;
   const filteredShopFurniture =
     shopFurnitureSlot === 'all'
-      ? FURNITURE_ITEMS
-      : FURNITURE_ITEMS.filter((item) => item.slot === shopFurnitureSlot);
+      ? visibleFurnitureCatalog
+      : visibleFurnitureCatalog.filter((item) => item.slot === shopFurnitureSlot);
 
-  const activeShopItems =
-    COSMETIC_TABS.find((tab) => tab.id === shopCategory)?.items ?? AVATAR_ITEMS;
+  const rawShopItems =
+    COSMETIC_TABS.find((tab) => tab.id === effectiveShopCategory)?.items ?? AVATAR_ITEMS;
+  const activeShopItems = storeFree
+    ? rawShopItems.filter((item) => !item.exclusiveTo || unlockedItems.includes(item.id))
+    : rawShopItems;
 
   const isEquipped = (item: CosmeticItem): boolean => {
     if (item.category === 'avatar') return equippedAvatarId === item.id;
@@ -1991,9 +2007,9 @@ export function HouseShopModal({
                 )}
               </div>
 
-              {/* Filtros da Loja (5 categorias sem overflow) */}
+              {/* Filtros da Loja (sem aba Apoio no modo store_free) */}
               <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
-                {SHOP_CATEGORY_TABS.map((cat) => (
+                {visibleShopTabs.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
@@ -2004,7 +2020,7 @@ export function HouseShopModal({
                       setShopCategory(cat.id);
                     }}
                     className={`flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-black whitespace-nowrap transition-all ${
-                      shopCategory === cat.id
+                      effectiveShopCategory === cat.id
                         ? 'border-transparent bg-[var(--text-primary)] text-[var(--surface-bg)] shadow-xs'
                         : 'milkfed-elevated milkfed-text-secondary'
                     }`}
@@ -2016,9 +2032,9 @@ export function HouseShopModal({
                 ))}
               </div>
 
-              {shopCategory === 'support' ? (
+              {!storeFree && effectiveShopCategory === 'support' ? (
                 supportSection
-              ) : shopCategory === 'furniture' ? (
+              ) : effectiveShopCategory === 'furniture' ? (
                 <>
                   {/* Filtro por slot de móvel */}
                   <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -2034,7 +2050,7 @@ export function HouseShopModal({
                           : 'milkfed-elevated milkfed-text-secondary'
                       }`}
                     >
-                      Todos ({FURNITURE_ITEMS.length})
+                      Todos ({visibleFurnitureCatalog.length})
                     </button>
                     {FURNITURE_SLOTS.map((slot) => (
                       <button
@@ -2304,7 +2320,7 @@ export function HouseShopModal({
                 </div>
               )}
 
-              {shopCategory !== 'support' && supportSection}
+              {!storeFree && effectiveShopCategory !== 'support' && supportSection}
             </div>
           )}
         </div>

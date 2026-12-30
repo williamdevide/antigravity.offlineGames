@@ -13,7 +13,7 @@ import {
 } from './store/useGameStore';
 import { ENERGY_COST_NEW_MATCH } from './data/retention';
 import { initNativeShell, syncNativeStatusBar } from './services/nativeBridge';
-import { rewardProvider } from './services/rewardProvider';
+import { isStoreFreeMode, rewardProvider } from './services/rewardProvider';
 import { audioEngine } from './utils/audio';
 import { setHapticsEnabled } from './utils/haptics';
 import {
@@ -223,7 +223,7 @@ export function App() {
       ensureDailyProgressFresh();
       claimVipDailyHints();
       const consentChoice = useGameStore.getState().privacyConsent.choice;
-      if (consentChoice !== 'unset') {
+      if (!isStoreFreeMode() && consentChoice !== 'unset') {
         try {
           void rewardProvider.initializeAds({ consent: consentChoice });
         } catch {
@@ -245,9 +245,9 @@ export function App() {
     };
   }, [syncEnergy, ensureDailyProgressFresh, claimVipDailyHints]);
 
-  // Inicializa anúncios assim que houver consentimento salvo
+  // Inicializa anúncios assim que houver consentimento salvo (exceto modo store_free)
   useEffect(() => {
-    if (privacyConsent.choice === 'unset') return;
+    if (isStoreFreeMode() || privacyConsent.choice === 'unset') return;
     try {
       void rewardProvider.initializeAds({ consent: privacyConsent.choice });
     } catch {
@@ -338,6 +338,7 @@ export function App() {
   }, [pushAppHistory]);
 
   const handleOpenConsent = useCallback(() => {
+    if (isStoreFreeMode()) return;
     setSettingsOpen(false);
     pushAppHistory('overlay:consent');
     setConsentOpen(true);
@@ -351,7 +352,7 @@ export function App() {
 
   const handleSplashFinish = useCallback(() => {
     setShowSplash(false);
-    if (useGameStore.getState().privacyConsent.choice === 'unset') {
+    if (!isStoreFreeMode() && useGameStore.getState().privacyConsent.choice === 'unset') {
       pushAppHistory('overlay:consent');
       setConsentOpen(true);
     }

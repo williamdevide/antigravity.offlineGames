@@ -232,12 +232,16 @@
         <h1>Política de Privacidade</h1>
         <p class="subtitle">
           Offline Arcade Games (<code>com.milkfeddevs.offlinearcade</code>) &bull; Última
-          atualização: 29 de dezembro de 2026
+          atualização: 30 de dezembro de 2026
         </p>
         <div class="summary-box">
-          Resumo direto: todos os 50 jogos funcionam 100% offline, sem conta obrigatória e com
-          progresso salvo localmente por padrão. Backup na nuvem (via código anônimo + PIN) e
-          anúncios premiados são sempre opcionais e respeitam sua escolha de consentimento.
+          Resumo direto: a versão atual distribuída na Google Play Store é
+          <strong>100% gratuita</strong> — <strong>não exibe anúncios</strong>,
+          <strong>não coleta Advertising ID (<code>AD_ID</code>)</strong> e
+          <strong>não processa compras em dinheiro real</strong>. Todos os 50 jogos funcionam 100%
+          offline, sem conta obrigatória, com progresso salvo localmente no aparelho e backup
+          opcional em 3 camadas (Android Auto Backup, Backup Portátil <code>SHA-256</code> e Cofre
+          na Nuvem opcional desativado por padrão).
         </div>
       </header>
 
@@ -246,12 +250,12 @@
         <p>
           Esta Política de Privacidade explica como o aplicativo
           <strong>Offline Arcade Games</strong>, desenvolvido e mantido pela
-          <strong>Milkfed Devs</strong>, trata informações quando você joga na versão Web/PWA ou
-          no aplicativo Android distribuído pela Google Play Store.
+          <strong>Milkfed Devs</strong> (Prof. William Devidé Komel), trata informações quando você
+          joga na versão Web/PWA ou no aplicativo Android distribuído pela Google Play Store.
         </p>
         <p>
           Canal oficial de privacidade e suporte:
-          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>.
+          <a class="inline-link" href="mailto:williamdevide@gmail.com">williamdevide@gmail.com</a>.
         </p>
       </section>
 
@@ -260,26 +264,27 @@
         <p>
           O Offline Arcade não exige cadastro, login, e-mail, número de telefone ou criação de
           conta. Todo o progresso das partidas é armazenado exclusivamente no dispositivo do
-          usuário (por meio de <code>localStorage</code> e cache offline do Service Worker/PWA):
+          usuário (por meio de <code>localStorage</code>, <code>IndexedDB</code> e cache offline do
+          Service Worker/PWA):
         </p>
         <ul>
           <li>Recordes, pontuações, conquistas, missões diárias e estrelas virtuais;</li>
           <li>Preferências de tema visual, idioma, áudio, vibração e controles;</li>
           <li>Cosméticos desbloqueados e decoração da Minha Casa;</li>
-          <li>Sua escolha de consentimento de privacidade para anúncios opcionais.</li>
+          <li>Sessões salvas para retomar partidas offline sem perda de progresso.</li>
         </ul>
         <p>
-          Não coletamos localização GPS, câmera, microfone, contatos, fotos ou arquivos pessoais do
-          seu aparelho.
+          Não coletamos localização GPS, câmera, microfone, contatos, fotos, Advertising ID
+          (<code>AD_ID</code>) ou arquivos pessoais do seu aparelho.
         </p>
       </section>
 
       <section class="section">
         <h2>3. Backup e Troca de Celular (3 Camadas Opcionais)</h2>
         <p>
-          Seu progresso permanece no dispositivo por padrão. Para ajudar você a trocar de celular
-          ou reinstalar o aplicativo sem exigir e-mail, nome ou login, disponibilizamos três
-          camadas de backup:
+          Seu progresso permanece 100% local no dispositivo por padrão. Para ajudar você a trocar de
+          celular ou reinstalar o aplicativo sem exigir e-mail, nome ou login, disponibilizamos três
+          camadas opcionais de backup:
         </p>
         <ul>
           <li>
@@ -288,64 +293,63 @@
             sistema). A Milkfed Devs não tem acesso a essa cópia.
           </li>
           <li>
-            <strong>Backup Portátil Offline:</strong> permite exportar e importar um arquivo ou
-            código local diretamente no seu dispositivo, validado por verificação de integridade
-            <code>SHA-256</code> (zero servidor envolvido).
+            <strong>Backup Portátil Offline (<code>SHA-256</code>):</strong> permite exportar e
+            importar um arquivo ou código local diretamente no seu dispositivo, validado por
+            verificação de integridade <code>SHA-256</code> (zero servidor envolvido).
           </li>
           <li>
-            <strong>Cofre na Nuvem Opcional:</strong> disponível apenas se você optar por
-            utilizá-lo (e quando o endpoint de sincronização estiver habilitado no app). Funciona
-            por meio de um código anônimo (<code>ARC-XXXX-XXXX</code>) e um PIN pessoal. O PIN é
-            armazenado apenas como hash <code>scrypt</code> com <em>salt</em> (nunca em texto puro)
-            e nenhum e-mail, nome, telefone ou login é exigido.
+            <strong>Cofre na Nuvem Opcional (desativado por padrão):</strong> desabilitado por
+            padrão nesta versão e utilizado apenas se o recurso estiver habilitado no ambiente e
+            acionado voluntariamente por você. Quando ativado, funciona por meio de um código
+            anônimo (<code>ARC-XXXX-XXXX</code>) e um PIN pessoal armazenado apenas como hash
+            <code>scrypt</code> com <em>salt</em> (nunca em texto puro), sem exigir e-mail, nome,
+            telefone ou login.
           </li>
         </ul>
       </section>
 
       <section class="section">
-        <h2>4. Anúncios premiados opcionais (Google AdMob e LGPD/UMP)</h2>
+        <h2>4. Ausência de anúncios e de coleta de Advertising ID (<code>AD_ID</code>)</h2>
         <p>
-          O aplicativo não exibe anúncios obrigatórios entre fases nem interrompe suas partidas.
-          Anúncios premiados (<em>Rewarded Ads</em>) via <strong>Google AdMob</strong> existem
-          apenas quando você escolhe voluntariamente assistir a um vídeo para receber um bônus
-          opcional (como energia extra ou dicas).
-        </p>
-        <p>
-          Em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018) e a
-          plataforma de consentimento do Google (UMP), você pode escolher livremente entre:
+          A versão atual do <strong>Offline Arcade Games</strong> publicada na Google Play Store é
+          <strong>100% gratuita e livre de anúncios</strong>:
         </p>
         <ul>
           <li>
-            <strong>Anúncios não personalizados:</strong> não utilizam seu histórico de navegação
-            nem perfil comportamental para segmentação. Podem usar apenas informações técnicas
-            básicas e contextuais necessárias para exibição, prevenção a fraude e limitação de
-            frequência pelo SDK do Google AdMob.
+            <strong>Zero anúncios exibidos:</strong> o aplicativo não carrega nem exibe banners,
+            intersticiais ou vídeos premiados na versão atual da loja;
           </li>
           <li>
-            <strong>Anúncios personalizados:</strong> permitem ao Google AdMob utilizar
-            identificadores de publicidade do dispositivo (como o Advertising ID do Android) e
-            diagnósticos técnicos para exibir anúncios mais relevantes, conforme as políticas de
-            privacidade do Google.
+            <strong>Zero coleta de Advertising ID (<code>AD_ID</code>):</strong> a permissão
+            <code>com.google.android.gms.permission.AD_ID</code> é explicitamente removida no
+            manifesto Android desta versão, garantindo que nenhum identificador de publicidade seja
+            solicitado ou coletado;
+          </li>
+          <li>
+            <strong>Zero SDK de rastreamento comportamental:</strong> nenhum perfil de publicidade
+            ou telemetria de terceiros é construído durante o uso do aplicativo.
           </li>
         </ul>
         <p>
-          Quando o dispositivo está offline, nenhum anúncio é carregado ou exibido, e os 50 jogos
-          continuam funcionando normalmente.
+          Caso versões futuras venham a oferecer recursos opcionais de anúncios premiados sob
+          consentimento LGPD/UMP, esta Política de Privacidade e a ficha Data Safety na Google Play
+          serão atualizadas previamente, sempre mantendo a opção de jogar offline sem anúncios.
         </p>
       </section>
 
       <section class="section">
-        <h2>5. Compras na Google Play Store</h2>
+        <h2>5. Ausência de compras em dinheiro real</h2>
         <p>
-          Assinaturas opcionais (Passe VIP) e pacotes digitais cosméticos ou de estrelas são
-          processados exclusivamente pela <strong>Google Play Billing</strong>. A Milkfed Devs
-          <strong>não recebe, não processa e não armazena</strong> dados de cartão de crédito,
-          débito, Pix ou senhas bancárias.
+          A versão atual da Google Play Store <strong>não processa compras em dinheiro real</strong>,
+          assinaturas pagas, microtransações nem cobranças no aplicativo. Todas as estrelas,
+          energia, avatares, pets, acessórios e móveis disponíveis nesta versão são conquistados
+          gratuitamente jogando.
         </p>
         <p>
-          Apenas a confirmação técnica do direito digital (ex.: identificador do produto adquirido
-          e status da assinatura) é verificada para liberar ou restaurar os benefícios no seu
-          dispositivo.
+          A Milkfed Devs <strong>não solicita, não processa e não armazena</strong> dados de cartão
+          de crédito, débito, Pix ou dados bancários. Caso compras opcionais via Google Play
+          Billing sejam introduzidas em futuras atualizações, elas serão claramente identificadas e
+          processadas exclusivamente pela Google Play Store.
         </p>
       </section>
 
@@ -353,54 +357,44 @@
         <h2>6. Classificação Livre e proteção de crianças e adolescentes</h2>
         <p>
           O Offline Arcade Games possui conteúdo casual de classificação <strong>Livre</strong>,
-          sem violência gráfica, sem chat entre jogadores, sem apostas e sem dinheiro real. Não
-          coletamos intencionalmente dados pessoais de crianças ou adolescentes.
-        </p>
-        <p>
-          Responsáveis podem manter a opção de <strong>anúncios não personalizados</strong> ativa
-          ou utilizar o app completamente sem internet (modo offline).
+          sem violência gráfica, sem chat entre jogadores, sem anúncios, sem apostas e sem compras
+          em dinheiro real. Não coletamos dados pessoais de crianças, adolescentes ou adultos.
         </p>
       </section>
 
       <section class="section">
         <h2>7. Direitos do titular (Art. 18 da LGPD)</h2>
-        <p>Nos termos do Art. 18 da LGPD, você tem direito a:</p>
+        <p>Nos termos do Art. 18 da LGPD (Lei nº 13.709/2018), você tem direito a:</p>
         <ul>
           <li>Confirmação da existência de tratamento e acesso aos seus dados;</li>
           <li>Correção de informações incompletas, inexatas ou desatualizadas;</li>
           <li>Anonimização, bloqueio ou eliminação de dados desnecessários;</li>
-          <li>Revogação do consentimento para anúncios personalizados a qualquer momento;</li>
           <li>
             Eliminação total dos dados locais do aplicativo (apagando os dados do app nas
             configurações do Android ou limpando o armazenamento do navegador).
           </li>
         </ul>
         <p>
-          Como a Milkfed Devs não mantém cadastros pessoais vinculados a nome ou e-mail em
-          servidor próprio, a maioria desses direitos é exercida diretamente no seu dispositivo
-          (incluindo apagar o progresso local ou o backup portátil). Caso tenha criado um Cofre na
-          Nuvem opcional ou tenha dúvidas sobre dados tratados por parceiros (Google AdMob /
-          Google Play), escreva para
-          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>.
+          Como a Milkfed Devs não coleta dados pessoais nem mantém cadastros vinculados a nome ou
+          e-mail em servidor próprio, o controle completo do seu progresso permanece diretamente no
+          seu dispositivo. Para dúvidas ou solicitações relacionadas à privacidade, escreva para
+          <a class="inline-link" href="mailto:williamdevide@gmail.com">williamdevide@gmail.com</a>.
         </p>
       </section>
 
       <section class="section">
-        <h2>8. Como alterar ou revogar seu consentimento</h2>
-        <p>Você pode alterar sua preferência de privacidade a qualquer momento:</p>
+        <h2>8. Como gerenciar ou apagar seus dados locais</h2>
+        <p>Você tem controle total sobre os dados armazenados localmente no seu aparelho:</p>
         <ul>
           <li>
-            Dentro do app: abra a aba <strong>Perfil &rarr; Configurações</strong> e acesse a
-            opção de <strong>Privacidade e Anúncios</strong> para alternar entre anúncios não
-            personalizados e personalizados;
+            <strong>Exportar/Backup Portátil:</strong> em <strong>Perfil &rarr; Backup e troca de
+            celular</strong>, você pode gerar ou restaurar um backup local validado por
+            <code>SHA-256</code> sem usar internet;
           </li>
           <li>
-            No Android: em <em>Configurações &rarr; Google &rarr; Anúncios</em>, é possível
-            redefinir ou excluir o ID de publicidade do dispositivo;
-          </li>
-          <li>
-            No dispositivo: desinstalar o app ou limpar os dados locais remove imediatamente todo o
-            progresso e preferências salvos.
+            <strong>Apagar tudo no dispositivo:</strong> desinstalar o app ou limpar os dados locais
+            nas configurações do Android/navegador remove imediatamente todo o progresso e
+            preferências salvos.
           </li>
         </ul>
       </section>
@@ -410,9 +404,9 @@
         <p>
           Adotamos boas práticas de minimização de dados: o aplicativo solicita apenas as
           permissões técnicas estritamente necessárias (<code>INTERNET</code>,
-          <code>ACCESS_NETWORK_STATE</code> e <code>VIBRATE</code>). Caso esta Política seja
-          atualizada no futuro, a nova versão será publicada nesta página com a data de revisão
-          atualizada.
+          <code>ACCESS_NETWORK_STATE</code> e <code>VIBRATE</code>) e remove explicitamente a
+          permissão <code>AD_ID</code>. Caso esta Política seja atualizada no futuro, a nova versão
+          será publicada nesta página com a data de revisão atualizada.
         </p>
       </section>
 
@@ -420,7 +414,7 @@
         <p>
           <strong>Milkfed Devs</strong> &bull; Offline Arcade Games<br />
           Contato:
-          <a class="inline-link" href="mailto:suporte@milkfeddevs.com">suporte@milkfeddevs.com</a>
+          <a class="inline-link" href="mailto:williamdevide@gmail.com">williamdevide@gmail.com</a>
         </p>
         <div class="footer-links">
           <a class="nav-link" href="/">Ir para o App</a>

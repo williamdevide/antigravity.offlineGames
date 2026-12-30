@@ -28,7 +28,7 @@ import {
   restoreSnapshotFromCloudVault,
   saveSnapshotToCloudVault,
 } from '../services/cloudVaultService';
-import { rewardProvider } from '../services/rewardProvider';
+import { isStoreFreeMode, rewardProvider } from '../services/rewardProvider';
 import { useGameStore } from '../store/useGameStore';
 import { audioEngine } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
@@ -58,6 +58,7 @@ function formatBackupDate(iso: string | null): string | null {
 }
 
 export function BackupVaultModal({ open, onClose }: BackupVaultModalProps) {
+  const storeFree = isStoreFreeMode();
   const {
     ownedProductIds,
     cloudVaultCode,
@@ -508,7 +509,9 @@ export function BackupVaultModal({ open, onClose }: BackupVaultModalProps) {
                     Proteção na Troca de Celular
                   </h2>
                   <p className="milkfed-text-secondary text-[13px] font-semibold">
-                    3 camadas para compras e progresso
+                    {storeFree
+                      ? '3 camadas para proteger seu progresso'
+                      : '3 camadas para compras e progresso'}
                   </p>
                 </div>
               </div>
@@ -538,28 +541,34 @@ export function BackupVaultModal({ open, onClose }: BackupVaultModalProps) {
                       Camada 1
                     </span>
                     <h3 className="milkfed-text-primary text-[15px] font-black leading-snug sm:text-base">
-                      Google Play &amp; Auto Backup Android
+                      {storeFree
+                        ? 'Auto Backup Android'
+                        : 'Google Play & Auto Backup Android'}
                     </h3>
                     <p className="milkfed-text-secondary mt-1 text-[13px] font-semibold leading-relaxed">
-                      Suas compras VIP e pacotes ficam vinculados à sua conta Google. No Android, o Auto Backup nativo também salva seu progresso automaticamente.
+                      {storeFree
+                        ? 'No Android, o Auto Backup nativo da sua conta Google salva automaticamente seu progresso local quando ativado nas configurações do sistema.'
+                        : 'Suas compras VIP e pacotes ficam vinculados à sua conta Google. No Android, o Auto Backup nativo também salva seu progresso automaticamente.'}
                     </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  data-backup-restore-purchases-btn="true"
-                  disabled={restoringPurchases}
-                  onClick={() => void handleRestorePurchases()}
-                  className="milkfed-card milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2.5 text-sm font-extrabold shadow-xs transition-transform active:scale-95 disabled:opacity-60"
-                >
-                  <RotateCcw
-                    className={`h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400 ${
-                      restoringPurchases ? 'animate-spin' : ''
-                    }`}
-                  />
-                  <span>{restoringPurchases ? 'Restaurando...' : 'Restaurar compras'}</span>
-                </button>
+                {!storeFree && (
+                  <button
+                    type="button"
+                    data-backup-restore-purchases-btn="true"
+                    disabled={restoringPurchases}
+                    onClick={() => void handleRestorePurchases()}
+                    className="milkfed-card milkfed-text-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-b-2 px-4 py-2.5 text-sm font-extrabold shadow-xs transition-transform active:scale-95 disabled:opacity-60"
+                  >
+                    <RotateCcw
+                      className={`h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400 ${
+                        restoringPurchases ? 'animate-spin' : ''
+                      }`}
+                    />
+                    <span>{restoringPurchases ? 'Restaurando...' : 'Restaurar compras'}</span>
+                  </button>
+                )}
 
                 {renderFeedback(purchaseFeedback)}
               </section>
