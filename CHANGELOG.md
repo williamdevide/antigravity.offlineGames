@@ -1,5 +1,16 @@
 # Changelog — Offline Arcade Games
 
+## [5.1.1] - 2026-12-30
+
+### Added & Changed
+- **Prontidão Google Play Store (1º Lançamento 100% Gratuito — `store_free`):**
+  - **Modo `store_free` (`rewardProvider.ts`):** `RewardProviderMode` ampliado com `StoreFreeRewardProvider`, helpers `getMonetizationMode()`, `isStoreFreeMode()` e `isMonetizationUiEnabled()`. No modo `store_free`, `initializeAds()` é no-op seguro (sem carregar AdMob), e anúncios/compras ficam desativados (`unavailable`).
+  - **UI limpa para aprovação (`EnergyModal`, `HouseShopModal`, `ConsentModal`, `SettingsModal`, `GameResultModal`, `ProfileScreen`, `BackupVaultModal`, `App.tsx`):** oculta botões de anúncios, planos/kits em `R$`, badge Sandbox, Restaurar compras e itens exclusivos de VIP não possuídos; mantém energia por tempo/troca de estrelas e toda a loja por estrelas ganhas jogando.
+  - **Blindagem Android (`AndroidManifest.xml`, `build.gradle`):** removida permissão `com.google.android.gms.permission.AD_ID` via `tools:node="remove"` e adicionado `ndk { debugSymbolLevel 'FULL' }` em `release` (`versionCode 50101`).
+  - **CI/CD Play Store (`.github/workflows/android-build.yml`):** inputs `play_track` (`none|internal|alpha`) e `monetization_mode` (default `store_free`), além de step condicional `r0adkll/upload-google-play@v1` para futuros uploads automáticos.
+  - **Privacidade, Termos & E-mail oficial:** atualizado para `williamdevide@gmail.com` em `privacy.html`, `terms.html`, `TermsModal.tsx`, `DeveloperModal.tsx`, `rewardProvider.ts`, `.env.example` e `PLAY_STORE_CHECKLIST.md`, explicitando ausência de anúncios, `AD_ID` e compras neste 1º lançamento gratuito.
+  - **Pacote Gráfico da Ficha da Loja (`documentation/play-store/`):** `icon-512x512.png`, `feature-graphic-1024x500.png` e 6 screenshots mobile `1080×1920` validados.
+
 ## [5.1.0] - 2026-12-29
 
 ### Added
