@@ -12,7 +12,7 @@ import {
   useGameStore,
 } from './store/useGameStore';
 import { ENERGY_COST_NEW_MATCH } from './data/retention';
-import { initNativeShell, syncNativeStatusBar } from './services/nativeBridge';
+import { initNativeShell, isNativePlatform, syncNativeStatusBar } from './services/nativeBridge';
 import { isStoreFreeMode, rewardProvider } from './services/rewardProvider';
 import { audioEngine } from './utils/audio';
 import { setHapticsEnabled } from './utils/haptics';
@@ -91,7 +91,7 @@ export function App() {
   const [route, setRoute] = useState<ActiveRoute>({ screen: 'hub' });
   const [activeTab, setActiveTab] = useState<AppTab>('games');
   const [modalGameId, setModalGameId] = useState<GameId | null>(null);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => !isNativePlatform());
   const [consentOpen, setConsentOpen] = useState(false);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [energyModalOpen, setEnergyModalOpen] = useState(false);

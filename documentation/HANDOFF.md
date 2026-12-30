@@ -1,8 +1,8 @@
 # HANDOFF.md — Offline Arcade Games
 
 ## Estado Atual e Versão
-- **Versão:** `v5.1.3` (`versionCode 50103`, `com.milkfeddevs.offlinearcade`) — **50/50 jogos offline** prontos para publicação na Google Play Store (1º lançamento 100% gratuito).
-- **Status:** PWA + **Capacitor 7 Android** (`targetSdk 36`, `compileSdk 36`, `minSdk 24`, `AD_ID` removido, `debugSymbolLevel 'FULL'`), modo `store_free` ativo, e-mail oficial `williamdevide@gmail.com` e 8 assets gráficos validados em `documentation/play-store/`.
+- **Versão:** `v5.1.4` (`versionCode 50104`, `com.milkfeddevs.offlinearcade`) — **50/50 jogos offline** em Teste Interno (ativo) e Teste Fechado (em análise) na Google Play Console.
+- **Status:** PWA + **Capacitor 7 Android** (`targetSdk 36`, `compileSdk 36`, `minSdk 24`, `AD_ID` removido, `debugSymbolLevel 'FULL'`, `launchAutoHide: true`, plugins empacotados corretamente sem `@vite-ignore`), modo `store_free` ativo e e-mail oficial `williamdevide@gmail.com`.
 
 ## Concluído nesta Sessão (`v5.1.1`)
 1. **Blindagem Play Store (`store_free`):** `StoreFreeRewardProvider`, `isStoreFreeMode()` e UI limpa sem preços em `R$`, anúncios, badge sandbox ou consentimento AdMob em `EnergyModal`, `HouseShopModal`, `ConsentModal`, `SettingsModal`, `GameResultModal`, `ProfileScreen`, `BackupVaultModal` e `App.tsx`.

@@ -22,6 +22,7 @@ export interface NativeStatusBarTheme {
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   getPlatform?: () => string;
+  Plugins?: Record<string, unknown>;
 }
 
 interface PluginListenerHandle {
@@ -88,9 +89,36 @@ export function isNativePlatform(): boolean {
   }
 }
 
-export async function importOptionalNativeModule<T>(specifier: string): Promise<T | null> {
+function getInjectedCapacitorPlugin<T>(pluginName: string): T | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
   try {
-    return (await import(/* @vite-ignore */ specifier)) as T;
+    const cap = (window as { Capacitor?: CapacitorGlobal }).Capacitor;
+    const plugin = cap?.Plugins?.[pluginName];
+    return plugin ? (plugin as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function importOptionalNativeModule<T>(specifier: string): Promise<T | null> {
+  // Imports literais estáticos para o Vite empacotar os plugins Capacitor corretamente no Android WebView
+  try {
+    switch (specifier) {
+      case '@capacitor/splash-screen':
+        return (await import('@capacitor/splash-screen')) as T;
+      case '@capacitor/status-bar':
+        return (await import('@capacitor/status-bar')) as T;
+      case '@capacitor/app':
+        return (await import('@capacitor/app')) as T;
+      case '@capacitor/haptics':
+        return (await import('@capacitor/haptics')) as T;
+      case '@capacitor-community/admob':
+        return (await import('@capacitor-community/admob')) as T;
+      default:
+        return null;
+    }
   } catch {
     return null;
   }
@@ -100,10 +128,13 @@ export async function syncNativeStatusBar(theme: string): Promise<boolean> {
   if (!isNativePlatform()) {
     return false;
   }
-  const mod = await importOptionalNativeModule<{ StatusBar?: StatusBarPluginShape }>(
-    '@capacitor/status-bar',
-  );
-  const statusBar = mod?.StatusBar;
+  const statusBar =
+    getInjectedCapacitorPlugin<StatusBarPluginShape>('StatusBar') ??
+    (
+      await importOptionalNativeModule<{ StatusBar?: StatusBarPluginShape }>(
+        '@capacitor/status-bar',
+      )
+    )?.StatusBar;
   if (!statusBar) {
     return false;
   }
@@ -129,10 +160,13 @@ export async function hideNativeSplash(): Promise<boolean> {
   if (!isNativePlatform()) {
     return false;
   }
-  const mod = await importOptionalNativeModule<{ SplashScreen?: SplashScreenPluginShape }>(
-    '@capacitor/splash-screen',
-  );
-  const splash = mod?.SplashScreen;
+  const splash =
+    getInjectedCapacitorPlugin<SplashScreenPluginShape>('SplashScreen') ??
+    (
+      await importOptionalNativeModule<{ SplashScreen?: SplashScreenPluginShape }>(
+        '@capacitor/splash-screen',
+      )
+    )?.SplashScreen;
   if (!splash || typeof splash.hide !== 'function') {
     return false;
   }
@@ -155,10 +189,10 @@ export async function triggerNativeImpact(style: NativeHapticStyle = 'light'): P
   if (!isNativePlatform()) {
     return false;
   }
-  const mod = await importOptionalNativeModule<{ Haptics?: HapticsPluginShape }>(
-    '@capacitor/haptics',
-  );
-  const haptics = mod?.Haptics;
+  const haptics =
+    getInjectedCapacitorPlugin<HapticsPluginShape>('Haptics') ??
+    (await importOptionalNativeModule<{ Haptics?: HapticsPluginShape }>('@capacitor/haptics'))
+      ?.Haptics;
   if (!haptics || typeof haptics.impact !== 'function') {
     return false;
   }
@@ -184,8 +218,9 @@ export async function initNativeShell(options?: NativeShellOptions): Promise<() 
 
   let backButtonHandle: PluginListenerHandle | null = null;
   if (typeof options?.onBackButton === 'function') {
-    const mod = await importOptionalNativeModule<{ App?: AppPluginShape }>('@capacitor/app');
-    const appPlugin = mod?.App;
+    const appPlugin =
+      getInjectedCapacitorPlugin<AppPluginShape>('App') ??
+      (await importOptionalNativeModule<{ App?: AppPluginShape }>('@capacitor/app'))?.App;
     if (appPlugin && typeof appPlugin.addListener === 'function') {
       try {
         backButtonHandle = await appPlugin.addListener('backButton', ({ canGoBack }) => {

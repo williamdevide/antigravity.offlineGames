@@ -1,5 +1,14 @@
 # Changelog — Offline Arcade Games
 
+## [5.1.4] - 2026-12-30
+
+### Fixed
+- **Tela de abertura (SplashScreen) travada no Android (`nativeBridge.ts`, `capacitor.config.ts`, `App.tsx`):**
+  - Removido `/* @vite-ignore */` de `importOptionalNativeModule` usando imports estáticos literais para `@capacitor/splash-screen`, `@capacitor/status-bar`, `@capacitor/app`, `@capacitor/haptics` e `@capacitor-community/admob` + fallback direto via `window.Capacitor.Plugins`, corrigindo o `import(a)` que falhava no Android WebView e impedindo `SplashScreen.hide()`, `StatusBar`, `Haptics` e o botão Voltar nativo de funcionarem.
+  - Atualizado `capacitor.config.ts` para `launchAutoHide: true` (`launchShowDuration: 600`, `fadeOutDuration: 200`) como proteção garantida contra travamento na splash.
+  - No app nativo Android (`isNativePlatform()`), a 2ª splash HTML redundante é pulada para abrir diretamente nos 50 jogos.
+  - Adicionado teste unitário `frontend/src/services/__tests__/nativeBridge.test.ts` (`versionCode 50104`).
+
 ## [5.1.3] - 2026-12-30
 
 ### Fixed
