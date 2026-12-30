@@ -1,5 +1,11 @@
 # Changelog — Offline Arcade Games
 
+## [5.1.3] - 2026-12-30
+
+### Fixed
+- **Compatibilidade Android 16 / Google Play (`frontend/android/variables.gradle`, `frontend/android/gradle.properties`):**
+  - Elevados `compileSdkVersion` e `targetSdkVersion` de `35` para **`36`** (`versionCode 50103`), atendendo ao nível mínimo de API exigido pela Google Play Console, com `android.suppressUnsupportedCompileSdk=36` para AGP `8.7.2`.
+
 ## [5.1.2] - 2026-12-30
 
 ### Fixed
